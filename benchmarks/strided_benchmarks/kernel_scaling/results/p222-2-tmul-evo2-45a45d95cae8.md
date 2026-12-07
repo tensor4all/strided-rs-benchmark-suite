@@ -71,6 +71,8 @@ These two flags are recorded as **findings to investigate, not as a regression**
 
 Source: `/home/shinaoka/projects/workers/.archive/evo2-w1-evo2-w1-2026-12-07-6/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/` (archived from `evo2-w1`), produced on host `evo2` against `strided-rs` `45a45d95cae8e9e53a232f59d937ff37222a2c73`.
 
+The `-fresh-` re-run (`p222-2-tmul-evo2-fresh-45a45d95cae8`, `13:11:30`–`13:17:16 +09:00`, 4T `tmul_f64_2048x2048_bt` `5.907 ms` vs `11.237 ms` here) is a separate, unrecorded run, not this page's source, and is not committed.
+
 Committed files: **25** (`git ls-files benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8`):
 
 ```text
