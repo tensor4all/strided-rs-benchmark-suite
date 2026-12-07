@@ -67,12 +67,36 @@ These two flags are recorded as **findings to investigate, not as a regression**
   - Rust `mul_into` beats `julia_base` on all 16 rows.
   - Compared with `julia_strided`: `julia_strided` is faster on the `2048x2048` `f64` 4T rows (`8.121` vs `11.237 ms`, `1.38x` for `bt`; `8.060` vs `9.494 ms`, `1.18x` for `at`) and on the `32x32x32x32` `c64` rows (`1.11x–1.29x`), all well below the `2.0x` gate `(d)` threshold (zero `(d)` flags). Rust `mul_into` is faster on all `2048x2048` `c64` rows (`0.28x–0.45x`), all `2048x2048` `f64` 1T rows (`0.44x–0.46x`), and all `32x32x32x32` `f64` rows (`0.56x–0.76x`).
 
-## Raw data provenance (pending follow-up commit)
+## Raw data provenance
 
-The raw per-rep CSVs, 5-rep median CSVs, and `run.log` were produced on `evo2-w1` under:
+Source: `/home/shinaoka/projects/workers/.archive/evo2-w1-evo2-w1-2026-12-07-6/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/` (archived from `evo2-w1`), produced on host `evo2` against `strided-rs` `45a45d95cae8e9e53a232f59d937ff37222a2c73`.
 
-- `data/results/p222-2-tmul-evo2-45a45d95cae8/run.log`
-- `data/results/p222-2-tmul-evo2-45a45d95cae8/rep1/` … `rep5/` (per-rep CSVs produced by `run.sh`: `rust_1t.csv`, `rust_4t.csv`, `julia_1t.csv`, `julia_4t.csv`)
-- `data/results/p222-2-tmul-evo2-45a45d95cae8/median_over_5_reps/` (5-rep median CSVs: `rust_1t.csv`, `rust_4t.csv`, `julia_1t.csv`, `julia_4t.csv`)
+Committed files: **25** (`git ls-files benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8`):
 
-They are **not** included in this initial commit because this scaffold commit was authored on `evo` (which has no route to `evo2-w1`) and no raw files were fabricated or re-measured. The raw files will be added in a follow-up commit on this same branch (`bench/p222-2-tmul-evo2-45a45d95cae8`). Note that `.gitignore` ignores top-level `data/results/` and `*.log`, so the committed raw artifacts should be placed under `benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/` (with `git add -f` or a non-`.log` extension for `run.log`).
+```text
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/median_over_5_reps/julia_1t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/median_over_5_reps/julia_4t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/median_over_5_reps/rust_1t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/median_over_5_reps/rust_4t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep1/julia_1t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep1/julia_4t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep1/rust_1t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep1/rust_4t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep2/julia_1t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep2/julia_4t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep2/rust_1t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep2/rust_4t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep3/julia_1t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep3/julia_4t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep3/rust_1t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep3/rust_4t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep4/julia_1t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep4/julia_4t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep4/rust_1t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep4/rust_4t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep5/julia_1t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep5/julia_4t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep5/rust_1t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/rep5/rust_4t.csv
+benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8/run.log
+```

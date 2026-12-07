@@ -1,0 +1,17 @@
+case,variant,threads,median_ns,samples
+tmul_f64_2048x2048_bt,julia_base,1,73827486,11
+tmul_f64_2048x2048_bt,julia_strided,1,28024585,11
+tmul_c64_2048x2048_bt,julia_base,1,105505256,11
+tmul_c64_2048x2048_bt,julia_strided,1,70898817,11
+tmul_f64_2048x2048_at,julia_base,1,46602285,11
+tmul_f64_2048x2048_at,julia_strided,1,28429083,11
+tmul_c64_2048x2048_at,julia_base,1,92431865,11
+tmul_c64_2048x2048_at,julia_strided,1,50351579,11
+tmul_f64_32x32x32x32_bt,julia_base,1,9441336,11
+tmul_f64_32x32x32x32_bt,julia_strided,1,5157039,11
+tmul_c64_32x32x32x32_bt,julia_base,1,9382667,11
+tmul_c64_32x32x32x32_bt,julia_strided,1,4465821,11
+tmul_f64_32x32x32x32_at,julia_base,1,9307449,11
+tmul_f64_32x32x32x32_at,julia_strided,1,3902608,11
+tmul_c64_32x32x32x32_at,julia_base,1,9527753,11
+tmul_c64_32x32x32x32_at,julia_strided,1,4261817,11
