@@ -20,6 +20,7 @@ of the issue into threshold checks:
 - `kernel_scaling.jl`: Julia counterpart with the same case names and shapes.
 - `run.sh`: builds against any strided-rs tree and writes the CSVs.
 - `gate.py`: reads the CSVs, prints a table, and exits nonzero on flags (Python stdlib only).
+- `recompute_tmul_medians.py`: verifies committed `rep1/`–`rep5/` CSVs against `run.log`, recomputes `median_over_5_reps/*.csv`, and checks the summary table in `results/p222-2-tmul-evo2-45a45d95cae8.md` (`--check` verifies without rewriting; Python stdlib only).
 
 ## Building against a strided-rs tree
 
@@ -50,7 +51,10 @@ Run the four timing commands one after another, never concurrently, on a quiet
 host. On Linux the runs are pinned with `taskset -c ${CPUS:-0-(T-1)}`. On macOS
 `taskset` does not exist and the script says that pinning was not applied.
 `OUTPUT_DIR` overrides the result directory. Julia uses `julia --project=.`
-at the suite root (Strided 2.6.1).
+at the suite root (Strided 2.6.1). Those four commands produce a single rep
+(`BENCH_RUNS=11` inner samples per CSV); to reproduce the committed 5-rep
+`tmul_` layout (`rep1/`–`rep5/`, `run.log`, and `median_over_5_reps/*.csv`),
+see [Reproducing the 5-rep layout](#reproducing-the-5-rep-layout) below.
 
 With a local strided-rs checkout patched in (see the top-level README), the binary can also be built in tree:
 `cargo build --release --features parallel --bin kernel_scaling`, then
@@ -203,11 +207,122 @@ smoke check). The suite `Cargo.toml` uses the published strided 0.7.0 crates, so
 pin to bump here; point `STRIDED_RS_DIR` at a checkout that contains `0a94a7a`. They also serve as the baseline for the
 `compute_block_sizes` tile tuning follow-up. The 5-rep baseline timing pass on
 `evo2` (`strided-rs` `45a45d95cae8`, 2026-12-07) is recorded in
-[results/p222-2-tmul-evo2-45a45d95cae8.md](results/p222-2-tmul-evo2-45a45d95cae8.md);
-to reproduce on a quiet host, record with the `strided-rs` hash:
-`BENCH_FILTER=tmul_ run.sh rust 1`, `... rust 4`, and the Julia counterparts.
+[results/p222-2-tmul-evo2-45a45d95cae8.md](results/p222-2-tmul-evo2-45a45d95cae8.md).
 The gate applies (a) and (d) to `mul_into` and `zip_map2_into`; these rows have
 no `raw` or `erased` variants.
+
+### Reproducing the 5-rep layout
+
+The committed `tmul_` results directory
+(`results/p222-2-tmul-evo2-45a45d95cae8/`) has three parts:
+
+- `rep1/` through `rep5/`, each containing `rust_1t.csv`, `rust_4t.csv`,
+  `julia_1t.csv`, and `julia_4t.csv` (written by `run.sh`'s `tee "$csv"`).
+- `run.log`, capturing the full sequential session via `tee` (telemetry header
+  and footer, per-rep `START`/`DONE` markers, and each command's `[stderr]` and
+  `[stdout]` lines).
+- `median_over_5_reps/{rust,julia}_{1t,4t}.csv`, the per-row medians across the
+  5 reps computed by `recompute_tmul_medians.py` (CRLF line endings from
+  Python's `csv.writer`).
+
+Two measurement details matter before running:
+
+- **CPU pinning (`taskset`)**: on Linux, `run.sh` pins every Rust and Julia
+  invocation with `taskset -c "${CPUS:-0-$((threads - 1))}"` (`0-0` at 1T and
+  `0-3` at 4T by default). Pick idle cores inside a single L3/CCD domain
+  (check `lscpu -e` and `top`) and set `CPUS` explicitly so 1T and 4T do not
+  migrate across CCDs. The committed `evo2` pass pinned 1T to `CPUS=2`
+  (`taskset -c 2`) and 4T to `CPUS=0-3` (`taskset -c 0-3`), with
+  `RAYON_NUM_THREADS`, `OMP_NUM_THREADS`, and `JULIA_NUM_THREADS` matching the
+  thread count. On macOS, `taskset` is unavailable and `run.sh` reports that
+  pinning was not applied.
+- **`BENCH_RUNS=11` vs. 5 reps**: these are two separate levels of repetition.
+  `BENCH_RUNS=11` (after `BENCH_WARMUP=2` untimed calls) is the number of timed
+  samples **inside a single process invocation**; each `rep<k>/*.csv` row
+  records the median of those 11 samples (`samples=11`). The 5-rep outer loop
+  runs five independent sequential passes (`rep1/`–`rep5/`, strict order
+  `Rust 1T -> Rust 4T -> Julia 1T -> Julia 4T`, never concurrently) to expose
+  run-to-run variation across process launches and memory placements;
+  `recompute_tmul_medians.py` then takes the median of those 5 per-rep medians
+  and writes `median_over_5_reps/*.csv` with `samples=5`.
+
+On a quiet host (with the `strided-rs` checkout clean and committed), run the
+5-rep loop in bash and capture `run.log` with `tee`:
+
+```bash
+set -euo pipefail
+
+page=benchmarks/strided_benchmarks/kernel_scaling
+export STRIDED_RS_DIR=/path/to/strided-rs
+rev=$(git -C "$STRIDED_RS_DIR" rev-parse --short=12 HEAD)
+out="data/results/tmul-$(hostname -s)-$rev"
+mkdir -p "$out/median_over_5_reps"
+
+# Pick idle cores within one L3/CCD domain (inspect `lscpu -e` and `top`).
+# The committed evo2 pass used CPUS_1T=2 and CPUS_4T=0-3.
+CPUS_1T=2
+CPUS_4T=0-3
+
+# Build once before timing so rep1 does not pay compilation cost.
+BENCH_FILTER=tmul_ "$page/run.sh" build
+
+log_run() {
+  local rep=$1 lang=$2 threads=$3 cpus=$4
+  local tag="${lang^^} ${threads}T"
+  local tmp_out tmp_err
+  tmp_out=$(mktemp)
+  tmp_err=$(mktemp)
+  echo "--- REP $rep $tag (taskset -c $cpus, RAYON_NUM_THREADS=$threads, OMP_NUM_THREADS=$threads) START $(date -Iseconds) ---"
+  OUTPUT_DIR="$out/rep$rep" \
+    CPUS="$cpus" \
+    BENCH_FILTER=tmul_ \
+    BENCH_RUNS=11 \
+    BENCH_WARMUP=2 \
+    KERNEL_SCALING_SHRINK=1 \
+    RAYON_NUM_THREADS="$threads" \
+    OMP_NUM_THREADS="$threads" \
+    "$page/run.sh" "$lang" "$threads" >"$tmp_out" 2>"$tmp_err"
+  sed 's/^/[stderr] /' "$tmp_err"
+  sed 's/^/[stdout] /' "$tmp_out"
+  rm -f "$tmp_out" "$tmp_err"
+  echo "--- REP $rep $tag DONE $(date -Iseconds) ---"
+}
+
+{
+  echo "=== TELEMETRY START ($(date -Iseconds)) ==="
+  echo "strided_rs_commit=$(git -C "$STRIDED_RS_DIR" rev-parse HEAD)"
+  echo "benchmark_suite_commit=$(git rev-parse HEAD)"
+  echo "nproc=$(nproc)"
+  for rep in 1 2 3 4 5; do
+    log_run "$rep" rust  1 "$CPUS_1T"
+    log_run "$rep" rust  4 "$CPUS_4T"
+    log_run "$rep" julia 1 "$CPUS_1T"
+    log_run "$rep" julia 4 "$CPUS_4T"
+  done
+  echo "=== TELEMETRY END ($(date -Iseconds)) ==="
+} | tee "$out/run.log"
+```
+
+Then compute (or verify) `median_over_5_reps/*.csv` and run the gate on the
+5-rep medians:
+
+```sh
+# Recompute median_over_5_reps/*.csv from rep1..rep5 and cross-check run.log + report:
+python3 benchmarks/strided_benchmarks/kernel_scaling/recompute_tmul_medians.py
+
+# Verify committed median_over_5_reps/*.csv, run.log, and report without modifying files:
+python3 benchmarks/strided_benchmarks/kernel_scaling/recompute_tmul_medians.py --check
+
+# Gate the 5-rep medians:
+python3 benchmarks/strided_benchmarks/kernel_scaling/gate.py --report-only "$out/median_over_5_reps"
+```
+
+`recompute_tmul_medians.py` currently targets the committed
+`results/p222-2-tmul-evo2-45a45d95cae8` directory and its `.md` report via
+`RUN_DIR` and `REPORT_MD` at the top of the script; to aggregate a new run
+directory `$out`, point those two constants at the new directory and report
+file. Keep the CRLF line endings written by `recompute_tmul_medians.py` intact
+on committed median CSVs so `--check` passes byte-for-byte.
 
 ## Replay rows
 

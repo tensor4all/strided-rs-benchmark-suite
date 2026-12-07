@@ -1,0 +1,71 @@
+name: Kernel scaling integrity
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tmul-medians-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify tmul medians, run.log, and report table
+        run: |
+          python3 benchmarks/strided_benchmarks/kernel_scaling/recompute_tmul_medians.py --check
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
+
+      - name: Verify --check fails on a mutated CSV
+        run: |
+          python3 - <<'EOF'
+          import shutil
+          import subprocess
+          import sys
+          import tempfile
+          from pathlib import Path
+
+          src = Path("benchmarks/strided_benchmarks/kernel_scaling")
+          with tempfile.TemporaryDirectory() as tmp:
+              root = Path(tmp)
+              shutil.copy2(src / "recompute_tmul_medians.py", root / "recompute_tmul_medians.py")
+              (root / "results").mkdir()
+              shutil.copy2(
+                  src / "results" / "p222-2-tmul-evo2-45a45d95cae8.md",
+                  root / "results" / "p222-2-tmul-evo2-45a45d95cae8.md",
+              )
+              shutil.copytree(
+                  src / "results" / "p222-2-tmul-evo2-45a45d95cae8",
+                  root / "results" / "p222-2-tmul-evo2-45a45d95cae8",
+              )
+
+              med_csv = (
+                  root
+                  / "results"
+                  / "p222-2-tmul-evo2-45a45d95cae8"
+                  / "median_over_5_reps"
+                  / "rust_1t.csv"
+              )
+              lines = med_csv.read_bytes().splitlines(keepends=True)
+              cols = lines[1].split(b",")
+              cols[3] = str(int(cols[3]) + 1).encode("ascii")
+              lines[1] = b",".join(cols)
+              med_csv.write_bytes(b"".join(lines))
+
+              res = subprocess.run(
+                  [sys.executable, str(root / "recompute_tmul_medians.py"), "--check"],
+                  capture_output=True,
+                  text=True,
+              )
+              if res.returncode == 0:
+                  sys.exit("expected --check to fail on mutated median CSV, but it exited 0")
+              if "differs from recomputed 5-rep median" not in res.stderr:
+                  sys.exit(f"unexpected failure message: {res.stderr.strip()}")
+              print(f"OK (negative check): {res.stderr.strip()}")
+          EOF
