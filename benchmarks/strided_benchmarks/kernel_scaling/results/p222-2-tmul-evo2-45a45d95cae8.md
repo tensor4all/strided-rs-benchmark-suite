@@ -73,7 +73,7 @@ The `-fresh-` re-run (`p222-2-tmul-evo2-fresh-45a45d95cae8`, `13:11:30`–`13:17
 
 Rules: `AGENTS.md` was already tracked at the repository root from `main`, so the file exists and no rule was invented.
 
-Verification: `python3 benchmarks/strided_benchmarks/kernel_scaling/recompute_tmul_medians.py --check` confirms that all 20 committed `rep1/`–`rep5/` CSVs match the 20 `[stdout]` blocks in the full 800-line `run.log` (START telemetry through REP 5 JULIA 4T and END telemetry), that `median_over_5_reps/*.csv` are the exact 5-rep medians of `rep1/`–`rep5/`, and that the 16-row summary table above matches `median_over_5_reps/*.csv`.
+Verification: `python3 benchmarks/strided_benchmarks/kernel_scaling/recompute_tmul_medians.py --check` confirms that all 20 committed `rep1/`–`rep5/` CSVs match the 20 `[stdout]` blocks in the full 800-line `run.log` (START telemetry through REP 5 JULIA 4T and END telemetry), that `median_over_5_reps/*.csv` are the exact 5-rep medians of `rep1/`–`rep5/`, and that the 16-row summary table above matches `median_over_5_reps/*.csv`. The medians were generated with the same script (running it without `--check` reproduces the committed CSVs byte-for-byte, CRLF line endings included); `--check` does not verify the run itself, only that the committed artifacts are mutually consistent.
 
 Committed files: **25** (`git ls-files benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8`):
 

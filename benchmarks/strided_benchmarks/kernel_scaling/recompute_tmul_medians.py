@@ -166,7 +166,9 @@ def verify_report_table(report_md: Path, all_values: dict):
             ("julia_strided", m.group(9), m.group(10)),
         )
         for variant, ms_str, ns_el_str in variants:
-            ns = all_values[(case, variant, threads)]
+            ns = all_values.get((case, variant, threads))
+            if ns is None:
+                sys.exit(f"{report_md}:{lineno}: {case} {variant} {threads}T not found in median_over_5_reps")
             exp_ms = f"{ns / 1e6:.3f}"
             exp_ns_el = f"{ns / elems:.3f}"
             if ms_str != exp_ms or ns_el_str != exp_ns_el:
@@ -175,6 +177,9 @@ def verify_report_table(report_md: Path, all_values: dict):
                     f"table={ms_str}/{ns_el_str}, expected={exp_ms}/{exp_ns_el}"
                 )
         ratio_str = m.group(11)
+        for variant in ("mul_into", "julia_strided"):
+            if (case, variant, threads) not in all_values:
+                sys.exit(f"{report_md}:{lineno}: {case} {variant} {threads}T not found in median_over_5_reps")
         exp_ratio = f"{all_values[(case, 'mul_into', threads)] / all_values[(case, 'julia_strided', threads)]:.2f}"
         if ratio_str != exp_ratio:
             sys.exit(
