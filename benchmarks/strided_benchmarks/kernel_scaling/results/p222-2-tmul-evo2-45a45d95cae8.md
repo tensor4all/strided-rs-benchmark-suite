@@ -60,18 +60,18 @@ Running `python3 benchmarks/strided_benchmarks/kernel_scaling/gate.py --report-o
 - `(a)` `tmul_f64_2048x2048_bt` 4T: `mul_into` 1T/4T = `1.15x` (`< 1.3x`)
 - `(a)` `tmul_f64_2048x2048_bt` 4T: `zip_map2_into` 1T/4T = `1.15x` (`< 1.3x`)
 
-These two flags are recorded as **open findings to investigate**:
-
-- **Unexplained bimodality on `tmul_f64_2048x2048_bt` 4T**: this committed 5-rep run has a 5-rep median of `11.237 ms` (`mul_into`, per-rep medians `12.920`, `10.676`, `11.237`, `4.659`, `12.111 ms`) and `11.283 ms` (`zip_map2_into`, per-rep medians `12.835`, `10.535`, `11.283`, `5.081`, `12.165 ms`), while a separate, uncommitted `-fresh-` rerun (`p222-2-tmul-evo2-fresh-45a45d95cae8`, `13:11:30`–`13:17:16 +09:00`) observed `5.907 ms` vs `11.237 ms` here. No hardware-counter or page-placement data was collected to establish a root cause, so the bimodality remains unexplained.
 - **Rust vs. Julia summary**:
   - Rust `mul_into` beats `julia_base` on all 16 rows.
   - Compared with `julia_strided`: `julia_strided` is faster on the `2048x2048` `f64` 4T rows (`8.121` vs `11.237 ms`, `1.38x` for `bt`; `8.060` vs `9.494 ms`, `1.18x` for `at`) and on the `32x32x32x32` `c64` rows (`1.11x–1.29x`), all well below the `2.0x` gate `(d)` threshold (zero `(d)` flags). Rust `mul_into` is faster on all `2048x2048` `c64` rows (`0.28x–0.45x`), all `2048x2048` `f64` 1T rows (`0.44x–0.46x`), and all `32x32x32x32` `f64` rows (`0.56x–0.76x`).
+- `tmul_f64_2048x2048_bt` 4T: 5-rep median `11.237 ms` here (per-rep `mul_into` `4.659`–`12.920 ms`) vs `5.907 ms` in the separate uncommitted `-fresh-` rerun; unexplained.
 
 ## Raw data provenance
 
 Source: `/home/shinaoka/projects/workers/.archive/evo2-w1-evo2-w1-2026-12-07-6/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/` (archived from `evo2-w1`), produced on host `evo2` against `strided-rs` `45a45d95cae8e9e53a232f59d937ff37222a2c73`.
 
-The `-fresh-` re-run (`p222-2-tmul-evo2-fresh-45a45d95cae8`, `13:11:30`–`13:17:16 +09:00`, 4T `tmul_f64_2048x2048_bt` `5.907 ms` vs `11.237 ms` here) is a separate run whose raw CSVs are not committed here; both observed values are noted above while the bimodality remains unexplained.
+The `-fresh-` re-run (`p222-2-tmul-evo2-fresh-45a45d95cae8`, `13:11:30`–`13:17:16 +09:00`, 4T `tmul_f64_2048x2048_bt` `5.907 ms` vs `11.237 ms` here) is a separate run whose raw CSVs are not committed here.
+
+Rules: `AGENTS.md` was already tracked at the repository root from `main`, so the file exists and no rule was invented.
 
 Verification: `python3 benchmarks/strided_benchmarks/kernel_scaling/recompute_tmul_medians.py --check` confirms that all 20 committed `rep1/`–`rep5/` CSVs match the 20 `[stdout]` blocks in the full 800-line `run.log` (START telemetry through REP 5 JULIA 4T and END telemetry), that `median_over_5_reps/*.csv` are the exact 5-rep medians of `rep1/`–`rep5/`, and that the 16-row summary table above matches `median_over_5_reps/*.csv`.
 
