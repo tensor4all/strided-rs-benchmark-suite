@@ -1,0 +1,800 @@
+=== TELEMETRY START (2026-12-07T12:56:52.097785+09:00) ===
+strided_rs_commit=45a45d95cae8e9e53a232f59d937ff37222a2c73
+benchmark_suite_commit=6943d16b36b26856a55872db942a02be2ca05b2e
+nproc=16
+cpu2_1core_full_load_scaling_cur_freq_khz=[2405841, 2397098, 2403544, 2396415, 2397319] ghz=[2.4058, 2.3971, 2.4035, 2.3964, 2.3973] median_khz=2397319
+--- REP 1 RUST 1T (taskset -c 2, RAYON_NUM_THREADS=1, OMP_NUM_THREADS=1) START 2026-12-07T12:57:00.459971+09:00 ---
+[stderr] ==> building kernel_scaling against /home/shinaoka/projects/workers/evo2-w1/strided-rs (45a45d95cae8)
+[stderr]     Finished `release` profile [optimized + debuginfo] target(s) in 0.02s
+[stderr] ==> rust 1T, strided-rs 45a45d95cae8, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep1/rust_1t.csv
+[stderr] # kernel_scaling strided-rs=45a45d95cae8 threads=1 timing=true runs=11 warmup=2 shrink=1
+[stderr] # threads: requested=1 probe_workers=1 os_threads=1
+[stderr] CHECK tmul_f64_2048x2048_bt mul_into threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt mul_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at mul_into threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at mul_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at zip_map2_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt mul_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt mul_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at mul_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at mul_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at zip_map2_into threads=1 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,mul_into,1,13018654,11
+[stdout] tmul_f64_2048x2048_bt,zip_map2_into,1,13046193,11
+[stdout] tmul_c64_2048x2048_bt,mul_into,1,25493444,11
+[stdout] tmul_c64_2048x2048_bt,zip_map2_into,1,25717498,11
+[stdout] tmul_f64_2048x2048_at,mul_into,1,12686584,11
+[stdout] tmul_f64_2048x2048_at,zip_map2_into,1,12820250,11
+[stdout] tmul_c64_2048x2048_at,mul_into,1,23190136,11
+[stdout] tmul_c64_2048x2048_at,zip_map2_into,1,23015741,11
+[stdout] tmul_f64_32x32x32x32_bt,mul_into,1,2501752,11
+[stdout] tmul_f64_32x32x32x32_bt,zip_map2_into,1,2515121,11
+[stdout] tmul_c64_32x32x32x32_bt,mul_into,1,5650524,11
+[stdout] tmul_c64_32x32x32x32_bt,zip_map2_into,1,5708582,11
+[stdout] tmul_f64_32x32x32x32_at,mul_into,1,2906959,11
+[stdout] tmul_f64_32x32x32x32_at,zip_map2_into,1,2947628,11
+[stdout] tmul_c64_32x32x32x32_at,mul_into,1,5302085,11
+[stdout] tmul_c64_32x32x32x32_at,zip_map2_into,1,5463470,11
+--- REP 1 RUST 1T DONE in 3.44s ---
+--- REP 1 RUST 4T (taskset -c 0-3, RAYON_NUM_THREADS=4, OMP_NUM_THREADS=4) START 2026-12-07T12:57:03.905120+09:00 ---
+[stderr] ==> building kernel_scaling against /home/shinaoka/projects/workers/evo2-w1/strided-rs (45a45d95cae8)
+[stderr]     Finished `release` profile [optimized + debuginfo] target(s) in 0.02s
+[stderr] ==> rust 4T, strided-rs 45a45d95cae8, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep1/rust_4t.csv
+[stderr] # kernel_scaling strided-rs=45a45d95cae8 threads=4 timing=true runs=11 warmup=2 shrink=1
+[stderr] # threads: requested=4 probe_workers=4 os_threads=5
+[stderr] CHECK tmul_f64_2048x2048_bt mul_into threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt mul_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at mul_into threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at mul_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at zip_map2_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt mul_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt mul_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at mul_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at mul_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at zip_map2_into threads=4 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,mul_into,4,12919957,11
+[stdout] tmul_f64_2048x2048_bt,zip_map2_into,4,12835339,11
+[stdout] tmul_c64_2048x2048_bt,mul_into,4,6949703,11
+[stdout] tmul_c64_2048x2048_bt,zip_map2_into,4,9064198,11
+[stdout] tmul_f64_2048x2048_at,mul_into,4,11832901,11
+[stdout] tmul_f64_2048x2048_at,zip_map2_into,4,12255598,11
+[stdout] tmul_c64_2048x2048_at,mul_into,4,7471807,11
+[stdout] tmul_c64_2048x2048_at,zip_map2_into,4,7164407,11
+[stdout] tmul_f64_32x32x32x32_bt,mul_into,4,706378,11
+[stdout] tmul_f64_32x32x32x32_bt,zip_map2_into,4,707688,11
+[stdout] tmul_c64_32x32x32x32_bt,mul_into,4,1445765,11
+[stdout] tmul_c64_32x32x32x32_bt,zip_map2_into,4,1557661,11
+[stdout] tmul_f64_32x32x32x32_at,mul_into,4,717958,11
+[stdout] tmul_f64_32x32x32x32_at,zip_map2_into,4,728967,11
+[stdout] tmul_c64_32x32x32x32_at,mul_into,4,1696507,11
+[stdout] tmul_c64_32x32x32x32_at,zip_map2_into,4,1561201,11
+--- REP 1 RUST 4T DONE in 2.40s ---
+--- REP 1 JULIA 1T (taskset -c 2, RAYON_NUM_THREADS=1, OMP_NUM_THREADS=1) START 2026-12-07T12:57:06.302587+09:00 ---
+[stderr] ==> julia 1T, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep1/julia_1t.csv
+[stderr] # kernel_scaling.jl julia=1.13.4 threads=1 strided_threads=1 timing=true runs=11 shrink=1
+[stderr] CHECK tmul_f64_2048x2048_bt julia_base threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_base threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_base threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_base threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_strided threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_base threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_base threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_base threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_base threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_strided threads=1 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,julia_base,1,79731812,11
+[stdout] tmul_f64_2048x2048_bt,julia_strided,1,28188871,11
+[stdout] tmul_c64_2048x2048_bt,julia_base,1,107324821,11
+[stdout] tmul_c64_2048x2048_bt,julia_strided,1,84598590,11
+[stdout] tmul_f64_2048x2048_at,julia_base,1,46497239,11
+[stdout] tmul_f64_2048x2048_at,julia_strided,1,28591858,11
+[stdout] tmul_c64_2048x2048_at,julia_base,1,92114735,11
+[stdout] tmul_c64_2048x2048_at,julia_strided,1,52603928,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_base,1,9331468,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_strided,1,5141009,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_base,1,9401017,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_strided,1,4364593,11
+[stdout] tmul_f64_32x32x32x32_at,julia_base,1,9288850,11
+[stdout] tmul_f64_32x32x32x32_at,julia_strided,1,3900818,11
+[stdout] tmul_c64_32x32x32x32_at,julia_base,1,9449915,11
+[stdout] tmul_c64_32x32x32x32_at,julia_strided,1,4045934,11
+--- REP 1 JULIA 1T DONE in 27.36s ---
+--- REP 1 JULIA 4T (taskset -c 0-3, RAYON_NUM_THREADS=4, OMP_NUM_THREADS=4) START 2026-12-07T12:57:33.662297+09:00 ---
+[stderr] ==> julia 4T, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep1/julia_4t.csv
+[stderr] # kernel_scaling.jl julia=1.13.4 threads=4 strided_threads=4 timing=true runs=11 shrink=1
+[stderr] CHECK tmul_f64_2048x2048_bt julia_base threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_base threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_base threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_base threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_strided threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_base threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_base threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_base threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_base threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_strided threads=4 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,julia_base,4,81613823,11
+[stdout] tmul_f64_2048x2048_bt,julia_strided,4,7807017,11
+[stdout] tmul_c64_2048x2048_bt,julia_base,4,110007037,11
+[stdout] tmul_c64_2048x2048_bt,julia_strided,4,25151225,11
+[stdout] tmul_f64_2048x2048_at,julia_base,4,39497327,11
+[stdout] tmul_f64_2048x2048_at,julia_strided,4,8091928,11
+[stdout] tmul_c64_2048x2048_at,julia_base,4,93969667,11
+[stdout] tmul_c64_2048x2048_at,julia_strided,4,16076638,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_base,4,9360398,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_strided,4,984809,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_base,4,9620910,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_strided,4,1355568,11
+[stdout] tmul_f64_32x32x32x32_at,julia_base,4,9288770,11
+[stdout] tmul_f64_32x32x32x32_at,julia_strided,4,1035648,11
+[stdout] tmul_c64_32x32x32x32_at,julia_base,4,9463995,11
+[stdout] tmul_c64_32x32x32x32_at,julia_strided,4,1226272,11
+--- REP 1 JULIA 4T DONE in 24.84s ---
+--- REP 2 RUST 1T (taskset -c 2, RAYON_NUM_THREADS=1, OMP_NUM_THREADS=1) START 2026-12-07T12:58:04.447068+09:00 ---
+[stderr] ==> building kernel_scaling against /home/shinaoka/projects/workers/evo2-w1/strided-rs (45a45d95cae8)
+[stderr]     Finished `release` profile [optimized + debuginfo] target(s) in 0.02s
+[stderr] ==> rust 1T, strided-rs 45a45d95cae8, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep2/rust_1t.csv
+[stderr] # kernel_scaling strided-rs=45a45d95cae8 threads=1 timing=true runs=11 warmup=2 shrink=1
+[stderr] # threads: requested=1 probe_workers=1 os_threads=1
+[stderr] CHECK tmul_f64_2048x2048_bt mul_into threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt mul_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at mul_into threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at mul_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at zip_map2_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt mul_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt mul_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at mul_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at mul_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at zip_map2_into threads=1 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,mul_into,1,12967276,11
+[stdout] tmul_f64_2048x2048_bt,zip_map2_into,1,13019204,11
+[stdout] tmul_c64_2048x2048_bt,mul_into,1,25445345,11
+[stdout] tmul_c64_2048x2048_bt,zip_map2_into,1,25663929,11
+[stdout] tmul_f64_2048x2048_at,mul_into,1,12561648,11
+[stdout] tmul_f64_2048x2048_at,zip_map2_into,1,12732643,11
+[stdout] tmul_c64_2048x2048_at,mul_into,1,17840923,11
+[stdout] tmul_c64_2048x2048_at,zip_map2_into,1,17817014,11
+[stdout] tmul_f64_32x32x32x32_bt,mul_into,1,2868291,11
+[stdout] tmul_f64_32x32x32x32_bt,zip_map2_into,1,2909709,11
+[stdout] tmul_c64_32x32x32x32_bt,mul_into,1,5467029,11
+[stdout] tmul_c64_32x32x32x32_bt,zip_map2_into,1,5592916,11
+[stdout] tmul_f64_32x32x32x32_at,mul_into,1,2941588,11
+[stdout] tmul_f64_32x32x32x32_at,zip_map2_into,1,2989587,11
+[stdout] tmul_c64_32x32x32x32_at,mul_into,1,5283895,11
+[stdout] tmul_c64_32x32x32x32_at,zip_map2_into,1,5388382,11
+--- REP 2 RUST 1T DONE in 3.32s ---
+--- REP 2 RUST 4T (taskset -c 0-3, RAYON_NUM_THREADS=4, OMP_NUM_THREADS=4) START 2026-12-07T12:58:07.764125+09:00 ---
+[stderr] ==> building kernel_scaling against /home/shinaoka/projects/workers/evo2-w1/strided-rs (45a45d95cae8)
+[stderr]     Finished `release` profile [optimized + debuginfo] target(s) in 0.02s
+[stderr] ==> rust 4T, strided-rs 45a45d95cae8, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep2/rust_4t.csv
+[stderr] # kernel_scaling strided-rs=45a45d95cae8 threads=4 timing=true runs=11 warmup=2 shrink=1
+[stderr] # threads: requested=4 probe_workers=4 os_threads=5
+[stderr] CHECK tmul_f64_2048x2048_bt mul_into threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt mul_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at mul_into threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at mul_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at zip_map2_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt mul_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt mul_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at mul_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at mul_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at zip_map2_into threads=4 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,mul_into,4,10676157,11
+[stdout] tmul_f64_2048x2048_bt,zip_map2_into,4,10535392,11
+[stdout] tmul_c64_2048x2048_bt,mul_into,4,7387990,11
+[stdout] tmul_c64_2048x2048_bt,zip_map2_into,4,6602074,11
+[stdout] tmul_f64_2048x2048_at,mul_into,4,9000729,11
+[stdout] tmul_f64_2048x2048_at,zip_map2_into,4,9553592,11
+[stdout] tmul_c64_2048x2048_at,mul_into,4,6542596,11
+[stdout] tmul_c64_2048x2048_at,zip_map2_into,4,6755039,11
+[stdout] tmul_f64_32x32x32x32_bt,mul_into,4,761216,11
+[stdout] tmul_f64_32x32x32x32_bt,zip_map2_into,4,778256,11
+[stdout] tmul_c64_32x32x32x32_bt,mul_into,4,1496503,11
+[stdout] tmul_c64_32x32x32x32_bt,zip_map2_into,4,1557512,11
+[stdout] tmul_f64_32x32x32x32_at,mul_into,4,756296,11
+[stdout] tmul_f64_32x32x32x32_at,zip_map2_into,4,804855,11
+[stdout] tmul_c64_32x32x32x32_at,mul_into,4,1587300,11
+[stdout] tmul_c64_32x32x32x32_at,zip_map2_into,4,1586001,11
+--- REP 2 RUST 4T DONE in 2.08s ---
+--- REP 2 JULIA 1T (taskset -c 2, RAYON_NUM_THREADS=1, OMP_NUM_THREADS=1) START 2026-12-07T12:58:09.848332+09:00 ---
+[stderr] ==> julia 1T, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep2/julia_1t.csv
+[stderr] # kernel_scaling.jl julia=1.13.4 threads=1 strided_threads=1 timing=true runs=11 shrink=1
+[stderr] CHECK tmul_f64_2048x2048_bt julia_base threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_base threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_base threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_base threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_strided threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_base threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_base threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_base threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_base threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_strided threads=1 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,julia_base,1,73827486,11
+[stdout] tmul_f64_2048x2048_bt,julia_strided,1,28024585,11
+[stdout] tmul_c64_2048x2048_bt,julia_base,1,105505256,11
+[stdout] tmul_c64_2048x2048_bt,julia_strided,1,70898817,11
+[stdout] tmul_f64_2048x2048_at,julia_base,1,46602285,11
+[stdout] tmul_f64_2048x2048_at,julia_strided,1,28429083,11
+[stdout] tmul_c64_2048x2048_at,julia_base,1,92431865,11
+[stdout] tmul_c64_2048x2048_at,julia_strided,1,50351579,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_base,1,9441336,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_strided,1,5157039,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_base,1,9382667,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_strided,1,4465821,11
+[stdout] tmul_f64_32x32x32x32_at,julia_base,1,9307449,11
+[stdout] tmul_f64_32x32x32x32_at,julia_strided,1,3902608,11
+[stdout] tmul_c64_32x32x32x32_at,julia_base,1,9527753,11
+[stdout] tmul_c64_32x32x32x32_at,julia_strided,1,4261817,11
+--- REP 2 JULIA 1T DONE in 27.04s ---
+--- REP 2 JULIA 4T (taskset -c 0-3, RAYON_NUM_THREADS=4, OMP_NUM_THREADS=4) START 2026-12-07T12:58:36.892177+09:00 ---
+[stderr] ==> julia 4T, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep2/julia_4t.csv
+[stderr] # kernel_scaling.jl julia=1.13.4 threads=4 strided_threads=4 timing=true runs=11 shrink=1
+[stderr] CHECK tmul_f64_2048x2048_bt julia_base threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_base threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_base threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_base threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_strided threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_base threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_base threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_base threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_base threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_strided threads=4 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,julia_base,4,76630018,11
+[stdout] tmul_f64_2048x2048_bt,julia_strided,4,8120936,11
+[stdout] tmul_c64_2048x2048_bt,julia_base,4,108851252,11
+[stdout] tmul_c64_2048x2048_bt,julia_strided,4,22442089,11
+[stdout] tmul_f64_2048x2048_at,julia_base,4,55714101,11
+[stdout] tmul_f64_2048x2048_at,julia_strided,4,8052239,11
+[stdout] tmul_c64_2048x2048_at,julia_base,4,95778110,11
+[stdout] tmul_c64_2048x2048_at,julia_strided,4,17938940,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_base,4,9358867,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_strided,4,1071536,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_base,4,9630939,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_strided,4,1360027,11
+[stdout] tmul_f64_32x32x32x32_at,julia_base,4,9305720,11
+[stdout] tmul_f64_32x32x32x32_at,julia_strided,4,1115555,11
+[stdout] tmul_c64_32x32x32x32_at,julia_base,4,9513094,11
+[stdout] tmul_c64_32x32x32x32_at,julia_strided,4,1407316,11
+--- REP 2 JULIA 4T DONE in 24.94s ---
+--- REP 3 RUST 1T (taskset -c 2, RAYON_NUM_THREADS=1, OMP_NUM_THREADS=1) START 2026-12-07T12:59:06.271728+09:00 ---
+[stderr] ==> building kernel_scaling against /home/shinaoka/projects/workers/evo2-w1/strided-rs (45a45d95cae8)
+[stderr]     Finished `release` profile [optimized + debuginfo] target(s) in 0.02s
+[stderr] ==> rust 1T, strided-rs 45a45d95cae8, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep3/rust_1t.csv
+[stderr] # kernel_scaling strided-rs=45a45d95cae8 threads=1 timing=true runs=11 warmup=2 shrink=1
+[stderr] # threads: requested=1 probe_workers=1 os_threads=1
+[stderr] CHECK tmul_f64_2048x2048_bt mul_into threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt mul_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at mul_into threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at mul_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at zip_map2_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt mul_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt mul_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at mul_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at mul_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at zip_map2_into threads=1 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,mul_into,1,12694144,11
+[stdout] tmul_f64_2048x2048_bt,zip_map2_into,1,12735153,11
+[stdout] tmul_c64_2048x2048_bt,mul_into,1,25816224,11
+[stdout] tmul_c64_2048x2048_bt,zip_map2_into,1,26002239,11
+[stdout] tmul_f64_2048x2048_at,mul_into,1,12604636,11
+[stdout] tmul_f64_2048x2048_at,zip_map2_into,1,12762142,11
+[stdout] tmul_c64_2048x2048_at,mul_into,1,22762119,11
+[stdout] tmul_c64_2048x2048_at,zip_map2_into,1,22415721,11
+[stdout] tmul_f64_32x32x32x32_bt,mul_into,1,2886440,11
+[stdout] tmul_f64_32x32x32x32_bt,zip_map2_into,1,2936348,11
+[stdout] tmul_c64_32x32x32x32_bt,mul_into,1,5522227,11
+[stdout] tmul_c64_32x32x32x32_bt,zip_map2_into,1,5547697,11
+[stdout] tmul_f64_32x32x32x32_at,mul_into,1,2949677,11
+[stdout] tmul_f64_32x32x32x32_at,zip_map2_into,1,3026126,11
+[stdout] tmul_c64_32x32x32x32_at,mul_into,1,5306835,11
+[stdout] tmul_c64_32x32x32x32_at,zip_map2_into,1,5518388,11
+--- REP 3 RUST 1T DONE in 3.45s ---
+--- REP 3 RUST 4T (taskset -c 0-3, RAYON_NUM_THREADS=4, OMP_NUM_THREADS=4) START 2026-12-07T12:59:09.721235+09:00 ---
+[stderr] ==> building kernel_scaling against /home/shinaoka/projects/workers/evo2-w1/strided-rs (45a45d95cae8)
+[stderr]     Finished `release` profile [optimized + debuginfo] target(s) in 0.02s
+[stderr] ==> rust 4T, strided-rs 45a45d95cae8, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep3/rust_4t.csv
+[stderr] # kernel_scaling strided-rs=45a45d95cae8 threads=4 timing=true runs=11 warmup=2 shrink=1
+[stderr] # threads: requested=4 probe_workers=4 os_threads=5
+[stderr] CHECK tmul_f64_2048x2048_bt mul_into threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt mul_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at mul_into threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at mul_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at zip_map2_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt mul_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt mul_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at mul_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at mul_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at zip_map2_into threads=4 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,mul_into,4,11237139,11
+[stdout] tmul_f64_2048x2048_bt,zip_map2_into,4,11283257,11
+[stdout] tmul_c64_2048x2048_bt,mul_into,4,6421830,11
+[stdout] tmul_c64_2048x2048_bt,zip_map2_into,4,6349001,11
+[stdout] tmul_f64_2048x2048_at,mul_into,4,10253130,11
+[stdout] tmul_f64_2048x2048_at,zip_map2_into,4,10792253,11
+[stdout] tmul_c64_2048x2048_at,mul_into,4,6427040,11
+[stdout] tmul_c64_2048x2048_at,zip_map2_into,4,6479378,11
+[stdout] tmul_f64_32x32x32x32_bt,mul_into,4,725277,11
+[stdout] tmul_f64_32x32x32x32_bt,zip_map2_into,4,830454,11
+[stdout] tmul_c64_32x32x32x32_bt,mul_into,4,1458025,11
+[stdout] tmul_c64_32x32x32x32_bt,zip_map2_into,4,1558761,11
+[stdout] tmul_f64_32x32x32x32_at,mul_into,4,717468,11
+[stdout] tmul_f64_32x32x32x32_at,zip_map2_into,4,847444,11
+[stdout] tmul_c64_32x32x32x32_at,mul_into,4,1602260,11
+[stdout] tmul_c64_32x32x32x32_at,zip_map2_into,4,1542852,11
+--- REP 3 RUST 4T DONE in 2.24s ---
+--- REP 3 JULIA 1T (taskset -c 2, RAYON_NUM_THREADS=1, OMP_NUM_THREADS=1) START 2026-12-07T12:59:11.965497+09:00 ---
+[stderr] ==> julia 1T, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep3/julia_1t.csv
+[stderr] # kernel_scaling.jl julia=1.13.4 threads=1 strided_threads=1 timing=true runs=11 shrink=1
+[stderr] CHECK tmul_f64_2048x2048_bt julia_base threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_base threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_base threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_base threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_strided threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_base threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_base threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_base threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_base threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_strided threads=1 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,julia_base,1,72697121,11
+[stdout] tmul_f64_2048x2048_bt,julia_strided,1,28196429,11
+[stdout] tmul_c64_2048x2048_bt,julia_base,1,105551086,11
+[stdout] tmul_c64_2048x2048_bt,julia_strided,1,76960388,11
+[stdout] tmul_f64_2048x2048_at,julia_base,1,44442273,11
+[stdout] tmul_f64_2048x2048_at,julia_strided,1,28603807,11
+[stdout] tmul_c64_2048x2048_at,julia_base,1,93063346,11
+[stdout] tmul_c64_2048x2048_at,julia_strided,1,61142811,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_base,1,9373648,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_strided,1,4831609,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_base,1,9641539,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_strided,1,4483089,11
+[stdout] tmul_f64_32x32x32x32_at,julia_base,1,9318079,11
+[stdout] tmul_f64_32x32x32x32_at,julia_strided,1,3754483,11
+[stdout] tmul_c64_32x32x32x32_at,julia_base,1,9606681,11
+[stdout] tmul_c64_32x32x32x32_at,julia_strided,1,3982126,11
+--- REP 3 JULIA 1T DONE in 27.23s ---
+--- REP 3 JULIA 4T (taskset -c 0-3, RAYON_NUM_THREADS=4, OMP_NUM_THREADS=4) START 2026-12-07T12:59:39.194208+09:00 ---
+[stderr] ==> julia 4T, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep3/julia_4t.csv
+[stderr] # kernel_scaling.jl julia=1.13.4 threads=4 strided_threads=4 timing=true runs=11 shrink=1
+[stderr] CHECK tmul_f64_2048x2048_bt julia_base threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_base threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_base threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_base threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_strided threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_base threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_base threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_base threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_base threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_strided threads=4 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,julia_base,4,77269868,11
+[stdout] tmul_f64_2048x2048_bt,julia_strided,4,8188124,11
+[stdout] tmul_c64_2048x2048_bt,julia_base,4,108992718,11
+[stdout] tmul_c64_2048x2048_bt,julia_strided,4,26141524,11
+[stdout] tmul_f64_2048x2048_at,julia_base,4,43338338,11
+[stdout] tmul_f64_2048x2048_at,julia_strided,4,8018490,11
+[stdout] tmul_c64_2048x2048_at,julia_base,4,55955223,11
+[stdout] tmul_c64_2048x2048_at,julia_strided,4,8790155,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_base,4,13198558,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_strided,4,1503313,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_base,4,9512763,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_strided,4,1324198,11
+[stdout] tmul_f64_32x32x32x32_at,julia_base,4,9306090,11
+[stdout] tmul_f64_32x32x32x32_at,julia_strided,4,1052047,11
+[stdout] tmul_c64_32x32x32x32_at,julia_base,4,9424556,11
+[stdout] tmul_c64_32x32x32x32_at,julia_strided,4,1223632,11
+--- REP 3 JULIA 4T DONE in 24.36s ---
+--- REP 4 RUST 1T (taskset -c 2, RAYON_NUM_THREADS=1, OMP_NUM_THREADS=1) START 2026-12-07T13:00:10.371355+09:00 ---
+[stderr] ==> building kernel_scaling against /home/shinaoka/projects/workers/evo2-w1/strided-rs (45a45d95cae8)
+[stderr]     Finished `release` profile [optimized + debuginfo] target(s) in 0.03s
+[stderr] ==> rust 1T, strided-rs 45a45d95cae8, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep4/rust_1t.csv
+[stderr] # kernel_scaling strided-rs=45a45d95cae8 threads=1 timing=true runs=11 warmup=2 shrink=1
+[stderr] # threads: requested=1 probe_workers=1 os_threads=1
+[stderr] CHECK tmul_f64_2048x2048_bt mul_into threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt mul_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at mul_into threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at mul_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at zip_map2_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt mul_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt mul_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at mul_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at mul_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at zip_map2_into threads=1 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,mul_into,1,13214658,11
+[stdout] tmul_f64_2048x2048_bt,zip_map2_into,1,13373852,11
+[stdout] tmul_c64_2048x2048_bt,mul_into,1,18417015,11
+[stdout] tmul_c64_2048x2048_bt,zip_map2_into,1,18395825,11
+[stdout] tmul_f64_2048x2048_at,mul_into,1,12990595,11
+[stdout] tmul_f64_2048x2048_at,zip_map2_into,1,13245137,11
+[stdout] tmul_c64_2048x2048_at,mul_into,1,23113339,11
+[stdout] tmul_c64_2048x2048_at,zip_map2_into,1,22707571,11
+[stdout] tmul_f64_32x32x32x32_bt,mul_into,1,2890249,11
+[stdout] tmul_f64_32x32x32x32_bt,zip_map2_into,1,2952618,11
+[stdout] tmul_c64_32x32x32x32_bt,mul_into,1,5451820,11
+[stdout] tmul_c64_32x32x32x32_bt,zip_map2_into,1,5589976,11
+[stdout] tmul_f64_32x32x32x32_at,mul_into,1,2974937,11
+[stdout] tmul_f64_32x32x32x32_at,zip_map2_into,1,3024095,11
+[stdout] tmul_c64_32x32x32x32_at,mul_into,1,5261226,11
+[stdout] tmul_c64_32x32x32x32_at,zip_map2_into,1,5609505,11
+--- REP 4 RUST 1T DONE in 3.30s ---
+--- REP 4 RUST 4T (taskset -c 0-3, RAYON_NUM_THREADS=4, OMP_NUM_THREADS=4) START 2026-12-07T13:00:13.673317+09:00 ---
+[stderr] ==> building kernel_scaling against /home/shinaoka/projects/workers/evo2-w1/strided-rs (45a45d95cae8)
+[stderr]     Finished `release` profile [optimized + debuginfo] target(s) in 0.02s
+[stderr] ==> rust 4T, strided-rs 45a45d95cae8, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep4/rust_4t.csv
+[stderr] # kernel_scaling strided-rs=45a45d95cae8 threads=4 timing=true runs=11 warmup=2 shrink=1
+[stderr] # threads: requested=4 probe_workers=4 os_threads=5
+[stderr] CHECK tmul_f64_2048x2048_bt mul_into threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt mul_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at mul_into threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at mul_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at zip_map2_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt mul_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt mul_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at mul_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at mul_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at zip_map2_into threads=4 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,mul_into,4,4659254,11
+[stdout] tmul_f64_2048x2048_bt,zip_map2_into,4,5080852,11
+[stdout] tmul_c64_2048x2048_bt,mul_into,4,6181217,11
+[stdout] tmul_c64_2048x2048_bt,zip_map2_into,4,6238745,11
+[stdout] tmul_f64_2048x2048_at,mul_into,4,3526360,11
+[stdout] tmul_f64_2048x2048_at,zip_map2_into,4,3616657,11
+[stdout] tmul_c64_2048x2048_at,mul_into,4,5764321,11
+[stdout] tmul_c64_2048x2048_at,zip_map2_into,4,5939945,11
+[stdout] tmul_f64_32x32x32x32_bt,mul_into,4,696678,11
+[stdout] tmul_f64_32x32x32x32_bt,zip_map2_into,4,712597,11
+[stdout] tmul_c64_32x32x32x32_bt,mul_into,4,1553722,11
+[stdout] tmul_c64_32x32x32x32_bt,zip_map2_into,4,1569541,11
+[stdout] tmul_f64_32x32x32x32_at,mul_into,4,650230,11
+[stdout] tmul_f64_32x32x32x32_at,zip_map2_into,4,651299,11
+[stdout] tmul_c64_32x32x32x32_at,mul_into,4,1554132,11
+[stdout] tmul_c64_32x32x32x32_at,zip_map2_into,4,1643548,11
+--- REP 4 RUST 4T DONE in 1.86s ---
+--- REP 4 JULIA 1T (taskset -c 2, RAYON_NUM_THREADS=1, OMP_NUM_THREADS=1) START 2026-12-07T13:00:15.535711+09:00 ---
+[stderr] ==> julia 1T, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep4/julia_1t.csv
+[stderr] # kernel_scaling.jl julia=1.13.4 threads=1 strided_threads=1 timing=true runs=11 shrink=1
+[stderr] CHECK tmul_f64_2048x2048_bt julia_base threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_base threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_base threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_base threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_strided threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_base threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_base threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_base threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_base threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_strided threads=1 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,julia_base,1,77993246,11
+[stdout] tmul_f64_2048x2048_bt,julia_strided,1,28421813,11
+[stdout] tmul_c64_2048x2048_bt,julia_base,1,105190697,11
+[stdout] tmul_c64_2048x2048_bt,julia_strided,1,94464482,11
+[stdout] tmul_f64_2048x2048_at,julia_base,1,45380093,11
+[stdout] tmul_f64_2048x2048_at,julia_strided,1,28428423,11
+[stdout] tmul_c64_2048x2048_at,julia_base,1,66354689,11
+[stdout] tmul_c64_2048x2048_at,julia_strided,1,35068685,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_base,1,9365448,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_strided,1,4853308,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_base,1,9468615,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_strided,1,4419302,11
+[stdout] tmul_f64_32x32x32x32_at,julia_base,1,9336178,11
+[stdout] tmul_f64_32x32x32x32_at,julia_strided,1,3949496,11
+[stdout] tmul_c64_32x32x32x32_at,julia_base,1,9586671,11
+[stdout] tmul_c64_32x32x32x32_at,julia_strided,1,4137771,11
+--- REP 4 JULIA 1T DONE in 26.92s ---
+--- REP 4 JULIA 4T (taskset -c 0-3, RAYON_NUM_THREADS=4, OMP_NUM_THREADS=4) START 2026-12-07T13:00:42.452450+09:00 ---
+[stderr] ==> julia 4T, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep4/julia_4t.csv
+[stderr] # kernel_scaling.jl julia=1.13.4 threads=4 strided_threads=4 timing=true runs=11 shrink=1
+[stderr] CHECK tmul_f64_2048x2048_bt julia_base threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_base threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_base threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_base threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_strided threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_base threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_base threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_base threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_base threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_strided threads=4 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,julia_base,4,73656421,11
+[stdout] tmul_f64_2048x2048_bt,julia_strided,4,7933293,11
+[stdout] tmul_c64_2048x2048_bt,julia_base,4,88147549,11
+[stdout] tmul_c64_2048x2048_bt,julia_strided,4,23246285,11
+[stdout] tmul_f64_2048x2048_at,julia_base,4,40118658,11
+[stdout] tmul_f64_2048x2048_at,julia_strided,4,8060039,11
+[stdout] tmul_c64_2048x2048_at,julia_base,4,95544458,11
+[stdout] tmul_c64_2048x2048_at,julia_strided,4,20363924,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_base,4,9376807,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_strided,4,1087416,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_base,4,9581721,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_strided,4,1334508,11
+[stdout] tmul_f64_32x32x32x32_at,julia_base,4,9323159,11
+[stdout] tmul_f64_32x32x32x32_at,julia_strided,4,1088906,11
+[stdout] tmul_c64_32x32x32x32_at,julia_base,4,9694457,11
+[stdout] tmul_c64_32x32x32x32_at,julia_strided,4,1260121,11
+--- REP 4 JULIA 4T DONE in 24.56s ---
+--- REP 5 RUST 1T (taskset -c 2, RAYON_NUM_THREADS=1, OMP_NUM_THREADS=1) START 2026-12-07T13:01:12.461771+09:00 ---
+[stderr] ==> building kernel_scaling against /home/shinaoka/projects/workers/evo2-w1/strided-rs (45a45d95cae8)
+[stderr]     Finished `release` profile [optimized + debuginfo] target(s) in 0.02s
+[stderr] ==> rust 1T, strided-rs 45a45d95cae8, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep5/rust_1t.csv
+[stderr] # kernel_scaling strided-rs=45a45d95cae8 threads=1 timing=true runs=11 warmup=2 shrink=1
+[stderr] # threads: requested=1 probe_workers=1 os_threads=1
+[stderr] CHECK tmul_f64_2048x2048_bt mul_into threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt mul_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at mul_into threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at mul_into threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at zip_map2_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt mul_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt mul_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt zip_map2_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at mul_into threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at zip_map2_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at mul_into threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at zip_map2_into threads=1 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,mul_into,1,12695184,11
+[stdout] tmul_f64_2048x2048_bt,zip_map2_into,1,12765252,11
+[stdout] tmul_c64_2048x2048_bt,mul_into,1,18287799,11
+[stdout] tmul_c64_2048x2048_bt,zip_map2_into,1,18467164,11
+[stdout] tmul_f64_2048x2048_at,mul_into,1,12599656,11
+[stdout] tmul_f64_2048x2048_at,zip_map2_into,1,12800541,11
+[stdout] tmul_c64_2048x2048_at,mul_into,1,18333698,11
+[stdout] tmul_c64_2048x2048_at,zip_map2_into,1,17929470,11
+[stdout] tmul_f64_32x32x32x32_bt,mul_into,1,2883750,11
+[stdout] tmul_f64_32x32x32x32_bt,zip_map2_into,1,2938119,11
+[stdout] tmul_c64_32x32x32x32_bt,mul_into,1,5480619,11
+[stdout] tmul_c64_32x32x32x32_bt,zip_map2_into,1,5607044,11
+[stdout] tmul_f64_32x32x32x32_at,mul_into,1,2952207,11
+[stdout] tmul_f64_32x32x32x32_at,zip_map2_into,1,3009057,11
+[stdout] tmul_c64_32x32x32x32_at,mul_into,1,5226717,11
+[stdout] tmul_c64_32x32x32x32_at,zip_map2_into,1,5569236,11
+--- REP 5 RUST 1T DONE in 3.14s ---
+--- REP 5 RUST 4T (taskset -c 0-3, RAYON_NUM_THREADS=4, OMP_NUM_THREADS=4) START 2026-12-07T13:01:15.601385+09:00 ---
+[stderr] ==> building kernel_scaling against /home/shinaoka/projects/workers/evo2-w1/strided-rs (45a45d95cae8)
+[stderr]     Finished `release` profile [optimized + debuginfo] target(s) in 0.02s
+[stderr] ==> rust 4T, strided-rs 45a45d95cae8, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep5/rust_4t.csv
+[stderr] # kernel_scaling strided-rs=45a45d95cae8 threads=4 timing=true runs=11 warmup=2 shrink=1
+[stderr] # threads: requested=4 probe_workers=4 os_threads=5
+[stderr] CHECK tmul_f64_2048x2048_bt mul_into threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt mul_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at mul_into threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at mul_into threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at zip_map2_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt mul_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt mul_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt zip_map2_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at mul_into threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at zip_map2_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at mul_into threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at zip_map2_into threads=4 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,mul_into,4,12111402,11
+[stdout] tmul_f64_2048x2048_bt,zip_map2_into,4,12164680,11
+[stdout] tmul_c64_2048x2048_bt,mul_into,4,7131597,11
+[stdout] tmul_c64_2048x2048_bt,zip_map2_into,4,6848997,11
+[stdout] tmul_f64_2048x2048_at,mul_into,4,9493804,11
+[stdout] tmul_f64_2048x2048_at,zip_map2_into,4,9116365,11
+[stdout] tmul_c64_2048x2048_at,mul_into,4,6515046,11
+[stdout] tmul_c64_2048x2048_at,zip_map2_into,4,6440799,11
+[stdout] tmul_f64_32x32x32x32_bt,mul_into,4,713768,11
+[stdout] tmul_f64_32x32x32x32_bt,zip_map2_into,4,725388,11
+[stdout] tmul_c64_32x32x32x32_bt,mul_into,4,1485213,11
+[stdout] tmul_c64_32x32x32x32_bt,zip_map2_into,4,1496594,11
+[stdout] tmul_f64_32x32x32x32_at,mul_into,4,703298,11
+[stdout] tmul_f64_32x32x32x32_at,zip_map2_into,4,659910,11
+[stdout] tmul_c64_32x32x32x32_at,mul_into,4,1543942,11
+[stdout] tmul_c64_32x32x32x32_at,zip_map2_into,4,1531072,11
+--- REP 5 RUST 4T DONE in 2.32s ---
+--- REP 5 JULIA 1T (taskset -c 2, RAYON_NUM_THREADS=1, OMP_NUM_THREADS=1) START 2026-12-07T13:01:17.921776+09:00 ---
+[stderr] ==> julia 1T, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep5/julia_1t.csv
+[stderr] # kernel_scaling.jl julia=1.13.4 threads=1 strided_threads=1 timing=true runs=11 shrink=1
+[stderr] CHECK tmul_f64_2048x2048_bt julia_base threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_base threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_base threads=1 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_base threads=1 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_strided threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_base threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_base threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_strided threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_base threads=1 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_strided threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_base threads=1 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_strided threads=1 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,julia_base,1,72935074,11
+[stdout] tmul_f64_2048x2048_bt,julia_strided,1,28461202,11
+[stdout] tmul_c64_2048x2048_bt,julia_base,1,105178127,11
+[stdout] tmul_c64_2048x2048_bt,julia_strided,1,81122288,11
+[stdout] tmul_f64_2048x2048_at,julia_base,1,44704015,11
+[stdout] tmul_f64_2048x2048_at,julia_strided,1,28483991,11
+[stdout] tmul_c64_2048x2048_at,julia_base,1,87278366,11
+[stdout] tmul_c64_2048x2048_at,julia_strided,1,46742061,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_base,1,9454565,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_strided,1,5363513,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_base,1,9591301,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_strided,1,4309856,11
+[stdout] tmul_f64_32x32x32x32_at,julia_base,1,9337988,11
+[stdout] tmul_f64_32x32x32x32_at,julia_strided,1,3852310,11
+[stdout] tmul_c64_32x32x32x32_at,julia_base,1,9491553,11
+[stdout] tmul_c64_32x32x32x32_at,julia_strided,1,4096272,11
+--- REP 5 JULIA 1T DONE in 27.19s ---
+--- REP 5 JULIA 4T (taskset -c 0-3, RAYON_NUM_THREADS=4, OMP_NUM_THREADS=4) START 2026-12-07T13:01:45.116441+09:00 ---
+[stderr] ==> julia 4T, writing /home/shinaoka/projects/workers/evo2-w1/strided-rs-benchmark-suite/data/results/p222-2-tmul-evo2-45a45d95cae8/rep5/julia_4t.csv
+[stderr] # kernel_scaling.jl julia=1.13.4 threads=4 strided_threads=4 timing=true runs=11 shrink=1
+[stderr] CHECK tmul_f64_2048x2048_bt julia_base threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_base threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_base threads=4 ok
+[stderr] CHECK tmul_f64_2048x2048_at julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_base threads=4 ok
+[stderr] CHECK tmul_c64_2048x2048_at julia_strided threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_base threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_base threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_bt julia_strided threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_base threads=4 ok
+[stderr] CHECK tmul_f64_32x32x32x32_at julia_strided threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_base threads=4 ok
+[stderr] CHECK tmul_c64_32x32x32x32_at julia_strided threads=4 ok
+[stderr] # done
+[stdout] case,variant,threads,median_ns,samples
+[stdout] tmul_f64_2048x2048_bt,julia_base,4,73243294,11
+[stdout] tmul_f64_2048x2048_bt,julia_strided,4,8131016,11
+[stdout] tmul_c64_2048x2048_bt,julia_base,4,110230309,11
+[stdout] tmul_c64_2048x2048_bt,julia_strided,4,25468085,11
+[stdout] tmul_f64_2048x2048_at,julia_base,4,52107973,11
+[stdout] tmul_f64_2048x2048_at,julia_strided,4,8069899,11
+[stdout] tmul_c64_2048x2048_at,julia_base,4,95483360,11
+[stdout] tmul_c64_2048x2048_at,julia_strided,4,17501794,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_base,4,9352368,11
+[stdout] tmul_f64_32x32x32x32_bt,julia_strided,4,1654078,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_base,4,9510603,11
+[stdout] tmul_c64_32x32x32x32_bt,julia_strided,4,1277850,11
+[stdout] tmul_f64_32x32x32x32_at,julia_base,4,16037860,11
+[stdout] tmul_f64_32x32x32x32_at,julia_strided,4,2012147,11
+[stdout] tmul_c64_32x32x32x32_at,julia_base,4,9388386,11
+[stdout] tmul_c64_32x32x32x32_at,julia_strided,4,1163893,11
+--- REP 5 JULIA 4T DONE in 25.03s ---
+=== TELEMETRY END (2026-12-07T13:02:18.195774+09:00) ===
+strided_rs_commit=45a45d95cae8e9e53a232f59d937ff37222a2c73
+benchmark_suite_commit=6943d16b36b26856a55872db942a02be2ca05b2e
+nproc=16
+cpu2_1core_full_load_scaling_cur_freq_khz=[2392084, 2402063, 2391176, 2390506, 2392174] ghz=[2.3921, 2.4021, 2.3912, 2.3905, 2.3922] median_khz=2392084

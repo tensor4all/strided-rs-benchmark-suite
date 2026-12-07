@@ -1,0 +1,17 @@
+case,variant,threads,median_ns,samples
+tmul_f64_2048x2048_bt,mul_into,4,12919957,11
+tmul_f64_2048x2048_bt,zip_map2_into,4,12835339,11
+tmul_c64_2048x2048_bt,mul_into,4,6949703,11
+tmul_c64_2048x2048_bt,zip_map2_into,4,9064198,11
+tmul_f64_2048x2048_at,mul_into,4,11832901,11
+tmul_f64_2048x2048_at,zip_map2_into,4,12255598,11
+tmul_c64_2048x2048_at,mul_into,4,7471807,11
+tmul_c64_2048x2048_at,zip_map2_into,4,7164407,11
+tmul_f64_32x32x32x32_bt,mul_into,4,706378,11
+tmul_f64_32x32x32x32_bt,zip_map2_into,4,707688,11
+tmul_c64_32x32x32x32_bt,mul_into,4,1445765,11
+tmul_c64_32x32x32x32_bt,zip_map2_into,4,1557661,11
+tmul_f64_32x32x32x32_at,mul_into,4,717958,11
+tmul_f64_32x32x32x32_at,zip_map2_into,4,728967,11
+tmul_c64_32x32x32x32_at,mul_into,4,1696507,11
+tmul_c64_32x32x32x32_at,zip_map2_into,4,1561201,11

@@ -201,8 +201,10 @@ kernel instead of the contiguous range fast path. They need strided-rs at or
 after `0a94a7a` (on `main` since `af851bf`; measured against `7baaad2` for the
 smoke check). The suite `Cargo.toml` uses the published strided 0.7.0 crates, so there is no
 pin to bump here; point `STRIDED_RS_DIR` at a checkout that contains `0a94a7a`. They also serve as the baseline for the
-`compute_block_sizes` tile tuning follow-up. Timings are not recorded yet;
-record them, with the strided-rs hash, on a quiet host:
+`compute_block_sizes` tile tuning follow-up. The 5-rep baseline timing pass on
+`evo2` (`strided-rs` `45a45d95cae8`, 2026-12-07) is recorded in
+[results/p222-2-tmul-evo2-45a45d95cae8.md](results/p222-2-tmul-evo2-45a45d95cae8.md);
+to reproduce on a quiet host, record with the `strided-rs` hash:
 `BENCH_FILTER=tmul_ run.sh rust 1`, `... rust 4`, and the Julia counterparts.
 The gate applies (a) and (d) to `mul_into` and `zip_map2_into`; these rows have
 no `raw` or `erased` variants.
