@@ -17,6 +17,9 @@ cases:
 - [Fused elementwise kernels](strided_benchmarks/fused_elementwise/README.md):
   per-op reused buffers versus `fused_elementwise_into` static DAG
   specializations and interpreter fallback.
+- [MACE layer-1 CG A/B](strided_benchmarks/mace_layer1_ab/README.md):
+  `strided-multilinear` versus llmlip.rs on the MACE-MP-0b3 `conv_tp` forward
+  and VJP at f32/f64, 1T/4T and 128/1024 atoms.
 
 ## Result Policy
 

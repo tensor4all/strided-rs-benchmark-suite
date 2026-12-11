@@ -19,6 +19,9 @@ repository's git history.
 - [Dense CPU kernels](benchmarks/strided_benchmarks/dense_kernels/README.md):
   migrated AXPBY/structural kernels and shared multiply SIMD, with isolated 1T
   instruction windows and nonzero correctness checks.
+- [MACE layer-1 CG A/B](benchmarks/strided_benchmarks/mace_layer1_ab/README.md):
+  `strided-multilinear` against llmlip.rs on the MACE-MP-0b3 `conv_tp` forward
+  and VJP, f32/f64 at 1T/4T and 128/1024 atoms.
 
 ## Setup
 
