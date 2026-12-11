@@ -5,13 +5,16 @@
 # call (for example `reverse(A; dims=1)` or `vcat(A, B)`) because that is the
 # idiomatic API. Each variant is checked against a plain loop before timing.
 #
-# Usage: JULIA_NUM_THREADS=N julia --project=. kernel_scaling.jl [--time]
+# Usage: JULIA_NUM_THREADS=N julia --project=. kernel_scaling.jl [--time|--manifest]
 # Environment: BENCH_RUNS, BENCH_WARMUP, KERNEL_SCALING_SHRINK, BENCH_FILTER
-# (same meaning as for the Rust binary).
+# (same meaning as for the Rust binary). `--manifest` prints
+# `case,variant,threads` for the whole harness, ignoring BENCH_FILTER: that row
+# set is what the performance gate requires a timed CSV to contain.
 
 using Strided
 
 const TIMING = "--time" in ARGS
+const MANIFEST = "--manifest" in ARGS
 const RUNS = parse(Int, get(ENV, "BENCH_RUNS", "11"))
 const WARMUP = parse(Int, get(ENV, "BENCH_WARMUP", "2"))
 const SHRINK = max(1, parse(Int, get(ENV, "KERNEL_SCALING_SHRINK", "1")))
@@ -25,14 +28,16 @@ Strided.set_num_threads(NT)
 
 d(x) = max(1, x ÷ SHRINK)
 n1(x) = max(1, x ÷ (SHRINK * SHRINK))
-enabled(case) = isempty(FILTER) || occursin(FILTER, case)
+enabled(case) = MANIFEST || isempty(FILTER) || occursin(FILTER, case)
 
-println(stderr, "# kernel_scaling.jl julia=$(VERSION) threads=$NT strided_threads=$(Strided.get_num_threads()) timing=$TIMING runs=$RUNS shrink=$SHRINK")
+println(stderr, "# kernel_scaling.jl julia=$(VERSION) threads=$NT strided_threads=$(Strided.get_num_threads()) timing=$TIMING manifest=$MANIFEST runs=$RUNS shrink=$SHRINK")
 TIMING && println("case,variant,threads,median_ns,samples")
+MANIFEST && println("case,variant,threads")
 
 function measure(f::F, case, variant) where {F}
     if !TIMING
         f()
+        MANIFEST && println("$case,$variant,$NT")
         return
     end
     for _ in 1:WARMUP
@@ -309,6 +314,179 @@ end
 
 for (R0, C0) in ((8192, 4096), (2048, 2048)), axes in ("all", "axis0", "axis1"), op in ("sum", "prod", "max", "min")
     bench_reduce(R0, C0, axes, op)
+end
+
+# ---------------------------------------------------------------------------
+# Single-axis plans (strided-rs#45): scan, arg-reduction and fused norm, the
+# Julia counterparts of the Rust `scan_*`, `arg*` and `norm_*` cases. Base has
+# no exclusive or reverse scan, so `scan_cumsum_excl_*` and `scan_cumsum_rev_*`
+# have no Julia row.
+# ---------------------------------------------------------------------------
+
+const AXIS_SIDE = d(2048)
+
+axis_input(gen) = reshape([gen(i) for i in 0:AXIS_SIDE^2-1], AXIS_SIDE, AXIS_SIDE)
+
+# Element access of the `i`-th element of `line`, where a line runs along
+# `axis` (0: over rows, unit stride; 1: over columns, stride 2048). The axis is
+# a `Val` so the two loop nests stay specialised; the `eachslice`/`selectdim`
+# form with a runtime dimension was type unstable and about 100x slower here.
+@inline axget(A, ::Val{0}, i, line) = @inbounds A[i, line]
+@inline axget(A, ::Val{1}, i, line) = @inbounds A[line, i]
+@inline axset!(A, ::Val{0}, i, line, v) = (@inbounds A[i, line] = v)
+@inline axset!(A, ::Val{1}, i, line, v) = (@inbounds A[line, i] = v)
+@inline axis_len(A, ::Val{0}) = size(A, 1)
+@inline axis_len(A, ::Val{1}) = size(A, 2)
+@inline line_count(A, ::Val{0}) = size(A, 2)
+@inline line_count(A, ::Val{1}) = size(A, 1)
+axis_val(axis) = axis == 0 ? Val(0) : Val(1)
+
+# Left fold of one line along `axis` into `E`, matching the fold order of the
+# Rust reference.
+function scan_fill!(g, init, E, A, axis)
+    ax = axis_val(axis)
+    n = axis_len(A, ax)
+    for line in 1:line_count(A, ax)
+        acc = init
+        for i in 1:n
+            acc = g(acc, axget(A, ax, i, line))
+            axset!(E, ax, i, line, acc)
+        end
+    end
+    E
+end
+
+function bench_scan(op, axis)
+    case = "scan_$(op)_$(axis == 0 ? "unit" : "strided")_2048x2048"
+    enabled(case) || return
+    # Product inputs stay within 1 +/- 5e-4, like the Rust generator.
+    A = axis_input(op == "cumsum" ? genl : (i -> 1.0 + ((i % 1013) - 506.0) * 1e-6))
+    g, init = op == "cumsum" ? (+, 0.0) : (*, 1.0)
+    dim = axis + 1
+    expected = scan_fill!(g, init, similar(A), A, axis)
+    fbase = op == "cumsum" ? cumsum : cumprod
+    local r
+    measure(case, "julia_alloc") do
+        r = fbase(A; dims=dim)
+    end
+    check(case, "julia_alloc", r, expected; rtol=1e-12)
+end
+
+for op in ("cumsum", "cumprod"), axis in (0, 1)
+    bench_scan(op, axis)
+end
+
+# Arg-reduction along one axis; indices are 0-based like the Rust `i64` output.
+# The comparison is a closure so the string is read once, not per element.
+argcmp(::Val{:max}) = (>)
+argcmp(::Val{:min}) = (<)
+argcmp(::Val{:max_abs}) = (x, best) -> abs(x) > abs(best)
+argcmp(::Val{:min_abs}) = (x, best) -> abs(x) < abs(best)
+
+function arg_fill!(better, out, A, axis)
+    ax = axis_val(axis)
+    n = axis_len(A, ax)
+    for line in 1:line_count(A, ax)
+        best = 1
+        bestv = axget(A, ax, 1, line)
+        for i in 2:n
+            v = axget(A, ax, i, line)
+            better(v, bestv) && ((best, bestv) = (i, v))
+        end
+        out[line] = best - 1
+    end
+    out
+end
+
+function bench_arg(op, axis)
+    case = "arg$(op)_$(axis == 0 ? "unit" : "strided")_2048x2048"
+    enabled(case) || return
+    A = axis_input(genl)
+    dim = axis + 1
+    expected = arg_fill!(argcmp(Val(Symbol(op))), Vector{Int}(undef, size(A, 3 - dim)), A, axis)
+    if op == "max" || op == "min"
+        # `argmax`/`argmin` only return indices, so the whole Base cost is the
+        # allocating call.
+        fbase = op == "max" ? argmax : argmin
+        local r
+        measure(case, "julia_alloc") do
+            r = map(I -> I[dim] - 1, vec(fbase(A; dims=dim)))
+        end
+        check(case, "julia_alloc", r, expected)
+    else
+        out = Vector{Int}(undef, length(expected))
+        cmp = argcmp(Val(Symbol(op)))
+        measure(case, "julia_base") do
+            arg_fill!(cmp, out, A, axis)
+        end
+        check(case, "julia_base", out, expected)
+    end
+end
+
+for op in ("max", "min"), axis in (0, 1)
+    bench_arg(op, axis)
+end
+# The magnitude variants are registered on the unit-stride axis only.
+for op in ("max_abs", "min_abs")
+    bench_arg(op, 0)
+end
+
+# Layer/RMS norm with weight and bias along one axis (the Rust `norm_*` cases).
+norm_weight(k) = 0.5 + (k % 89) / 64.0
+norm_bias(k) = ((k % 97) - 48.0) / 32.0
+
+function norm_fill!(kind, out, A, w, b, axis)
+    ax = axis_val(axis)
+    n = axis_len(A, ax)
+    eps = 1e-5
+    for line in 1:line_count(A, ax)
+        if kind == "layer"
+            m = 0.0
+            for i in 1:n
+                m += axget(A, ax, i, line)
+            end
+            m /= n
+            var = 0.0
+            for i in 1:n
+                dd = axget(A, ax, i, line) - m
+                var += dd * dd
+            end
+            inv = 1 / sqrt(var / n + eps)
+            for i in 1:n
+                axset!(out, ax, i, line, (axget(A, ax, i, line) - m) * inv * w[i] + b[i])
+            end
+        else
+            sq = 0.0
+            for i in 1:n
+                sq += axget(A, ax, i, line)^2
+            end
+            inv = 1 / sqrt(sq / n + eps)
+            for i in 1:n
+                axset!(out, ax, i, line, axget(A, ax, i, line) * inv * w[i] + b[i])
+            end
+        end
+    end
+    out
+end
+
+function bench_norm(kind, axis)
+    case = "norm_$(kind)_$(axis == 0 ? "unit" : "strided")_2048x2048"
+    enabled(case) || return
+    A = axis_input(genr)
+    n = size(A, axis + 1)
+    w = [norm_weight(k) for k in 0:n-1]
+    b = [norm_bias(k) for k in 0:n-1]
+    expected = norm_fill!(kind, similar(A), A, w, b, axis)
+    out = similar(A)
+    fill!(out, NaN)
+    measure(case, "julia_base") do
+        norm_fill!(kind, out, A, w, b, axis)
+    end
+    check(case, "julia_base", out, expected; rtol=1e-9)
+end
+
+for kind in ("layer", "rms"), axis in (0, 1)
+    bench_norm(kind, axis)
 end
 
 # ---------------------------------------------------------------------------

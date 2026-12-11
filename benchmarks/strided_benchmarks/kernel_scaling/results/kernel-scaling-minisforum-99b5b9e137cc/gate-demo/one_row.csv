@@ -1,0 +1,2 @@
+case,variant,threads,median_ns,samples
+ew_add_f64_contig,typed,1,45836283,3

@@ -1,0 +1,6 @@
+case               T    typed  flags
+-----------------  -  -------  -----
+ew_add_f64_contig  1  45.84ms       
+
+thresholds: (a) scaling >= 1.3x at 4T when 1T >= 1.00ms; (b) erased/typed <= 1.25; (c) strided/raw <= 1.5; (d) strided/julia <= 2.0
+no flags

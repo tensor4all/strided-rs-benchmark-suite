@@ -1,0 +1,104 @@
+case                             T       raw    erased  erased_uninit  mul_into   replay  replay_uninit     typed  zip_map2_into  allocating  flags
+-------------------------------  -  --------  --------  -------------  --------  -------  -------------  --------  -------------  ----------  -----
+argmax_abs_unit_2048x2048        1   18.02ms    3.06ms              -         -        -              -         -              -           -       
+argmax_strided_2048x2048         1   24.35ms    4.73ms              -         -        -              -         -              -           -       
+argmax_unit_2048x2048            1    7.61ms    2.95ms              -         -        -              -         -              -           -       
+argmin_abs_unit_2048x2048        1   18.00ms    3.02ms              -         -        -              -         -              -           -       
+argmin_strided_2048x2048         1   27.01ms    4.69ms              -         -        -              -         -              -           -       
+argmin_unit_2048x2048            1    7.62ms    2.94ms              -         -        -              -         -              -           -       
+copy_concat_axis0                1   15.34ms   16.63ms              -         -        -              -   16.58ms              -           -       
+copy_concat_axis1                1   10.69ms   16.15ms              -         -        -              -   16.26ms              -           -      c
+copy_dynslice_rank1              1   11.55ms   11.39ms              -         -        -              -   11.44ms              -           -       
+copy_dynslice_rank2              1   15.81ms   16.98ms              -         -        -              -   16.95ms              -           -       
+copy_pad                         1   15.36ms   15.78ms              -         -        -              -   15.63ms              -           -       
+copy_reverse_axis0               1   16.70ms   16.49ms              -         -        -              -   16.53ms              -           -       
+copy_reverse_axis1               1   15.52ms   16.31ms              -         -        -              -   16.36ms              -           -       
+copy_slice_step2                 1   23.17ms   22.53ms              -         -        -              -   22.48ms              -           -       
+ew_abs_c64_contig                1  230.53ms  237.87ms       231.87ms         -        -              -  240.01ms              -           -       
+ew_abs_f64_contig                1   33.63ms   33.69ms        33.84ms         -        -              -   33.53ms              -           -       
+ew_abs_f64_trans                 1  113.25ms  116.90ms       104.15ms         -        -              -  116.24ms              -           -       
+ew_add_c64_contig                1   93.14ms   92.33ms        92.95ms         -        -              -   92.57ms              -           -       
+ew_add_f64_contig                1   44.86ms   45.01ms        44.82ms         -        -              -   45.84ms              -           -       
+ew_add_f64_trans                 1  137.99ms  126.96ms       130.47ms         -        -              -  127.71ms              -           -       
+ew_conj_c64_contig               1   67.82ms   66.88ms        69.03ms         -        -              -   66.85ms              -           -       
+ew_conj_c64_trans                1  155.40ms  170.63ms       142.12ms         -        -              -  171.10ms              -           -       
+ew_div_c64_contig                1   87.73ms  261.16ms       261.40ms         -        -              -   86.92ms              -           -     bc
+ew_div_f64_contig                1   44.32ms   44.52ms        44.94ms         -        -              -   44.33ms              -           -       
+ew_div_f64_trans                 1   96.08ms  108.00ms       107.86ms         -        -              -  108.20ms              -           -       
+ew_max_f64_contig                1   43.25ms   44.11ms        45.07ms         -        -              -   43.71ms              -           -       
+ew_max_f64_trans                 1  118.95ms  142.86ms       143.90ms         -        -              -  143.36ms              -           -       
+ew_min_f64_contig                1   43.36ms   43.63ms        44.04ms         -        -              -   43.58ms              -           -       
+ew_min_f64_trans                 1  128.22ms  149.91ms       148.45ms         -        -              -  150.72ms              -           -       
+ew_mul_c64_contig                1   92.26ms   92.61ms        92.84ms         -        -              -   91.53ms              -           -       
+ew_mul_f64_contig                1   44.28ms   45.64ms        45.86ms         -        -              -   44.72ms              -           -       
+ew_mul_f64_trans                 1   93.03ms  106.61ms       104.19ms         -        -              -  105.42ms              -           -       
+ew_neg_c64_contig                1   67.00ms   66.84ms        66.63ms         -        -              -   68.08ms              -           -       
+ew_neg_f64_contig                1   34.79ms   33.61ms        33.47ms         -        -              -   34.13ms              -           -       
+ew_neg_f64_trans                 1  106.00ms  122.43ms       108.51ms         -        -              -  115.33ms              -           -       
+ew_sub_f64_contig                1   44.19ms   46.48ms        45.01ms         -        -              -   45.64ms              -           -       
+ew_sub_f64_trans                 1  101.39ms  117.79ms       118.52ms         -        -              -  117.10ms              -           -       
+norm_layer_strided_2048x2048     1  119.22ms   12.34ms              -         -        -              -         -              -           -       
+norm_layer_unit_2048x2048        1   15.16ms    4.98ms              -         -        -              -         -              -           -       
+norm_rms_strided_2048x2048       1   95.43ms    9.56ms              -         -        -              -         -              -           -       
+norm_rms_unit_2048x2048          1   11.21ms    4.26ms              -         -        -              -         -              -           -       
+red_max_all_2048x2048            1    1.40ms    1.73ms              -         -        -              -    1.82ms              -           -       
+red_max_all_8192x4096            1   15.51ms   18.31ms              -         -        -              -   18.69ms              -           -       
+red_max_axis0_2048x2048          1    1.39ms    1.78ms              -         -        -              -    2.46ms              -      2.47ms      c
+red_max_axis0_8192x4096          1   15.32ms   18.43ms              -         -        -              -   22.34ms              -     22.33ms       
+red_max_axis1_2048x2048          1    1.70ms    1.62ms              -         -        -              -    4.31ms              -      4.33ms      c
+red_max_axis1_8192x4096          1   18.91ms   18.32ms              -         -        -              -   34.37ms              -     34.47ms      c
+red_min_all_2048x2048            1    1.40ms    1.74ms              -         -        -              -    1.83ms              -           -       
+red_min_all_8192x4096            1   15.24ms   18.24ms              -         -        -              -   18.53ms              -           -       
+red_min_axis0_2048x2048          1    1.40ms    1.83ms              -         -        -              -    2.52ms              -      2.59ms      c
+red_min_axis0_8192x4096          1   15.36ms   18.79ms              -         -        -              -   22.66ms              -     22.74ms       
+red_min_axis1_2048x2048          1    1.73ms    1.64ms              -         -        -              -    4.32ms              -      4.32ms      c
+red_min_axis1_8192x4096          1   18.53ms   17.74ms              -         -        -              -   34.40ms              -     34.43ms      c
+red_prod_all_2048x2048           1    1.35ms    1.38ms              -         -        -              -    1.40ms              -           -       
+red_prod_all_8192x4096           1   14.25ms   16.07ms              -         -        -              -   15.46ms              -           -       
+red_prod_axis0_2048x2048         1    1.35ms    1.38ms              -         -        -              -    1.57ms              -      1.57ms       
+red_prod_axis0_8192x4096         1   14.23ms   15.81ms              -         -        -              -   16.72ms              -     16.75ms       
+red_prod_axis1_2048x2048         1    1.56ms    1.37ms              -         -        -              -    1.88ms              -      1.87ms       
+red_prod_axis1_8192x4096         1   18.03ms   16.22ms              -         -        -              -   15.74ms              -     15.80ms       
+red_sum_all_2048x2048            1    1.29ms    1.35ms              -         -        -              -    1.32ms              -           -       
+red_sum_all_8192x4096            1   14.22ms   15.79ms              -         -        -              -   15.33ms              -           -       
+red_sum_axis0_2048x2048          1    1.35ms    1.39ms              -         -        -              -    1.61ms              -      1.58ms       
+red_sum_axis0_8192x4096          1   14.25ms   15.80ms              -         -        -              -   16.89ms              -     16.92ms       
+red_sum_axis1_2048x2048          1    1.58ms    1.35ms              -         -        -              -    1.68ms              -      1.67ms       
+red_sum_axis1_8192x4096          1   19.16ms   16.33ms              -         -        -              -   14.78ms              -     14.91ms       
+replay_crop_r2                   1   14.76ms         -              -         -  15.33ms        15.40ms   15.42ms              -           -       
+replay_perm_r4                   1  261.65ms         -              -         -  47.25ms        47.11ms   47.01ms              -           -       
+replay_reverse_r2                1   16.49ms         -              -         -  16.50ms        16.48ms   16.49ms              -           -       
+scan_cumprod_strided_2048x2048   1   73.50ms    6.58ms              -         -        -              -         -              -           -       
+scan_cumprod_unit_2048x2048      1    7.79ms    7.56ms              -         -        -              -         -              -           -       
+scan_cumsum_excl_unit_2048x2048  1    9.94ms    4.08ms              -         -        -              -         -              -           -       
+scan_cumsum_rev_unit_2048x2048   1    7.17ms    4.39ms              -         -        -              -         -              -           -       
+scan_cumsum_strided_2048x2048    1   74.38ms    6.73ms              -         -        -              -         -              -           -       
+scan_cumsum_unit_2048x2048       1    6.91ms    4.10ms              -         -        -              -         -              -           -       
+ter_clamp_f64_contig             1   58.56ms         -        57.01ms         -        -              -   56.61ms              -           -       
+ter_clamp_f64_trans              1  189.81ms         -       164.14ms         -        -              -  163.82ms              -           -       
+ter_select_f64_contig            1   45.60ms         -        48.02ms         -        -              -   46.08ms              -           -       
+ter_select_f64_trans             1  108.64ms         -       161.32ms         -        -              -  160.39ms              -           -       
+tmul_c64_2048x2048_at            1         -         -              -   22.87ms        -              -         -        24.13ms           -       
+tmul_c64_2048x2048_bt            1         -         -              -   21.37ms        -              -         -        21.68ms           -       
+tmul_c64_32x32x32x32_at          1         -         -              -    5.86ms        -              -         -         5.71ms           -       
+tmul_c64_32x32x32x32_bt          1         -         -              -    5.55ms        -              -         -         5.70ms           -       
+tmul_f64_2048x2048_at            1         -         -              -   13.09ms        -              -         -        12.60ms           -       
+tmul_f64_2048x2048_bt            1         -         -              -   12.85ms        -              -         -        12.60ms           -       
+tmul_f64_32x32x32x32_at          1         -         -              -    3.93ms        -              -         -         3.85ms           -       
+tmul_f64_32x32x32x32_bt          1         -         -              -    3.84ms        -              -         -         3.84ms           -       
+
+scope: partial, 276 expected row(s), 276 measured
+thresholds: (a) scaling >= 1.3x at 4T when 1T >= 1.00ms; (b) erased/typed <= 1.25; (c) strided/raw <= 1.5; (d) strided/julia <= 2.0; (m) no absent row; (x) no undeclared row
+12 flag(s):
+  (b) ew_div_c64_contig 1T: erased/typed = 3.00 > 1.25
+  (b) ew_div_c64_contig 1T: erased_uninit/typed = 3.01 > 1.25
+  (c) copy_concat_axis1 1T: erased/raw = 1.51 > 1.5
+  (c) copy_concat_axis1 1T: typed/raw = 1.52 > 1.5
+  (c) ew_div_c64_contig 1T: erased/raw = 2.98 > 1.5
+  (c) ew_div_c64_contig 1T: erased_uninit/raw = 2.98 > 1.5
+  (c) red_max_axis0_2048x2048 1T: typed/raw = 1.77 > 1.5
+  (c) red_max_axis1_2048x2048 1T: typed/raw = 2.53 > 1.5
+  (c) red_max_axis1_8192x4096 1T: typed/raw = 1.82 > 1.5
+  (c) red_min_axis0_2048x2048 1T: typed/raw = 1.80 > 1.5
+  (c) red_min_axis1_2048x2048 1T: typed/raw = 2.50 > 1.5
+  (c) red_min_axis1_8192x4096 1T: typed/raw = 1.86 > 1.5
