@@ -154,7 +154,7 @@ Each cell prints one JSON record and appends it to
 
 The table below is **inherited evidence, not a new baseline**. It is the
 `results/522-rebaseline/` campaign recorded on 2026-11-28 against strided-rs
-`03e8760` with llmlip `6bfb0418`. Host: EVO-X2, AMD Ryzen AI MAX+ 395 (32 logical
+`03e8760c6c5b24c0cec3523dcf8a04c293b828d0` with llmlip `6bfb0418`. Host: EVO-X2, AMD Ryzen AI MAX+ 395 (32 logical
 CPUs), Ubuntu, performance governor with boost on; 1T on cpu 4, 4T on cpus 4-7,
 observer on 8-15,24-31, `SETTLE=5`. That host ran with boost on, so these
 numbers are context and do not satisfy this suite's baseline rule; no evo
@@ -200,7 +200,7 @@ Reading, scoped to this inherited campaign:
 
 No evo baseline is published yet. The inherited records above are from **evo2**
 (AMD Ryzen AI MAX+ 395), not from the Ryzen AI 9 HX 470 host called evo, and
-they are at `03e8760`, not at the current suite checkout. To record the evo
+they are at `03e8760c6c5b24c0cec3523dcf8a04c293b828d0`, not at the current suite checkout. To record the evo
 baseline, run the following on an idle evo (boost off, no other recorder or
 worker active), after checking `uptime` and the foreign-process sweep:
 
