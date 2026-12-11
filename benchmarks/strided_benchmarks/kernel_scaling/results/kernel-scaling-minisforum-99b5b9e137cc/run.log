@@ -1,0 +1,2203 @@
+=== RUN rust 1T CPUS=6 START 2026-12-11T13:48:16+09:00 load=6.00 6.22 5.60 ===
+==> building kernel_scaling against /home/shinaoka/projects/workers/minisforum-w5/strided-rs (99b5b9e137cc)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.05s
+# kernel_scaling strided-rs=99b5b9e137cc threads=1 timing=false manifest=true runs=3 warmup=1 shrink=1
+# threads: requested=1 probe_workers=1 os_threads=1
+# done
+==> rust 1T, strided-rs 99b5b9e137cc, writing /home/shinaoka/projects/workers/minisforum-w5/strided-rs-benchmark-suite/data/results/kernel-scaling-99b5b9e137cc/rust_1t.csv
+# kernel_scaling strided-rs=99b5b9e137cc threads=1 timing=true manifest=false runs=3 warmup=1 shrink=1
+# threads: requested=1 probe_workers=1 os_threads=1
+case,variant,threads,median_ns,samples
+ew_add_f64_contig,raw,1,44863019,3
+CHECK ew_add_f64_contig raw threads=1 ok
+ew_add_f64_contig,typed,1,45836283,3
+CHECK ew_add_f64_contig typed threads=1 ok
+ew_add_f64_contig,erased,1,45009015,3
+CHECK ew_add_f64_contig erased threads=1 ok
+ew_add_f64_contig,erased_uninit,1,44816050,3
+CHECK ew_add_f64_contig erased_uninit threads=1 ok
+ew_sub_f64_contig,raw,1,44194667,3
+CHECK ew_sub_f64_contig raw threads=1 ok
+ew_sub_f64_contig,typed,1,45636741,3
+CHECK ew_sub_f64_contig typed threads=1 ok
+ew_sub_f64_contig,erased,1,46475996,3
+CHECK ew_sub_f64_contig erased threads=1 ok
+ew_sub_f64_contig,erased_uninit,1,45007502,3
+CHECK ew_sub_f64_contig erased_uninit threads=1 ok
+ew_mul_f64_contig,raw,1,44279569,3
+CHECK ew_mul_f64_contig raw threads=1 ok
+ew_mul_f64_contig,typed,1,44715919,3
+CHECK ew_mul_f64_contig typed threads=1 ok
+ew_mul_f64_contig,erased,1,45640940,3
+CHECK ew_mul_f64_contig erased threads=1 ok
+ew_mul_f64_contig,erased_uninit,1,45862092,3
+CHECK ew_mul_f64_contig erased_uninit threads=1 ok
+ew_div_f64_contig,raw,1,44323416,3
+CHECK ew_div_f64_contig raw threads=1 ok
+ew_div_f64_contig,typed,1,44332061,3
+CHECK ew_div_f64_contig typed threads=1 ok
+ew_div_f64_contig,erased,1,44521537,3
+CHECK ew_div_f64_contig erased threads=1 ok
+ew_div_f64_contig,erased_uninit,1,44936609,3
+CHECK ew_div_f64_contig erased_uninit threads=1 ok
+ew_max_f64_contig,raw,1,43251119,3
+CHECK ew_max_f64_contig raw threads=1 ok
+ew_max_f64_contig,typed,1,43707496,3
+CHECK ew_max_f64_contig typed threads=1 ok
+ew_max_f64_contig,erased,1,44111766,3
+CHECK ew_max_f64_contig erased threads=1 ok
+ew_max_f64_contig,erased_uninit,1,45069905,3
+CHECK ew_max_f64_contig erased_uninit threads=1 ok
+ew_min_f64_contig,raw,1,43357564,3
+CHECK ew_min_f64_contig raw threads=1 ok
+ew_min_f64_contig,typed,1,43575041,3
+CHECK ew_min_f64_contig typed threads=1 ok
+ew_min_f64_contig,erased,1,43629005,3
+CHECK ew_min_f64_contig erased threads=1 ok
+ew_min_f64_contig,erased_uninit,1,44035581,3
+CHECK ew_min_f64_contig erased_uninit threads=1 ok
+ew_neg_f64_contig,raw,1,34793914,3
+CHECK ew_neg_f64_contig raw threads=1 ok
+ew_neg_f64_contig,typed,1,34130837,3
+CHECK ew_neg_f64_contig typed threads=1 ok
+ew_neg_f64_contig,erased,1,33609839,3
+CHECK ew_neg_f64_contig erased threads=1 ok
+ew_neg_f64_contig,erased_uninit,1,33470977,3
+CHECK ew_neg_f64_contig erased_uninit threads=1 ok
+ew_abs_f64_contig,raw,1,33626549,3
+CHECK ew_abs_f64_contig raw threads=1 ok
+ew_abs_f64_contig,typed,1,33525885,3
+CHECK ew_abs_f64_contig typed threads=1 ok
+ew_abs_f64_contig,erased,1,33694316,3
+CHECK ew_abs_f64_contig erased threads=1 ok
+ew_abs_f64_contig,erased_uninit,1,33841898,3
+CHECK ew_abs_f64_contig erased_uninit threads=1 ok
+ew_add_f64_trans,raw,1,137994797,3
+CHECK ew_add_f64_trans raw threads=1 ok
+ew_add_f64_trans,typed,1,127705407,3
+CHECK ew_add_f64_trans typed threads=1 ok
+ew_add_f64_trans,erased,1,126964886,3
+CHECK ew_add_f64_trans erased threads=1 ok
+ew_add_f64_trans,erased_uninit,1,130471352,3
+CHECK ew_add_f64_trans erased_uninit threads=1 ok
+ew_sub_f64_trans,raw,1,101394967,3
+CHECK ew_sub_f64_trans raw threads=1 ok
+ew_sub_f64_trans,typed,1,117095242,3
+CHECK ew_sub_f64_trans typed threads=1 ok
+ew_sub_f64_trans,erased,1,117792310,3
+CHECK ew_sub_f64_trans erased threads=1 ok
+ew_sub_f64_trans,erased_uninit,1,118520235,3
+CHECK ew_sub_f64_trans erased_uninit threads=1 ok
+ew_mul_f64_trans,raw,1,93033454,3
+CHECK ew_mul_f64_trans raw threads=1 ok
+ew_mul_f64_trans,typed,1,105419069,3
+CHECK ew_mul_f64_trans typed threads=1 ok
+ew_mul_f64_trans,erased,1,106611650,3
+CHECK ew_mul_f64_trans erased threads=1 ok
+ew_mul_f64_trans,erased_uninit,1,104185163,3
+CHECK ew_mul_f64_trans erased_uninit threads=1 ok
+ew_div_f64_trans,raw,1,96075529,3
+CHECK ew_div_f64_trans raw threads=1 ok
+ew_div_f64_trans,typed,1,108203463,3
+CHECK ew_div_f64_trans typed threads=1 ok
+ew_div_f64_trans,erased,1,107997443,3
+CHECK ew_div_f64_trans erased threads=1 ok
+ew_div_f64_trans,erased_uninit,1,107858318,3
+CHECK ew_div_f64_trans erased_uninit threads=1 ok
+ew_max_f64_trans,raw,1,118947479,3
+CHECK ew_max_f64_trans raw threads=1 ok
+ew_max_f64_trans,typed,1,143357581,3
+CHECK ew_max_f64_trans typed threads=1 ok
+ew_max_f64_trans,erased,1,142858085,3
+CHECK ew_max_f64_trans erased threads=1 ok
+ew_max_f64_trans,erased_uninit,1,143899292,3
+CHECK ew_max_f64_trans erased_uninit threads=1 ok
+ew_min_f64_trans,raw,1,128220761,3
+CHECK ew_min_f64_trans raw threads=1 ok
+ew_min_f64_trans,typed,1,150715200,3
+CHECK ew_min_f64_trans typed threads=1 ok
+ew_min_f64_trans,erased,1,149907051,3
+CHECK ew_min_f64_trans erased threads=1 ok
+ew_min_f64_trans,erased_uninit,1,148451796,3
+CHECK ew_min_f64_trans erased_uninit threads=1 ok
+ew_neg_f64_trans,raw,1,105998640,3
+CHECK ew_neg_f64_trans raw threads=1 ok
+ew_neg_f64_trans,typed,1,115332748,3
+CHECK ew_neg_f64_trans typed threads=1 ok
+ew_neg_f64_trans,erased,1,122430573,3
+CHECK ew_neg_f64_trans erased threads=1 ok
+ew_neg_f64_trans,erased_uninit,1,108509364,3
+CHECK ew_neg_f64_trans erased_uninit threads=1 ok
+ew_abs_f64_trans,raw,1,113251272,3
+CHECK ew_abs_f64_trans raw threads=1 ok
+ew_abs_f64_trans,typed,1,116238628,3
+CHECK ew_abs_f64_trans typed threads=1 ok
+ew_abs_f64_trans,erased,1,116897462,3
+CHECK ew_abs_f64_trans erased threads=1 ok
+ew_abs_f64_trans,erased_uninit,1,104154917,3
+CHECK ew_abs_f64_trans erased_uninit threads=1 ok
+ew_add_c64_contig,raw,1,93141615,3
+CHECK ew_add_c64_contig raw threads=1 ok
+ew_add_c64_contig,typed,1,92572261,3
+CHECK ew_add_c64_contig typed threads=1 ok
+ew_add_c64_contig,erased,1,92332935,3
+CHECK ew_add_c64_contig erased threads=1 ok
+ew_add_c64_contig,erased_uninit,1,92947880,3
+CHECK ew_add_c64_contig erased_uninit threads=1 ok
+ew_mul_c64_contig,raw,1,92257416,3
+CHECK ew_mul_c64_contig raw threads=1 ok
+ew_mul_c64_contig,typed,1,91532576,3
+CHECK ew_mul_c64_contig typed threads=1 ok
+ew_mul_c64_contig,erased,1,92612654,3
+CHECK ew_mul_c64_contig erased threads=1 ok
+ew_mul_c64_contig,erased_uninit,1,92835765,3
+CHECK ew_mul_c64_contig erased_uninit threads=1 ok
+ew_div_c64_contig,raw,1,87728378,3
+CHECK ew_div_c64_contig raw threads=1 ok
+ew_div_c64_contig,typed,1,86917760,3
+CHECK ew_div_c64_contig typed threads=1 ok
+ew_div_c64_contig,erased,1,261164389,3
+CHECK ew_div_c64_contig erased threads=1 ok
+ew_div_c64_contig,erased_uninit,1,261402411,3
+CHECK ew_div_c64_contig erased_uninit threads=1 ok
+ew_neg_c64_contig,raw,1,67002641,3
+CHECK ew_neg_c64_contig raw threads=1 ok
+ew_neg_c64_contig,typed,1,68075464,3
+CHECK ew_neg_c64_contig typed threads=1 ok
+ew_neg_c64_contig,erased,1,66839151,3
+CHECK ew_neg_c64_contig erased threads=1 ok
+ew_neg_c64_contig,erased_uninit,1,66629633,3
+CHECK ew_neg_c64_contig erased_uninit threads=1 ok
+ew_conj_c64_contig,raw,1,67820555,3
+CHECK ew_conj_c64_contig raw threads=1 ok
+ew_conj_c64_contig,typed,1,66846469,3
+CHECK ew_conj_c64_contig typed threads=1 ok
+ew_conj_c64_contig,erased,1,66878398,3
+CHECK ew_conj_c64_contig erased threads=1 ok
+ew_conj_c64_contig,erased_uninit,1,69026571,3
+CHECK ew_conj_c64_contig erased_uninit threads=1 ok
+ew_abs_c64_contig,raw,1,230526828,3
+CHECK ew_abs_c64_contig raw threads=1 ok
+ew_abs_c64_contig,typed,1,240010610,3
+CHECK ew_abs_c64_contig typed threads=1 ok
+ew_abs_c64_contig,erased,1,237866468,3
+CHECK ew_abs_c64_contig erased threads=1 ok
+ew_abs_c64_contig,erased_uninit,1,231868100,3
+CHECK ew_abs_c64_contig erased_uninit threads=1 ok
+ew_conj_c64_trans,raw,1,155401173,3
+CHECK ew_conj_c64_trans raw threads=1 ok
+ew_conj_c64_trans,typed,1,171096188,3
+CHECK ew_conj_c64_trans typed threads=1 ok
+ew_conj_c64_trans,erased,1,170633698,3
+CHECK ew_conj_c64_trans erased threads=1 ok
+ew_conj_c64_trans,erased_uninit,1,142120723,3
+CHECK ew_conj_c64_trans erased_uninit threads=1 ok
+tmul_f64_2048x2048_bt,mul_into,1,12847423,3
+CHECK tmul_f64_2048x2048_bt mul_into threads=1 ok
+tmul_f64_2048x2048_bt,zip_map2_into,1,12603888,3
+CHECK tmul_f64_2048x2048_bt zip_map2_into threads=1 ok
+tmul_c64_2048x2048_bt,mul_into,1,21372407,3
+CHECK tmul_c64_2048x2048_bt mul_into threads=1 ok
+tmul_c64_2048x2048_bt,zip_map2_into,1,21679211,3
+CHECK tmul_c64_2048x2048_bt zip_map2_into threads=1 ok
+tmul_f64_2048x2048_at,mul_into,1,13092576,3
+CHECK tmul_f64_2048x2048_at mul_into threads=1 ok
+tmul_f64_2048x2048_at,zip_map2_into,1,12598539,3
+CHECK tmul_f64_2048x2048_at zip_map2_into threads=1 ok
+tmul_c64_2048x2048_at,mul_into,1,22866341,3
+CHECK tmul_c64_2048x2048_at mul_into threads=1 ok
+tmul_c64_2048x2048_at,zip_map2_into,1,24127905,3
+CHECK tmul_c64_2048x2048_at zip_map2_into threads=1 ok
+tmul_f64_32x32x32x32_bt,mul_into,1,3840393,3
+CHECK tmul_f64_32x32x32x32_bt mul_into threads=1 ok
+tmul_f64_32x32x32x32_bt,zip_map2_into,1,3842908,3
+CHECK tmul_f64_32x32x32x32_bt zip_map2_into threads=1 ok
+tmul_c64_32x32x32x32_bt,mul_into,1,5549844,3
+CHECK tmul_c64_32x32x32x32_bt mul_into threads=1 ok
+tmul_c64_32x32x32x32_bt,zip_map2_into,1,5704934,3
+CHECK tmul_c64_32x32x32x32_bt zip_map2_into threads=1 ok
+tmul_f64_32x32x32x32_at,mul_into,1,3926873,3
+CHECK tmul_f64_32x32x32x32_at mul_into threads=1 ok
+tmul_f64_32x32x32x32_at,zip_map2_into,1,3851402,3
+CHECK tmul_f64_32x32x32x32_at zip_map2_into threads=1 ok
+tmul_c64_32x32x32x32_at,mul_into,1,5860377,3
+CHECK tmul_c64_32x32x32x32_at mul_into threads=1 ok
+tmul_c64_32x32x32x32_at,zip_map2_into,1,5710212,3
+CHECK tmul_c64_32x32x32x32_at zip_map2_into threads=1 ok
+ter_select_f64_contig,raw,1,45599698,3
+CHECK ter_select_f64_contig raw threads=1 ok
+ter_select_f64_contig,typed,1,46080539,3
+CHECK ter_select_f64_contig typed threads=1 ok
+ter_select_f64_contig,erased_uninit,1,48016020,3
+CHECK ter_select_f64_contig erased_uninit threads=1 ok
+ter_clamp_f64_contig,raw,1,58558821,3
+CHECK ter_clamp_f64_contig raw threads=1 ok
+ter_clamp_f64_contig,typed,1,56611873,3
+CHECK ter_clamp_f64_contig typed threads=1 ok
+ter_clamp_f64_contig,erased_uninit,1,57007663,3
+CHECK ter_clamp_f64_contig erased_uninit threads=1 ok
+ter_select_f64_trans,raw,1,108637506,3
+CHECK ter_select_f64_trans raw threads=1 ok
+ter_select_f64_trans,typed,1,160387922,3
+CHECK ter_select_f64_trans typed threads=1 ok
+ter_select_f64_trans,erased_uninit,1,161324668,3
+CHECK ter_select_f64_trans erased_uninit threads=1 ok
+ter_clamp_f64_trans,raw,1,189810573,3
+CHECK ter_clamp_f64_trans raw threads=1 ok
+ter_clamp_f64_trans,typed,1,163816763,3
+CHECK ter_clamp_f64_trans typed threads=1 ok
+ter_clamp_f64_trans,erased_uninit,1,164137166,3
+CHECK ter_clamp_f64_trans erased_uninit threads=1 ok
+CHECK red_sum_all_8192x4096 raw threads=1 ok
+red_sum_all_8192x4096,raw,1,14215078,3
+CHECK red_sum_all_8192x4096 typed threads=1 ok
+red_sum_all_8192x4096,typed,1,15328028,3
+CHECK red_sum_all_8192x4096 erased threads=1 ok
+red_sum_all_8192x4096,erased,1,15792485,3
+CHECK red_prod_all_8192x4096 raw threads=1 ok
+red_prod_all_8192x4096,raw,1,14249107,3
+CHECK red_prod_all_8192x4096 typed threads=1 ok
+red_prod_all_8192x4096,typed,1,15459821,3
+CHECK red_prod_all_8192x4096 erased threads=1 ok
+red_prod_all_8192x4096,erased,1,16072832,3
+CHECK red_max_all_8192x4096 raw threads=1 ok
+red_max_all_8192x4096,raw,1,15512363,3
+CHECK red_max_all_8192x4096 typed threads=1 ok
+red_max_all_8192x4096,typed,1,18689819,3
+CHECK red_max_all_8192x4096 erased threads=1 ok
+red_max_all_8192x4096,erased,1,18310338,3
+CHECK red_min_all_8192x4096 raw threads=1 ok
+red_min_all_8192x4096,raw,1,15242095,3
+CHECK red_min_all_8192x4096 typed threads=1 ok
+red_min_all_8192x4096,typed,1,18534879,3
+CHECK red_min_all_8192x4096 erased threads=1 ok
+red_min_all_8192x4096,erased,1,18240273,3
+CHECK red_sum_axis0_8192x4096 raw threads=1 ok
+red_sum_axis0_8192x4096,raw,1,14245400,3
+CHECK red_sum_axis0_8192x4096 typed threads=1 ok
+red_sum_axis0_8192x4096,typed,1,16887135,3
+CHECK red_sum_axis0_8192x4096 allocating threads=1 ok
+red_sum_axis0_8192x4096,allocating,1,16919934,3
+CHECK red_sum_axis0_8192x4096 erased threads=1 ok
+red_sum_axis0_8192x4096,erased,1,15797204,3
+CHECK red_prod_axis0_8192x4096 raw threads=1 ok
+red_prod_axis0_8192x4096,raw,1,14227398,3
+CHECK red_prod_axis0_8192x4096 typed threads=1 ok
+red_prod_axis0_8192x4096,typed,1,16719019,3
+CHECK red_prod_axis0_8192x4096 allocating threads=1 ok
+red_prod_axis0_8192x4096,allocating,1,16746927,3
+CHECK red_prod_axis0_8192x4096 erased threads=1 ok
+red_prod_axis0_8192x4096,erased,1,15806852,3
+CHECK red_max_axis0_8192x4096 raw threads=1 ok
+red_max_axis0_8192x4096,raw,1,15323188,3
+CHECK red_max_axis0_8192x4096 typed threads=1 ok
+red_max_axis0_8192x4096,typed,1,22337073,3
+CHECK red_max_axis0_8192x4096 allocating threads=1 ok
+red_max_axis0_8192x4096,allocating,1,22331001,3
+CHECK red_max_axis0_8192x4096 erased threads=1 ok
+red_max_axis0_8192x4096,erased,1,18433227,3
+CHECK red_min_axis0_8192x4096 raw threads=1 ok
+red_min_axis0_8192x4096,raw,1,15360191,3
+CHECK red_min_axis0_8192x4096 typed threads=1 ok
+red_min_axis0_8192x4096,typed,1,22664274,3
+CHECK red_min_axis0_8192x4096 allocating threads=1 ok
+red_min_axis0_8192x4096,allocating,1,22739497,3
+CHECK red_min_axis0_8192x4096 erased threads=1 ok
+red_min_axis0_8192x4096,erased,1,18792968,3
+CHECK red_sum_axis1_8192x4096 raw threads=1 ok
+red_sum_axis1_8192x4096,raw,1,19161047,3
+CHECK red_sum_axis1_8192x4096 typed threads=1 ok
+red_sum_axis1_8192x4096,typed,1,14782272,3
+CHECK red_sum_axis1_8192x4096 allocating threads=1 ok
+red_sum_axis1_8192x4096,allocating,1,14905875,3
+CHECK red_sum_axis1_8192x4096 erased threads=1 ok
+red_sum_axis1_8192x4096,erased,1,16330036,3
+CHECK red_prod_axis1_8192x4096 raw threads=1 ok
+red_prod_axis1_8192x4096,raw,1,18031066,3
+CHECK red_prod_axis1_8192x4096 typed threads=1 ok
+red_prod_axis1_8192x4096,typed,1,15741568,3
+CHECK red_prod_axis1_8192x4096 allocating threads=1 ok
+red_prod_axis1_8192x4096,allocating,1,15800841,3
+CHECK red_prod_axis1_8192x4096 erased threads=1 ok
+red_prod_axis1_8192x4096,erased,1,16217744,3
+CHECK red_max_axis1_8192x4096 raw threads=1 ok
+red_max_axis1_8192x4096,raw,1,18905980,3
+CHECK red_max_axis1_8192x4096 typed threads=1 ok
+red_max_axis1_8192x4096,typed,1,34372365,3
+CHECK red_max_axis1_8192x4096 allocating threads=1 ok
+red_max_axis1_8192x4096,allocating,1,34471179,3
+CHECK red_max_axis1_8192x4096 erased threads=1 ok
+red_max_axis1_8192x4096,erased,1,18323349,3
+CHECK red_min_axis1_8192x4096 raw threads=1 ok
+red_min_axis1_8192x4096,raw,1,18525680,3
+CHECK red_min_axis1_8192x4096 typed threads=1 ok
+red_min_axis1_8192x4096,typed,1,34398780,3
+CHECK red_min_axis1_8192x4096 allocating threads=1 ok
+red_min_axis1_8192x4096,allocating,1,34431587,3
+CHECK red_min_axis1_8192x4096 erased threads=1 ok
+red_min_axis1_8192x4096,erased,1,17740403,3
+CHECK red_sum_all_2048x2048 raw threads=1 ok
+red_sum_all_2048x2048,raw,1,1291681,3
+CHECK red_sum_all_2048x2048 typed threads=1 ok
+red_sum_all_2048x2048,typed,1,1317043,3
+CHECK red_sum_all_2048x2048 erased threads=1 ok
+red_sum_all_2048x2048,erased,1,1350338,3
+CHECK red_prod_all_2048x2048 raw threads=1 ok
+red_prod_all_2048x2048,raw,1,1347219,3
+CHECK red_prod_all_2048x2048 typed threads=1 ok
+red_prod_all_2048x2048,typed,1,1395690,3
+CHECK red_prod_all_2048x2048 erased threads=1 ok
+red_prod_all_2048x2048,erased,1,1380919,3
+CHECK red_max_all_2048x2048 raw threads=1 ok
+red_max_all_2048x2048,raw,1,1399805,3
+CHECK red_max_all_2048x2048 typed threads=1 ok
+red_max_all_2048x2048,typed,1,1816736,3
+CHECK red_max_all_2048x2048 erased threads=1 ok
+red_max_all_2048x2048,erased,1,1733625,3
+CHECK red_min_all_2048x2048 raw threads=1 ok
+red_min_all_2048x2048,raw,1,1399822,3
+CHECK red_min_all_2048x2048 typed threads=1 ok
+red_min_all_2048x2048,typed,1,1825180,3
+CHECK red_min_all_2048x2048 erased threads=1 ok
+red_min_all_2048x2048,erased,1,1740069,3
+CHECK red_sum_axis0_2048x2048 raw threads=1 ok
+red_sum_axis0_2048x2048,raw,1,1347208,3
+CHECK red_sum_axis0_2048x2048 typed threads=1 ok
+red_sum_axis0_2048x2048,typed,1,1608522,3
+CHECK red_sum_axis0_2048x2048 allocating threads=1 ok
+red_sum_axis0_2048x2048,allocating,1,1584836,3
+CHECK red_sum_axis0_2048x2048 erased threads=1 ok
+red_sum_axis0_2048x2048,erased,1,1390363,3
+CHECK red_prod_axis0_2048x2048 raw threads=1 ok
+red_prod_axis0_2048x2048,raw,1,1350518,3
+CHECK red_prod_axis0_2048x2048 typed threads=1 ok
+red_prod_axis0_2048x2048,typed,1,1566427,3
+CHECK red_prod_axis0_2048x2048 allocating threads=1 ok
+red_prod_axis0_2048x2048,allocating,1,1567894,3
+CHECK red_prod_axis0_2048x2048 erased threads=1 ok
+red_prod_axis0_2048x2048,erased,1,1381135,3
+CHECK red_max_axis0_2048x2048 raw threads=1 ok
+red_max_axis0_2048x2048,raw,1,1386438,3
+CHECK red_max_axis0_2048x2048 typed threads=1 ok
+red_max_axis0_2048x2048,typed,1,2458864,3
+CHECK red_max_axis0_2048x2048 allocating threads=1 ok
+red_max_axis0_2048x2048,allocating,1,2470158,3
+CHECK red_max_axis0_2048x2048 erased threads=1 ok
+red_max_axis0_2048x2048,erased,1,1784052,3
+CHECK red_min_axis0_2048x2048 raw threads=1 ok
+red_min_axis0_2048x2048,raw,1,1398597,3
+CHECK red_min_axis0_2048x2048 typed threads=1 ok
+red_min_axis0_2048x2048,typed,1,2524385,3
+CHECK red_min_axis0_2048x2048 allocating threads=1 ok
+red_min_axis0_2048x2048,allocating,1,2587727,3
+CHECK red_min_axis0_2048x2048 erased threads=1 ok
+red_min_axis0_2048x2048,erased,1,1832299,3
+CHECK red_sum_axis1_2048x2048 raw threads=1 ok
+red_sum_axis1_2048x2048,raw,1,1575639,3
+CHECK red_sum_axis1_2048x2048 typed threads=1 ok
+red_sum_axis1_2048x2048,typed,1,1675201,3
+CHECK red_sum_axis1_2048x2048 allocating threads=1 ok
+red_sum_axis1_2048x2048,allocating,1,1670953,3
+CHECK red_sum_axis1_2048x2048 erased threads=1 ok
+red_sum_axis1_2048x2048,erased,1,1353151,3
+CHECK red_prod_axis1_2048x2048 raw threads=1 ok
+red_prod_axis1_2048x2048,raw,1,1556870,3
+CHECK red_prod_axis1_2048x2048 typed threads=1 ok
+red_prod_axis1_2048x2048,typed,1,1881633,3
+CHECK red_prod_axis1_2048x2048 allocating threads=1 ok
+red_prod_axis1_2048x2048,allocating,1,1870277,3
+CHECK red_prod_axis1_2048x2048 erased threads=1 ok
+red_prod_axis1_2048x2048,erased,1,1370330,3
+CHECK red_max_axis1_2048x2048 raw threads=1 ok
+red_max_axis1_2048x2048,raw,1,1704183,3
+CHECK red_max_axis1_2048x2048 typed threads=1 ok
+red_max_axis1_2048x2048,typed,1,4310952,3
+CHECK red_max_axis1_2048x2048 allocating threads=1 ok
+red_max_axis1_2048x2048,allocating,1,4326901,3
+CHECK red_max_axis1_2048x2048 erased threads=1 ok
+red_max_axis1_2048x2048,erased,1,1620082,3
+CHECK red_min_axis1_2048x2048 raw threads=1 ok
+red_min_axis1_2048x2048,raw,1,1725189,3
+CHECK red_min_axis1_2048x2048 typed threads=1 ok
+red_min_axis1_2048x2048,typed,1,4320237,3
+CHECK red_min_axis1_2048x2048 allocating threads=1 ok
+red_min_axis1_2048x2048,allocating,1,4323780,3
+CHECK red_min_axis1_2048x2048 erased threads=1 ok
+red_min_axis1_2048x2048,erased,1,1639266,3
+scan_cumsum_unit_2048x2048,raw,1,6913498,3
+CHECK scan_cumsum_unit_2048x2048 raw threads=1 ok
+scan_cumsum_unit_2048x2048,erased,1,4095586,3
+CHECK scan_cumsum_unit_2048x2048 erased threads=1 ok
+scan_cumsum_strided_2048x2048,raw,1,74379051,3
+CHECK scan_cumsum_strided_2048x2048 raw threads=1 ok
+scan_cumsum_strided_2048x2048,erased,1,6731670,3
+CHECK scan_cumsum_strided_2048x2048 erased threads=1 ok
+scan_cumsum_excl_unit_2048x2048,raw,1,9944467,3
+CHECK scan_cumsum_excl_unit_2048x2048 raw threads=1 ok
+scan_cumsum_excl_unit_2048x2048,erased,1,4076399,3
+CHECK scan_cumsum_excl_unit_2048x2048 erased threads=1 ok
+scan_cumsum_rev_unit_2048x2048,raw,1,7166066,3
+CHECK scan_cumsum_rev_unit_2048x2048 raw threads=1 ok
+scan_cumsum_rev_unit_2048x2048,erased,1,4394511,3
+CHECK scan_cumsum_rev_unit_2048x2048 erased threads=1 ok
+scan_cumprod_unit_2048x2048,raw,1,7790264,3
+CHECK scan_cumprod_unit_2048x2048 raw threads=1 ok
+scan_cumprod_unit_2048x2048,erased,1,7561800,3
+CHECK scan_cumprod_unit_2048x2048 erased threads=1 ok
+scan_cumprod_strided_2048x2048,raw,1,73497291,3
+CHECK scan_cumprod_strided_2048x2048 raw threads=1 ok
+scan_cumprod_strided_2048x2048,erased,1,6578355,3
+CHECK scan_cumprod_strided_2048x2048 erased threads=1 ok
+CHECK argmax_unit_2048x2048 raw threads=1 ok
+argmax_unit_2048x2048,raw,1,7610843,3
+CHECK argmax_unit_2048x2048 erased threads=1 ok
+argmax_unit_2048x2048,erased,1,2948502,3
+CHECK argmax_strided_2048x2048 raw threads=1 ok
+argmax_strided_2048x2048,raw,1,24354779,3
+CHECK argmax_strided_2048x2048 erased threads=1 ok
+argmax_strided_2048x2048,erased,1,4726721,3
+CHECK argmin_unit_2048x2048 raw threads=1 ok
+argmin_unit_2048x2048,raw,1,7616261,3
+CHECK argmin_unit_2048x2048 erased threads=1 ok
+argmin_unit_2048x2048,erased,1,2942151,3
+CHECK argmin_strided_2048x2048 raw threads=1 ok
+argmin_strided_2048x2048,raw,1,27013219,3
+CHECK argmin_strided_2048x2048 erased threads=1 ok
+argmin_strided_2048x2048,erased,1,4692734,3
+CHECK argmax_abs_unit_2048x2048 raw threads=1 ok
+argmax_abs_unit_2048x2048,raw,1,18019629,3
+CHECK argmax_abs_unit_2048x2048 erased threads=1 ok
+argmax_abs_unit_2048x2048,erased,1,3062352,3
+CHECK argmin_abs_unit_2048x2048 raw threads=1 ok
+argmin_abs_unit_2048x2048,raw,1,18003464,3
+CHECK argmin_abs_unit_2048x2048 erased threads=1 ok
+argmin_abs_unit_2048x2048,erased,1,3015340,3
+norm_layer_unit_2048x2048,raw,1,15162839,3
+CHECK norm_layer_unit_2048x2048 raw threads=1 ok
+norm_layer_unit_2048x2048,erased,1,4977177,3
+CHECK norm_layer_unit_2048x2048 erased threads=1 ok
+norm_layer_strided_2048x2048,raw,1,119217152,3
+CHECK norm_layer_strided_2048x2048 raw threads=1 ok
+norm_layer_strided_2048x2048,erased,1,12341896,3
+CHECK norm_layer_strided_2048x2048 erased threads=1 ok
+norm_rms_unit_2048x2048,raw,1,11214932,3
+CHECK norm_rms_unit_2048x2048 raw threads=1 ok
+norm_rms_unit_2048x2048,erased,1,4255418,3
+CHECK norm_rms_unit_2048x2048 erased threads=1 ok
+norm_rms_strided_2048x2048,raw,1,95429899,3
+CHECK norm_rms_strided_2048x2048 raw threads=1 ok
+norm_rms_strided_2048x2048,erased,1,9560198,3
+CHECK norm_rms_strided_2048x2048 erased threads=1 ok
+copy_slice_step2,raw,1,23171229,3
+CHECK copy_slice_step2 raw threads=1 ok
+copy_slice_step2,typed,1,22477130,3
+CHECK copy_slice_step2 typed threads=1 ok
+copy_slice_step2,erased,1,22525459,3
+CHECK copy_slice_step2 erased threads=1 ok
+copy_reverse_axis0,raw,1,16700976,3
+CHECK copy_reverse_axis0 raw threads=1 ok
+copy_reverse_axis0,typed,1,16529288,3
+CHECK copy_reverse_axis0 typed threads=1 ok
+copy_reverse_axis0,erased,1,16485868,3
+CHECK copy_reverse_axis0 erased threads=1 ok
+copy_reverse_axis1,raw,1,15521713,3
+CHECK copy_reverse_axis1 raw threads=1 ok
+copy_reverse_axis1,typed,1,16362414,3
+CHECK copy_reverse_axis1 typed threads=1 ok
+copy_reverse_axis1,erased,1,16308483,3
+CHECK copy_reverse_axis1 erased threads=1 ok
+copy_concat_axis0,raw,1,15339177,3
+CHECK copy_concat_axis0 raw threads=1 ok
+copy_concat_axis0,typed,1,16579052,3
+CHECK copy_concat_axis0 typed threads=1 ok
+copy_concat_axis0,erased,1,16631923,3
+CHECK copy_concat_axis0 erased threads=1 ok
+copy_concat_axis1,raw,1,10694764,3
+CHECK copy_concat_axis1 raw threads=1 ok
+copy_concat_axis1,typed,1,16261550,3
+CHECK copy_concat_axis1 typed threads=1 ok
+copy_concat_axis1,erased,1,16148492,3
+CHECK copy_concat_axis1 erased threads=1 ok
+copy_dynslice_rank1,raw,1,11549871,3
+CHECK copy_dynslice_rank1 raw threads=1 ok
+copy_dynslice_rank1,typed,1,11441985,3
+CHECK copy_dynslice_rank1 typed threads=1 ok
+copy_dynslice_rank1,erased,1,11385533,3
+CHECK copy_dynslice_rank1 erased threads=1 ok
+copy_dynslice_rank2,raw,1,15805687,3
+CHECK copy_dynslice_rank2 raw threads=1 ok
+copy_dynslice_rank2,typed,1,16947536,3
+CHECK copy_dynslice_rank2 typed threads=1 ok
+copy_dynslice_rank2,erased,1,16975443,3
+CHECK copy_dynslice_rank2 erased threads=1 ok
+copy_pad,raw,1,15356852,3
+CHECK copy_pad raw threads=1 ok
+copy_pad,typed,1,15628712,3
+CHECK copy_pad typed threads=1 ok
+copy_pad,erased,1,15781847,3
+CHECK copy_pad erased threads=1 ok
+replay_crop_r2,raw,1,14755506,3
+CHECK replay_crop_r2 raw threads=1 ok
+replay_crop_r2,typed,1,15415868,3
+CHECK replay_crop_r2 typed threads=1 ok
+replay_crop_r2,replay,1,15332606,3
+CHECK replay_crop_r2 replay threads=1 ok
+replay_crop_r2,replay_uninit,1,15395077,3
+CHECK replay_crop_r2 replay_uninit threads=1 ok
+replay_reverse_r2,raw,1,16493688,3
+CHECK replay_reverse_r2 raw threads=1 ok
+replay_reverse_r2,typed,1,16488828,3
+CHECK replay_reverse_r2 typed threads=1 ok
+replay_reverse_r2,replay,1,16499246,3
+CHECK replay_reverse_r2 replay threads=1 ok
+replay_reverse_r2,replay_uninit,1,16480204,3
+CHECK replay_reverse_r2 replay_uninit threads=1 ok
+replay_perm_r4,raw,1,261654491,3
+CHECK replay_perm_r4 raw threads=1 ok
+replay_perm_r4,typed,1,47008785,3
+CHECK replay_perm_r4 typed threads=1 ok
+replay_perm_r4,replay,1,47249665,3
+CHECK replay_perm_r4 replay threads=1 ok
+replay_perm_r4,replay_uninit,1,47108918,3
+CHECK replay_perm_r4 replay_uninit threads=1 ok
+replay_perm_r8,raw,1,256050277,3
+CHECK replay_perm_r8 raw threads=1 ok
+replay_perm_r8,typed,1,79932194,3
+CHECK replay_perm_r8 typed threads=1 ok
+replay_perm_r8,replay,1,81321462,3
+CHECK replay_perm_r8 replay threads=1 ok
+replay_perm_r8,replay_uninit,1,80911233,3
+CHECK replay_perm_r8 replay_uninit threads=1 ok
+# done
+=== RUN rust 1T CPUS=6 DONE exit=0 2026-12-11T13:51:30+09:00 load=3.54 5.04 5.25 ===
+=== RUN rust 4T CPUS=4-7 START 2026-12-11T13:51:30+09:00 load=3.54 5.04 5.25 ===
+==> building kernel_scaling against /home/shinaoka/projects/workers/minisforum-w5/strided-rs (99b5b9e137cc)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.04s
+# kernel_scaling strided-rs=99b5b9e137cc threads=4 timing=false manifest=true runs=3 warmup=1 shrink=1
+# threads: requested=4 probe_workers=4 os_threads=5
+# done
+==> rust 4T, strided-rs 99b5b9e137cc, writing /home/shinaoka/projects/workers/minisforum-w5/strided-rs-benchmark-suite/data/results/kernel-scaling-99b5b9e137cc/rust_4t.csv
+# kernel_scaling strided-rs=99b5b9e137cc threads=4 timing=true manifest=false runs=3 warmup=1 shrink=1
+# threads: requested=4 probe_workers=4 os_threads=5
+case,variant,threads,median_ns,samples
+ew_add_f64_contig,raw,4,21346729,3
+CHECK ew_add_f64_contig raw threads=4 ok
+ew_add_f64_contig,typed,4,21785178,3
+CHECK ew_add_f64_contig typed threads=4 ok
+ew_add_f64_contig,erased,4,21988931,3
+CHECK ew_add_f64_contig erased threads=4 ok
+ew_add_f64_contig,erased_uninit,4,21736901,3
+CHECK ew_add_f64_contig erased_uninit threads=4 ok
+ew_sub_f64_contig,raw,4,28197254,3
+CHECK ew_sub_f64_contig raw threads=4 ok
+ew_sub_f64_contig,typed,4,28556882,3
+CHECK ew_sub_f64_contig typed threads=4 ok
+ew_sub_f64_contig,erased,4,22068163,3
+CHECK ew_sub_f64_contig erased threads=4 ok
+ew_sub_f64_contig,erased_uninit,4,22088504,3
+CHECK ew_sub_f64_contig erased_uninit threads=4 ok
+ew_mul_f64_contig,raw,4,21476654,3
+CHECK ew_mul_f64_contig raw threads=4 ok
+ew_mul_f64_contig,typed,4,21802192,3
+CHECK ew_mul_f64_contig typed threads=4 ok
+ew_mul_f64_contig,erased,4,22021914,3
+CHECK ew_mul_f64_contig erased threads=4 ok
+ew_mul_f64_contig,erased_uninit,4,26907869,3
+CHECK ew_mul_f64_contig erased_uninit threads=4 ok
+ew_div_f64_contig,raw,4,21306818,3
+CHECK ew_div_f64_contig raw threads=4 ok
+ew_div_f64_contig,typed,4,21448946,3
+CHECK ew_div_f64_contig typed threads=4 ok
+ew_div_f64_contig,erased,4,21041370,3
+CHECK ew_div_f64_contig erased threads=4 ok
+ew_div_f64_contig,erased_uninit,4,21380842,3
+CHECK ew_div_f64_contig erased_uninit threads=4 ok
+ew_max_f64_contig,raw,4,22378129,3
+CHECK ew_max_f64_contig raw threads=4 ok
+ew_max_f64_contig,typed,4,22884794,3
+CHECK ew_max_f64_contig typed threads=4 ok
+ew_max_f64_contig,erased,4,23229330,3
+CHECK ew_max_f64_contig erased threads=4 ok
+ew_max_f64_contig,erased_uninit,4,22856849,3
+CHECK ew_max_f64_contig erased_uninit threads=4 ok
+ew_min_f64_contig,raw,4,22486012,3
+CHECK ew_min_f64_contig raw threads=4 ok
+ew_min_f64_contig,typed,4,27330536,3
+CHECK ew_min_f64_contig typed threads=4 ok
+ew_min_f64_contig,erased,4,26924981,3
+CHECK ew_min_f64_contig erased threads=4 ok
+ew_min_f64_contig,erased_uninit,4,22890664,3
+CHECK ew_min_f64_contig erased_uninit threads=4 ok
+ew_neg_f64_contig,raw,4,15927672,3
+CHECK ew_neg_f64_contig raw threads=4 ok
+ew_neg_f64_contig,typed,4,15825072,3
+CHECK ew_neg_f64_contig typed threads=4 ok
+ew_neg_f64_contig,erased,4,15891487,3
+CHECK ew_neg_f64_contig erased threads=4 ok
+ew_neg_f64_contig,erased_uninit,4,15892474,3
+CHECK ew_neg_f64_contig erased_uninit threads=4 ok
+ew_abs_f64_contig,raw,4,15886146,3
+CHECK ew_abs_f64_contig raw threads=4 ok
+ew_abs_f64_contig,typed,4,15859008,3
+CHECK ew_abs_f64_contig typed threads=4 ok
+ew_abs_f64_contig,erased,4,15727687,3
+CHECK ew_abs_f64_contig erased threads=4 ok
+ew_abs_f64_contig,erased_uninit,4,15944265,3
+CHECK ew_abs_f64_contig erased_uninit threads=4 ok
+ew_add_f64_trans,raw,4,38114373,3
+CHECK ew_add_f64_trans raw threads=4 ok
+ew_add_f64_trans,typed,4,49429387,3
+CHECK ew_add_f64_trans typed threads=4 ok
+ew_add_f64_trans,erased,4,49034434,3
+CHECK ew_add_f64_trans erased threads=4 ok
+ew_add_f64_trans,erased_uninit,4,50781168,3
+CHECK ew_add_f64_trans erased_uninit threads=4 ok
+ew_sub_f64_trans,raw,4,38010254,3
+CHECK ew_sub_f64_trans raw threads=4 ok
+ew_sub_f64_trans,typed,4,49467315,3
+CHECK ew_sub_f64_trans typed threads=4 ok
+ew_sub_f64_trans,erased,4,49439410,3
+CHECK ew_sub_f64_trans erased threads=4 ok
+ew_sub_f64_trans,erased_uninit,4,49261267,3
+CHECK ew_sub_f64_trans erased_uninit threads=4 ok
+ew_mul_f64_trans,raw,4,39833661,3
+CHECK ew_mul_f64_trans raw threads=4 ok
+ew_mul_f64_trans,typed,4,49414290,3
+CHECK ew_mul_f64_trans typed threads=4 ok
+ew_mul_f64_trans,erased,4,49286419,3
+CHECK ew_mul_f64_trans erased threads=4 ok
+ew_mul_f64_trans,erased_uninit,4,49441897,3
+CHECK ew_mul_f64_trans erased_uninit threads=4 ok
+ew_div_f64_trans,raw,4,38107424,3
+CHECK ew_div_f64_trans raw threads=4 ok
+ew_div_f64_trans,typed,4,49713195,3
+CHECK ew_div_f64_trans typed threads=4 ok
+ew_div_f64_trans,erased,4,49496885,3
+CHECK ew_div_f64_trans erased threads=4 ok
+ew_div_f64_trans,erased_uninit,4,51538363,3
+CHECK ew_div_f64_trans erased_uninit threads=4 ok
+ew_max_f64_trans,raw,4,38528865,3
+CHECK ew_max_f64_trans raw threads=4 ok
+ew_max_f64_trans,typed,4,52346900,3
+CHECK ew_max_f64_trans typed threads=4 ok
+ew_max_f64_trans,erased,4,52272024,3
+CHECK ew_max_f64_trans erased threads=4 ok
+ew_max_f64_trans,erased_uninit,4,51774872,3
+CHECK ew_max_f64_trans erased_uninit threads=4 ok
+ew_min_f64_trans,raw,4,38463910,3
+CHECK ew_min_f64_trans raw threads=4 ok
+ew_min_f64_trans,typed,4,51741327,3
+CHECK ew_min_f64_trans typed threads=4 ok
+ew_min_f64_trans,erased,4,51803425,3
+CHECK ew_min_f64_trans erased threads=4 ok
+ew_min_f64_trans,erased_uninit,4,55595044,3
+CHECK ew_min_f64_trans erased_uninit threads=4 ok
+ew_neg_f64_trans,raw,4,32913197,3
+CHECK ew_neg_f64_trans raw threads=4 ok
+ew_neg_f64_trans,typed,4,32425985,3
+CHECK ew_neg_f64_trans typed threads=4 ok
+ew_neg_f64_trans,erased,4,33995096,3
+CHECK ew_neg_f64_trans erased threads=4 ok
+ew_neg_f64_trans,erased_uninit,4,32850159,3
+CHECK ew_neg_f64_trans erased_uninit threads=4 ok
+ew_abs_f64_trans,raw,4,32622306,3
+CHECK ew_abs_f64_trans raw threads=4 ok
+ew_abs_f64_trans,typed,4,33367146,3
+CHECK ew_abs_f64_trans typed threads=4 ok
+ew_abs_f64_trans,erased,4,32667664,3
+CHECK ew_abs_f64_trans erased threads=4 ok
+ew_abs_f64_trans,erased_uninit,4,32355363,3
+CHECK ew_abs_f64_trans erased_uninit threads=4 ok
+ew_add_c64_contig,raw,4,55624185,3
+CHECK ew_add_c64_contig raw threads=4 ok
+ew_add_c64_contig,typed,4,57361149,3
+CHECK ew_add_c64_contig typed threads=4 ok
+ew_add_c64_contig,erased,4,54276103,3
+CHECK ew_add_c64_contig erased threads=4 ok
+ew_add_c64_contig,erased_uninit,4,54289996,3
+CHECK ew_add_c64_contig erased_uninit threads=4 ok
+ew_mul_c64_contig,raw,4,54971284,3
+CHECK ew_mul_c64_contig raw threads=4 ok
+ew_mul_c64_contig,typed,4,54693826,3
+CHECK ew_mul_c64_contig typed threads=4 ok
+ew_mul_c64_contig,erased,4,54428386,3
+CHECK ew_mul_c64_contig erased threads=4 ok
+ew_mul_c64_contig,erased_uninit,4,55500901,3
+CHECK ew_mul_c64_contig erased_uninit threads=4 ok
+ew_div_c64_contig,raw,4,54466743,3
+CHECK ew_div_c64_contig raw threads=4 ok
+ew_div_c64_contig,typed,4,54532201,3
+CHECK ew_div_c64_contig typed threads=4 ok
+ew_div_c64_contig,erased,4,68502392,3
+CHECK ew_div_c64_contig erased threads=4 ok
+ew_div_c64_contig,erased_uninit,4,68514517,3
+CHECK ew_div_c64_contig erased_uninit threads=4 ok
+ew_neg_c64_contig,raw,4,31881653,3
+CHECK ew_neg_c64_contig raw threads=4 ok
+ew_neg_c64_contig,typed,4,31495285,3
+CHECK ew_neg_c64_contig typed threads=4 ok
+ew_neg_c64_contig,erased,4,31891967,3
+CHECK ew_neg_c64_contig erased threads=4 ok
+ew_neg_c64_contig,erased_uninit,4,32002017,3
+CHECK ew_neg_c64_contig erased_uninit threads=4 ok
+ew_conj_c64_contig,raw,4,32327926,3
+CHECK ew_conj_c64_contig raw threads=4 ok
+ew_conj_c64_contig,typed,4,32560313,3
+CHECK ew_conj_c64_contig typed threads=4 ok
+ew_conj_c64_contig,erased,4,32362862,3
+CHECK ew_conj_c64_contig erased threads=4 ok
+ew_conj_c64_contig,erased_uninit,4,32393101,3
+CHECK ew_conj_c64_contig erased_uninit threads=4 ok
+ew_abs_c64_contig,raw,4,57535833,3
+CHECK ew_abs_c64_contig raw threads=4 ok
+ew_abs_c64_contig,typed,4,57582978,3
+CHECK ew_abs_c64_contig typed threads=4 ok
+ew_abs_c64_contig,erased,4,60321504,3
+CHECK ew_abs_c64_contig erased threads=4 ok
+ew_abs_c64_contig,erased_uninit,4,59530351,3
+CHECK ew_abs_c64_contig erased_uninit threads=4 ok
+ew_conj_c64_trans,raw,4,49402877,3
+CHECK ew_conj_c64_trans raw threads=4 ok
+ew_conj_c64_trans,typed,4,61881894,3
+CHECK ew_conj_c64_trans typed threads=4 ok
+ew_conj_c64_trans,erased,4,62126465,3
+CHECK ew_conj_c64_trans erased threads=4 ok
+ew_conj_c64_trans,erased_uninit,4,62210615,3
+CHECK ew_conj_c64_trans erased_uninit threads=4 ok
+tmul_f64_2048x2048_bt,mul_into,4,4305645,3
+CHECK tmul_f64_2048x2048_bt mul_into threads=4 ok
+tmul_f64_2048x2048_bt,zip_map2_into,4,4349937,3
+CHECK tmul_f64_2048x2048_bt zip_map2_into threads=4 ok
+tmul_c64_2048x2048_bt,mul_into,4,9957841,3
+CHECK tmul_c64_2048x2048_bt mul_into threads=4 ok
+tmul_c64_2048x2048_bt,zip_map2_into,4,10028185,3
+CHECK tmul_c64_2048x2048_bt zip_map2_into threads=4 ok
+tmul_f64_2048x2048_at,mul_into,4,6353945,3
+CHECK tmul_f64_2048x2048_at mul_into threads=4 ok
+tmul_f64_2048x2048_at,zip_map2_into,4,6417237,3
+CHECK tmul_f64_2048x2048_at zip_map2_into threads=4 ok
+tmul_c64_2048x2048_at,mul_into,4,11726877,3
+CHECK tmul_c64_2048x2048_at mul_into threads=4 ok
+tmul_c64_2048x2048_at,zip_map2_into,4,11742154,3
+CHECK tmul_c64_2048x2048_at zip_map2_into threads=4 ok
+tmul_f64_32x32x32x32_bt,mul_into,4,2839032,3
+CHECK tmul_f64_32x32x32x32_bt mul_into threads=4 ok
+tmul_f64_32x32x32x32_bt,zip_map2_into,4,2724474,3
+CHECK tmul_f64_32x32x32x32_bt zip_map2_into threads=4 ok
+tmul_c64_32x32x32x32_bt,mul_into,4,4781337,3
+CHECK tmul_c64_32x32x32x32_bt mul_into threads=4 ok
+tmul_c64_32x32x32x32_bt,zip_map2_into,4,4903053,3
+CHECK tmul_c64_32x32x32x32_bt zip_map2_into threads=4 ok
+tmul_f64_32x32x32x32_at,mul_into,4,2894614,3
+CHECK tmul_f64_32x32x32x32_at mul_into threads=4 ok
+tmul_f64_32x32x32x32_at,zip_map2_into,4,2818004,3
+CHECK tmul_f64_32x32x32x32_at zip_map2_into threads=4 ok
+tmul_c64_32x32x32x32_at,mul_into,4,4867232,3
+CHECK tmul_c64_32x32x32x32_at mul_into threads=4 ok
+tmul_c64_32x32x32x32_at,zip_map2_into,4,5195368,3
+CHECK tmul_c64_32x32x32x32_at zip_map2_into threads=4 ok
+ter_select_f64_contig,raw,4,22852049,3
+CHECK ter_select_f64_contig raw threads=4 ok
+ter_select_f64_contig,typed,4,27828496,3
+CHECK ter_select_f64_contig typed threads=4 ok
+ter_select_f64_contig,erased_uninit,4,24550688,3
+CHECK ter_select_f64_contig erased_uninit threads=4 ok
+ter_clamp_f64_contig,raw,4,29800959,3
+CHECK ter_clamp_f64_contig raw threads=4 ok
+ter_clamp_f64_contig,typed,4,29683844,3
+CHECK ter_clamp_f64_contig typed threads=4 ok
+ter_clamp_f64_contig,erased_uninit,4,30036798,3
+CHECK ter_clamp_f64_contig erased_uninit threads=4 ok
+ter_select_f64_trans,raw,4,35395949,3
+CHECK ter_select_f64_trans raw threads=4 ok
+ter_select_f64_trans,typed,4,45997077,3
+CHECK ter_select_f64_trans typed threads=4 ok
+ter_select_f64_trans,erased_uninit,4,47621802,3
+CHECK ter_select_f64_trans erased_uninit threads=4 ok
+ter_clamp_f64_trans,raw,4,49020563,3
+CHECK ter_clamp_f64_trans raw threads=4 ok
+ter_clamp_f64_trans,typed,4,54097543,3
+CHECK ter_clamp_f64_trans typed threads=4 ok
+ter_clamp_f64_trans,erased_uninit,4,54641767,3
+CHECK ter_clamp_f64_trans erased_uninit threads=4 ok
+CHECK red_sum_all_8192x4096,raw,4,6734943,3
+red_sum_all_8192x4096 raw threads=4 ok
+CHECK red_sum_all_8192x4096,typed,4,6808055,3
+red_sum_all_8192x4096 typed threads=4 ok
+CHECK red_sum_all_8192x4096 erased threads=4 ok
+red_sum_all_8192x4096,erased,4,6486000,3
+CHECK red_prod_all_8192x4096 raw threads=4 ok
+red_prod_all_8192x4096,raw,4,7052989,3
+CHECK red_prod_all_8192x4096 typed threads=4 ok
+red_prod_all_8192x4096,typed,4,6877853,3
+CHECK red_prod_all_8192x4096 erased threads=4 ok
+red_prod_all_8192x4096,erased,4,6493056,3
+CHECK red_max_all_8192x4096 raw threads=4 ok
+red_max_all_8192x4096,raw,4,6975977,3
+CHECK red_max_all_8192x4096,typed,4,6984864,3
+red_max_all_8192x4096 typed threads=4 ok
+CHECK red_max_all_8192x4096 erased threads=4 ok
+red_max_all_8192x4096,erased,4,6973306,3
+CHECK red_min_all_8192x4096 raw threads=4 ok
+red_min_all_8192x4096,raw,4,7027510,3
+CHECK red_min_all_8192x4096 typed threads=4 ok
+red_min_all_8192x4096,typed,4,7041426,3
+CHECK red_min_all_8192x4096,erased,4,6977934,3
+red_min_all_8192x4096 erased threads=4 ok
+CHECK red_sum_axis0_8192x4096 raw threads=4 ok
+red_sum_axis0_8192x4096,raw,4,6869158,3
+CHECK red_sum_axis0_8192x4096 typed threads=4 ok
+red_sum_axis0_8192x4096,typed,4,6669302,3
+CHECK red_sum_axis0_8192x4096 allocating threads=4 ok
+red_sum_axis0_8192x4096,allocating,4,6836306,3
+CHECK red_sum_axis0_8192x4096 erased threads=4 ok
+red_sum_axis0_8192x4096,erased,4,6586801,3
+CHECK red_prod_axis0_8192x4096 raw threads=4 ok
+red_prod_axis0_8192x4096,raw,4,6831473,3
+CHECK red_prod_axis0_8192x4096 typed threads=4 ok
+red_prod_axis0_8192x4096,typed,4,8407918,3
+CHECK red_prod_axis0_8192x4096 allocating threads=4 ok
+red_prod_axis0_8192x4096,allocating,4,6733658,3
+CHECK red_prod_axis0_8192x4096 erased threads=4 ok
+red_prod_axis0_8192x4096,erased,4,6502939,3
+CHECK red_max_axis0_8192x4096 raw threads=4 ok
+red_max_axis0_8192x4096,raw,4,6926196,3
+CHECK red_max_axis0_8192x4096 typed threads=4 ok
+red_max_axis0_8192x4096,typed,4,7086940,3
+CHECK red_max_axis0_8192x4096,allocating,4,7174138,3
+red_max_axis0_8192x4096 allocating threads=4 ok
+red_max_axis0_8192x4096,erased,4,6862810,3
+CHECK red_max_axis0_8192x4096 erased threads=4 ok
+CHECK red_min_axis0_8192x4096 raw threads=4 ok
+red_min_axis0_8192x4096,raw,4,6924512,3
+CHECK red_min_axis0_8192x4096 typed threads=4 ok
+red_min_axis0_8192x4096,typed,4,7022501,3
+CHECK red_min_axis0_8192x4096 allocating threads=4 ok
+red_min_axis0_8192x4096,allocating,4,6973288,3
+CHECK red_min_axis0_8192x4096 erased threads=4 ok
+red_min_axis0_8192x4096,erased,4,7066374,3
+CHECK red_sum_axis1_8192x4096 raw threads=4 ok
+red_sum_axis1_8192x4096,raw,4,6653770,3
+CHECK red_sum_axis1_8192x4096 typed threads=4 ok
+red_sum_axis1_8192x4096,typed,4,6730499,3
+CHECK red_sum_axis1_8192x4096 allocating threads=4 ok
+red_sum_axis1_8192x4096,allocating,4,6695624,3
+CHECK red_sum_axis1_8192x4096 erased threads=4 ok
+red_sum_axis1_8192x4096,erased,4,6743834,3
+CHECK red_prod_axis1_8192x4096 raw threads=4 ok
+red_prod_axis1_8192x4096,raw,4,6557237,3
+CHECK red_prod_axis1_8192x4096 typed threads=4 ok
+red_prod_axis1_8192x4096,typed,4,6554762,3
+red_prod_axis1_8192x4096,allocating,4,6912214,3
+CHECK red_prod_axis1_8192x4096 allocating threads=4 ok
+red_prod_axis1_8192x4096,erased,4,6825399,3
+CHECK red_prod_axis1_8192x4096 erased threads=4 ok
+CHECK red_max_axis1_8192x4096 raw threads=4 ok
+red_max_axis1_8192x4096,raw,4,7091802,3
+CHECK red_max_axis1_8192x4096 typed threads=4 ok
+red_max_axis1_8192x4096,typed,4,9611460,3
+red_max_axis1_8192x4096,allocating,4,9671544,3
+CHECK red_max_axis1_8192x4096 allocating threads=4 ok
+red_max_axis1_8192x4096,erased,4,7179982,3
+CHECK red_max_axis1_8192x4096 erased threads=4 ok
+CHECK red_min_axis1_8192x4096 raw threads=4 ok
+red_min_axis1_8192x4096,raw,4,11023074,3
+CHECK red_min_axis1_8192x4096 typed threads=4 ok
+red_min_axis1_8192x4096,typed,4,15030924,3
+CHECK red_min_axis1_8192x4096 allocating threads=4 ok
+red_min_axis1_8192x4096,allocating,4,18282320,3
+CHECK red_min_axis1_8192x4096 erased threads=4 ok
+red_min_axis1_8192x4096,erased,4,8839207,3
+CHECK red_sum_all_2048x2048 raw threads=4 ok
+red_sum_all_2048x2048,raw,4,799962,3
+CHECK red_sum_all_2048x2048 typed threads=4 ok
+red_sum_all_2048x2048,typed,4,739283,3
+CHECK red_sum_all_2048x2048 erased threads=4 ok
+red_sum_all_2048x2048,erased,4,806079,3
+CHECK red_prod_all_2048x2048 raw threads=4 ok
+red_prod_all_2048x2048,raw,4,757069,3
+CHECK red_prod_all_2048x2048 typed threads=4 ok
+red_prod_all_2048x2048,typed,4,761384,3
+CHECK red_prod_all_2048x2048 erased threads=4 ok
+red_prod_all_2048x2048,erased,4,798939,3
+CHECK red_max_all_2048x2048 raw threads=4 ok
+red_max_all_2048x2048,raw,4,891204,3
+CHECK red_max_all_2048x2048 typed threads=4 ok
+red_max_all_2048x2048,typed,4,1066141,3
+CHECK red_max_all_2048x2048 erased threads=4 ok
+red_max_all_2048x2048,erased,4,962102,3
+CHECK red_min_all_2048x2048 raw threads=4 ok
+red_min_all_2048x2048,raw,4,835882,3
+CHECK red_min_all_2048x2048 typed threads=4 ok
+red_min_all_2048x2048,typed,4,1009131,3
+CHECK red_min_all_2048x2048 erased threads=4 ok
+red_min_all_2048x2048,erased,4,964803,3
+CHECK red_sum_axis0_2048x2048 raw threads=4 ok
+red_sum_axis0_2048x2048,raw,4,759301,3
+CHECK red_sum_axis0_2048x2048 typed threads=4 ok
+red_sum_axis0_2048x2048,typed,4,885980,3
+CHECK red_sum_axis0_2048x2048 allocating threads=4 ok
+red_sum_axis0_2048x2048,allocating,4,891414,3
+CHECK red_sum_axis0_2048x2048 erased threads=4 ok
+red_sum_axis0_2048x2048,erased,4,793155,3
+CHECK red_prod_axis0_2048x2048 raw threads=4 ok
+red_prod_axis0_2048x2048,raw,4,777895,3
+CHECK red_prod_axis0_2048x2048 typed threads=4 ok
+red_prod_axis0_2048x2048,typed,4,910446,3
+CHECK red_prod_axis0_2048x2048 allocating threads=4 ok
+red_prod_axis0_2048x2048,allocating,4,890427,3
+CHECK red_prod_axis0_2048x2048 erased threads=4 ok
+red_prod_axis0_2048x2048,erased,4,771050,3
+CHECK red_max_axis0_2048x2048 raw threads=4 ok
+red_max_axis0_2048x2048,raw,4,815568,3
+CHECK red_max_axis0_2048x2048 typed threads=4 ok
+red_max_axis0_2048x2048,typed,4,1364847,3
+CHECK red_max_axis0_2048x2048 allocating threads=4 ok
+red_max_axis0_2048x2048,allocating,4,1305584,3
+CHECK red_max_axis0_2048x2048 erased threads=4 ok
+red_max_axis0_2048x2048,erased,4,979891,3
+CHECK red_min_axis0_2048x2048 raw threads=4 ok
+red_min_axis0_2048x2048,raw,4,775333,3
+CHECK red_min_axis0_2048x2048 typed threads=4 ok
+red_min_axis0_2048x2048,typed,4,1324483,3
+CHECK red_min_axis0_2048x2048 allocating threads=4 ok
+red_min_axis0_2048x2048,allocating,4,1328899,3
+CHECK red_min_axis0_2048x2048 erased threads=4 ok
+red_min_axis0_2048x2048,erased,4,976400,3
+CHECK red_sum_axis1_2048x2048 raw threads=4 ok
+red_sum_axis1_2048x2048,raw,4,965851,3
+CHECK red_sum_axis1_2048x2048 typed threads=4 ok
+red_sum_axis1_2048x2048,typed,4,983825,3
+CHECK red_sum_axis1_2048x2048 allocating threads=4 ok
+red_sum_axis1_2048x2048,allocating,4,1049584,3
+CHECK red_sum_axis1_2048x2048 erased threads=4 ok
+red_sum_axis1_2048x2048,erased,4,1009583,3
+CHECK red_prod_axis1_2048x2048 raw threads=4 ok
+red_prod_axis1_2048x2048,raw,4,1184899,3
+CHECK red_prod_axis1_2048x2048 typed threads=4 ok
+red_prod_axis1_2048x2048,typed,4,1263273,3
+CHECK red_prod_axis1_2048x2048 allocating threads=4 ok
+red_prod_axis1_2048x2048,allocating,4,1196542,3
+CHECK red_prod_axis1_2048x2048 erased threads=4 ok
+red_prod_axis1_2048x2048,erased,4,1005658,3
+CHECK red_max_axis1_2048x2048 raw threads=4 ok
+red_max_axis1_2048x2048,raw,4,1451623,3
+CHECK red_max_axis1_2048x2048 typed threads=red_max_axis1_2048x2048,typed,4,2305003,3
+4 ok
+CHECK red_max_axis1_2048x2048 allocating threads=4 ok
+red_max_axis1_2048x2048,allocating,4,2309379,3
+CHECK red_max_axis1_2048x2048 erased threads=4 ok
+red_max_axis1_2048x2048,erased,4,1147837,3
+CHECK red_min_axis1_2048x2048 raw threads=4 ok
+red_min_axis1_2048x2048,raw,4,1248840,3
+CHECK red_min_axis1_2048x2048 typed threads=4 ok
+red_min_axis1_2048x2048,typed,4,2383708,3
+CHECK red_min_axis1_2048x2048 allocating threads=4 ok
+red_min_axis1_2048x2048,allocating,4,2397723,3
+CHECK red_min_axis1_2048x2048 erased threads=4 ok
+red_min_axis1_2048x2048,erased,4,1121359,3
+scan_cumsum_unit_2048x2048,raw,4,3557390,3
+CHECK scan_cumsum_unit_2048x2048 raw threads=4 ok
+scan_cumsum_unit_2048x2048,erased,4,2435676,3
+CHECK scan_cumsum_unit_2048x2048 erased threads=4 ok
+scan_cumsum_strided_2048x2048,raw,4,27447860,3
+CHECK scan_cumsum_strided_2048x2048 raw threads=4 ok
+scan_cumsum_strided_2048x2048,erased,4,3404447,3
+CHECK scan_cumsum_strided_2048x2048 erased threads=4 ok
+scan_cumsum_excl_unit_2048x2048,raw,4,6017531,3
+CHECK scan_cumsum_excl_unit_2048x2048 raw threads=4 ok
+scan_cumsum_excl_unit_2048x2048,erased,4,2573278,3
+CHECK scan_cumsum_excl_unit_2048x2048 erased threads=4 ok
+scan_cumsum_rev_unit_2048x2048,raw,4,3802507,3
+CHECK scan_cumsum_rev_unit_2048x2048 raw threads=4 ok
+scan_cumsum_rev_unit_2048x2048,erased,4,2918605,3
+CHECK scan_cumsum_rev_unit_2048x2048 erased threads=4 ok
+scan_cumprod_unit_2048x2048,raw,4,4011100,3
+CHECK scan_cumprod_unit_2048x2048 raw threads=4 ok
+scan_cumprod_unit_2048x2048,erased,4,3858798,3
+CHECK scan_cumprod_unit_2048x2048 erased threads=4 ok
+scan_cumprod_strided_2048x2048,raw,4,26183238,3
+CHECK scan_cumprod_strided_2048x2048 raw threads=4 ok
+scan_cumprod_strided_2048x2048,erased,4,3755092,3
+CHECK scan_cumprod_strided_2048x2048 erased threads=4 ok
+CHECK argmax_unit_2048x2048 raw threads=4 ok
+argmax_unit_2048x2048,raw,4,3895522,3
+CHECK argmax_unit_2048x2048 erased threads=4 ok
+argmax_unit_2048x2048,erased,4,1555004,3
+CHECK argmax_strided_2048x2048 raw threads=4 ok
+argmax_strided_2048x2048,raw,4,12162804,3
+CHECK argmax_strided_2048x2048 erased threads=4 ok
+argmax_strided_2048x2048,erased,4,2457503,3
+CHECK argmin_unit_2048x2048 raw threads=4 ok
+argmin_unit_2048x2048,raw,4,3956581,3
+CHECK argmin_unit_2048x2048 erased threads=4 ok
+argmin_unit_2048x2048,erased,4,1541314,3
+CHECK argmin_strided_2048x2048 raw threads=4 ok
+argmin_strided_2048x2048,raw,4,12303750,3
+CHECK argmin_strided_2048x2048 erased threads=4 ok
+argmin_strided_2048x2048,erased,4,2431261,3
+CHECK argmax_abs_unit_2048x2048 raw threads=4 ok
+argmax_abs_unit_2048x2048,raw,4,8100700,3
+CHECK argmax_abs_unit_2048x2048 erased threads=4 ok
+argmax_abs_unit_2048x2048,erased,4,1657230,3
+CHECK argmin_abs_unit_2048x2048 raw threads=4 ok
+argmin_abs_unit_2048x2048,raw,4,8087318,3
+CHECK argmin_abs_unit_2048x2048 erased threads=4 ok
+argmin_abs_unit_2048x2048,erased,4,1633258,3
+norm_layer_unit_2048x2048,raw,4,7684509,3
+CHECK norm_layer_unit_2048x2048 raw threads=4 ok
+norm_layer_unit_2048x2048,erased,4,2770448,3
+CHECK norm_layer_unit_2048x2048 erased threads=4 ok
+norm_layer_strided_2048x2048,raw,4,43929274,3
+CHECK norm_layer_strided_2048x2048 raw threads=4 ok
+norm_layer_strided_2048x2048,erased,4,6005718,3
+CHECK norm_layer_strided_2048x2048 erased threads=4 ok
+norm_rms_unit_2048x2048,raw,4,5562809,3
+CHECK norm_rms_unit_2048x2048 raw threads=4 ok
+norm_rms_unit_2048x2048,erased,4,2404911,3
+CHECK norm_rms_unit_2048x2048 erased threads=4 ok
+norm_rms_strided_2048x2048,raw,4,37458267,3
+CHECK norm_rms_strided_2048x2048 raw threads=4 ok
+norm_rms_strided_2048x2048,erased,4,4798148,3
+CHECK norm_rms_strided_2048x2048 erased threads=4 ok
+copy_slice_step2,raw,4,15574768,3
+CHECK copy_slice_step2 raw threads=4 ok
+copy_slice_step2,typed,4,15407605,3
+CHECK copy_slice_step2 typed threads=4 ok
+copy_slice_step2,erased,4,15246055,3
+CHECK copy_slice_step2 erased threads=4 ok
+copy_reverse_axis0,raw,4,11264191,3
+CHECK copy_reverse_axis0 raw threads=4 ok
+copy_reverse_axis0,typed,4,9820759,3
+CHECK copy_reverse_axis0 typed threads=4 ok
+copy_reverse_axis0,erased,4,9857726,3
+CHECK copy_reverse_axis0 erased threads=4 ok
+copy_reverse_axis1,raw,4,7766633,3
+CHECK copy_reverse_axis1 raw threads=4 ok
+copy_reverse_axis1,typed,4,8015590,3
+CHECK copy_reverse_axis1 typed threads=4 ok
+copy_reverse_axis1,erased,4,7914890,3
+CHECK copy_reverse_axis1 erased threads=4 ok
+copy_concat_axis0,raw,4,7348151,3
+CHECK copy_concat_axis0 raw threads=4 ok
+copy_concat_axis0,typed,4,7897973,3
+CHECK copy_concat_axis0 typed threads=4 ok
+copy_concat_axis0,erased,4,7894333,3
+CHECK copy_concat_axis0 erased threads=4 ok
+copy_concat_axis1,raw,4,7582170,3
+CHECK copy_concat_axis1 raw threads=4 ok
+copy_concat_axis1,typed,4,7947492,3
+CHECK copy_concat_axis1 typed threads=4 ok
+copy_concat_axis1,erased,4,7916392,3
+CHECK copy_concat_axis1 erased threads=4 ok
+copy_dynslice_rank1,raw,4,7556915,3
+CHECK copy_dynslice_rank1 raw threads=4 ok
+copy_dynslice_rank1,typed,4,6822705,3
+CHECK copy_dynslice_rank1 typed threads=4 ok
+copy_dynslice_rank1,erased,4,6630853,3
+CHECK copy_dynslice_rank1 erased threads=4 ok
+copy_dynslice_rank2,raw,4,7607674,3
+CHECK copy_dynslice_rank2 raw threads=4 ok
+copy_dynslice_rank2,typed,4,8103995,3
+CHECK copy_dynslice_rank2 typed threads=4 ok
+copy_dynslice_rank2,erased,4,11504677,3
+CHECK copy_dynslice_rank2 erased threads=4 ok
+copy_pad,raw,4,7773485,3
+CHECK copy_pad raw threads=4 ok
+copy_pad,typed,4,10660396,3
+CHECK copy_pad typed threads=4 ok
+copy_pad,erased,4,7704798,3
+CHECK copy_pad erased threads=4 ok
+replay_crop_r2,raw,4,7172821,3
+CHECK replay_crop_r2 raw threads=4 ok
+replay_crop_r2,typed,4,7552437,3
+CHECK replay_crop_r2 typed threads=4 ok
+replay_crop_r2,replay,4,7633006,3
+CHECK replay_crop_r2 replay threads=4 ok
+replay_crop_r2,replay_uninit,4,7592038,3
+CHECK replay_crop_r2 replay_uninit threads=4 ok
+replay_reverse_r2,raw,4,8310885,3
+CHECK replay_reverse_r2 raw threads=4 ok
+replay_reverse_r2,typed,4,8220695,3
+CHECK replay_reverse_r2 typed threads=4 ok
+replay_reverse_r2,replay,4,8257569,3
+CHECK replay_reverse_r2 replay threads=4 ok
+replay_reverse_r2,replay_uninit,4,8286350,3
+CHECK replay_reverse_r2 replay_uninit threads=4 ok
+replay_perm_r4,raw,4,72859056,3
+CHECK replay_perm_r4 raw threads=4 ok
+replay_perm_r4,typed,4,15949906,3
+CHECK replay_perm_r4 typed threads=4 ok
+replay_perm_r4,replay,4,15953130,3
+CHECK replay_perm_r4 replay threads=4 ok
+replay_perm_r4,replay_uninit,4,16192215,3
+CHECK replay_perm_r4 replay_uninit threads=4 ok
+replay_perm_r8,raw,4,65378544,3
+CHECK replay_perm_r8 raw threads=4 ok
+replay_perm_r8,typed,4,21495850,3
+CHECK replay_perm_r8 typed threads=4 ok
+replay_perm_r8,replay,4,21463717,3
+CHECK replay_perm_r8 replay threads=4 ok
+replay_perm_r8,replay_uninit,4,21525972,3
+CHECK replay_perm_r8 replay_uninit threads=4 ok
+# done
+=== RUN rust 4T CPUS=4-7 DONE exit=0 2026-12-11T13:53:58+09:00 load=3.98 4.67 5.09 ===
+=== RUN julia 1T CPUS=6 START 2026-12-11T13:53:58+09:00 load=3.98 4.67 5.09 ===
+# kernel_scaling.jl julia=1.13.4 threads=1 strided_threads=1 timing=false manifest=true runs=3 shrink=1
+CHECK ew_add_f64_contig julia_base threads=1 ok
+CHECK ew_add_f64_contig julia_strided threads=1 ok
+CHECK ew_sub_f64_contig julia_base threads=1 ok
+CHECK ew_sub_f64_contig julia_strided threads=1 ok
+CHECK ew_mul_f64_contig julia_base threads=1 ok
+CHECK ew_mul_f64_contig julia_strided threads=1 ok
+CHECK ew_div_f64_contig julia_base threads=1 ok
+CHECK ew_div_f64_contig julia_strided threads=1 ok
+CHECK ew_max_f64_contig julia_base threads=1 ok
+CHECK ew_max_f64_contig julia_strided threads=1 ok
+CHECK ew_min_f64_contig julia_base threads=1 ok
+CHECK ew_min_f64_contig julia_strided threads=1 ok
+CHECK ew_neg_f64_contig julia_base threads=1 ok
+CHECK ew_neg_f64_contig julia_strided threads=1 ok
+CHECK ew_abs_f64_contig julia_base threads=1 ok
+CHECK ew_abs_f64_contig julia_strided threads=1 ok
+CHECK ew_add_f64_trans julia_base threads=1 ok
+CHECK ew_add_f64_trans julia_strided threads=1 ok
+CHECK ew_sub_f64_trans julia_base threads=1 ok
+CHECK ew_sub_f64_trans julia_strided threads=1 ok
+CHECK ew_mul_f64_trans julia_base threads=1 ok
+CHECK ew_mul_f64_trans julia_strided threads=1 ok
+CHECK ew_div_f64_trans julia_base threads=1 ok
+CHECK ew_div_f64_trans julia_strided threads=1 ok
+CHECK ew_max_f64_trans julia_base threads=1 ok
+CHECK ew_max_f64_trans julia_strided threads=1 ok
+CHECK ew_min_f64_trans julia_base threads=1 ok
+CHECK ew_min_f64_trans julia_strided threads=1 ok
+CHECK ew_neg_f64_trans julia_base threads=1 ok
+CHECK ew_neg_f64_trans julia_strided threads=1 ok
+CHECK ew_abs_f64_trans julia_base threads=1 ok
+CHECK ew_abs_f64_trans julia_strided threads=1 ok
+CHECK ew_add_c64_contig julia_base threads=1 ok
+CHECK ew_add_c64_contig julia_strided threads=1 ok
+CHECK ew_mul_c64_contig julia_base threads=1 ok
+CHECK ew_mul_c64_contig julia_strided threads=1 ok
+CHECK ew_div_c64_contig julia_base threads=1 ok
+CHECK ew_div_c64_contig julia_strided threads=1 ok
+CHECK ew_neg_c64_contig julia_base threads=1 ok
+CHECK ew_neg_c64_contig julia_strided threads=1 ok
+CHECK ew_conj_c64_contig julia_base threads=1 ok
+CHECK ew_conj_c64_contig julia_strided threads=1 ok
+CHECK ew_abs_c64_contig julia_base threads=1 ok
+CHECK ew_abs_c64_contig julia_strided threads=1 ok
+CHECK ew_conj_c64_trans julia_base threads=1 ok
+CHECK ew_conj_c64_trans julia_strided threads=1 ok
+CHECK tmul_f64_2048x2048_bt julia_base threads=1 ok
+CHECK tmul_f64_2048x2048_bt julia_strided threads=1 ok
+CHECK tmul_c64_2048x2048_bt julia_base threads=1 ok
+CHECK tmul_c64_2048x2048_bt julia_strided threads=1 ok
+CHECK tmul_f64_2048x2048_at julia_base threads=1 ok
+CHECK tmul_f64_2048x2048_at julia_strided threads=1 ok
+CHECK tmul_c64_2048x2048_at julia_base threads=1 ok
+CHECK tmul_c64_2048x2048_at julia_strided threads=1 ok
+CHECK tmul_f64_32x32x32x32_bt julia_base threads=1 ok
+CHECK tmul_f64_32x32x32x32_bt julia_strided threads=1 ok
+CHECK tmul_c64_32x32x32x32_bt julia_base threads=1 ok
+CHECK tmul_c64_32x32x32x32_bt julia_strided threads=1 ok
+CHECK tmul_f64_32x32x32x32_at julia_base threads=1 ok
+CHECK tmul_f64_32x32x32x32_at julia_strided threads=1 ok
+CHECK tmul_c64_32x32x32x32_at julia_base threads=1 ok
+CHECK tmul_c64_32x32x32x32_at julia_strided threads=1 ok
+CHECK ter_select_f64_contig julia_base threads=1 ok
+CHECK ter_select_f64_contig julia_strided threads=1 ok
+CHECK ter_clamp_f64_contig julia_base threads=1 ok
+CHECK ter_clamp_f64_contig julia_strided threads=1 ok
+CHECK ter_select_f64_trans julia_base threads=1 ok
+CHECK ter_select_f64_trans julia_strided threads=1 ok
+CHECK ter_clamp_f64_trans julia_base threads=1 ok
+CHECK ter_clamp_f64_trans julia_strided threads=1 ok
+CHECK red_sum_all_8192x4096 julia_base threads=1 ok
+CHECK red_sum_all_8192x4096 julia_strided threads=1 ok
+CHECK red_prod_all_8192x4096 julia_base threads=1 ok
+CHECK red_prod_all_8192x4096 julia_strided threads=1 ok
+CHECK red_max_all_8192x4096 julia_base threads=1 ok
+CHECK red_max_all_8192x4096 julia_strided threads=1 ok
+CHECK red_min_all_8192x4096 julia_base threads=1 ok
+CHECK red_min_all_8192x4096 julia_strided threads=1 ok
+CHECK red_sum_axis0_8192x4096 julia_base threads=1 ok
+CHECK red_sum_axis0_8192x4096 julia_strided threads=1 ok
+CHECK red_sum_axis0_8192x4096 julia_alloc threads=1 ok
+CHECK red_prod_axis0_8192x4096 julia_base threads=1 ok
+CHECK red_prod_axis0_8192x4096 julia_strided threads=1 ok
+CHECK red_prod_axis0_8192x4096 julia_alloc threads=1 ok
+CHECK red_max_axis0_8192x4096 julia_base threads=1 ok
+CHECK red_max_axis0_8192x4096 julia_strided threads=1 ok
+CHECK red_max_axis0_8192x4096 julia_alloc threads=1 ok
+CHECK red_min_axis0_8192x4096 julia_base threads=1 ok
+CHECK red_min_axis0_8192x4096 julia_strided threads=1 ok
+CHECK red_min_axis0_8192x4096 julia_alloc threads=1 ok
+CHECK red_sum_axis1_8192x4096 julia_base threads=1 ok
+CHECK red_sum_axis1_8192x4096 julia_strided threads=1 ok
+CHECK red_sum_axis1_8192x4096 julia_alloc threads=1 ok
+CHECK red_prod_axis1_8192x4096 julia_base threads=1 ok
+CHECK red_prod_axis1_8192x4096 julia_strided threads=1 ok
+CHECK red_prod_axis1_8192x4096 julia_alloc threads=1 ok
+CHECK red_max_axis1_8192x4096 julia_base threads=1 ok
+CHECK red_max_axis1_8192x4096 julia_strided threads=1 ok
+CHECK red_max_axis1_8192x4096 julia_alloc threads=1 ok
+CHECK red_min_axis1_8192x4096 julia_base threads=1 ok
+CHECK red_min_axis1_8192x4096 julia_strided threads=1 ok
+CHECK red_min_axis1_8192x4096 julia_alloc threads=1 ok
+CHECK red_sum_all_2048x2048 julia_base threads=1 ok
+CHECK red_sum_all_2048x2048 julia_strided threads=1 ok
+CHECK red_prod_all_2048x2048 julia_base threads=1 ok
+CHECK red_prod_all_2048x2048 julia_strided threads=1 ok
+CHECK red_max_all_2048x2048 julia_base threads=1 ok
+CHECK red_max_all_2048x2048 julia_strided threads=1 ok
+CHECK red_min_all_2048x2048 julia_base threads=1 ok
+CHECK red_min_all_2048x2048 julia_strided threads=1 ok
+CHECK red_sum_axis0_2048x2048 julia_base threads=1 ok
+CHECK red_sum_axis0_2048x2048 julia_strided threads=1 ok
+CHECK red_sum_axis0_2048x2048 julia_alloc threads=1 ok
+CHECK red_prod_axis0_2048x2048 julia_base threads=1 ok
+CHECK red_prod_axis0_2048x2048 julia_strided threads=1 ok
+CHECK red_prod_axis0_2048x2048 julia_alloc threads=1 ok
+CHECK red_max_axis0_2048x2048 julia_base threads=1 ok
+CHECK red_max_axis0_2048x2048 julia_strided threads=1 ok
+CHECK red_max_axis0_2048x2048 julia_alloc threads=1 ok
+CHECK red_min_axis0_2048x2048 julia_base threads=1 ok
+CHECK red_min_axis0_2048x2048 julia_strided threads=1 ok
+CHECK red_min_axis0_2048x2048 julia_alloc threads=1 ok
+CHECK red_sum_axis1_2048x2048 julia_base threads=1 ok
+CHECK red_sum_axis1_2048x2048 julia_strided threads=1 ok
+CHECK red_sum_axis1_2048x2048 julia_alloc threads=1 ok
+CHECK red_prod_axis1_2048x2048 julia_base threads=1 ok
+CHECK red_prod_axis1_2048x2048 julia_strided threads=1 ok
+CHECK red_prod_axis1_2048x2048 julia_alloc threads=1 ok
+CHECK red_max_axis1_2048x2048 julia_base threads=1 ok
+CHECK red_max_axis1_2048x2048 julia_strided threads=1 ok
+CHECK red_max_axis1_2048x2048 julia_alloc threads=1 ok
+CHECK red_min_axis1_2048x2048 julia_base threads=1 ok
+CHECK red_min_axis1_2048x2048 julia_strided threads=1 ok
+CHECK red_min_axis1_2048x2048 julia_alloc threads=1 ok
+CHECK scan_cumsum_unit_2048x2048 julia_alloc threads=1 ok
+CHECK scan_cumsum_strided_2048x2048 julia_alloc threads=1 ok
+CHECK scan_cumprod_unit_2048x2048 julia_alloc threads=1 ok
+CHECK scan_cumprod_strided_2048x2048 julia_alloc threads=1 ok
+CHECK argmax_unit_2048x2048 julia_alloc threads=1 ok
+CHECK argmax_strided_2048x2048 julia_alloc threads=1 ok
+CHECK argmin_unit_2048x2048 julia_alloc threads=1 ok
+CHECK argmin_strided_2048x2048 julia_alloc threads=1 ok
+CHECK argmax_abs_unit_2048x2048 julia_base threads=1 ok
+CHECK argmin_abs_unit_2048x2048 julia_base threads=1 ok
+CHECK norm_layer_unit_2048x2048 julia_base threads=1 ok
+CHECK norm_layer_strided_2048x2048 julia_base threads=1 ok
+CHECK norm_rms_unit_2048x2048 julia_base threads=1 ok
+CHECK norm_rms_strided_2048x2048 julia_base threads=1 ok
+CHECK copy_slice_step2 julia_copyto threads=1 ok
+CHECK copy_slice_step2 julia_strided threads=1 ok
+CHECK copy_slice_step2 julia_alloc threads=1 ok
+CHECK copy_reverse_axis0 julia_copyto threads=1 ok
+CHECK copy_reverse_axis0 julia_strided threads=1 ok
+CHECK copy_reverse_axis0 julia_alloc threads=1 ok
+CHECK copy_reverse_axis1 julia_copyto threads=1 ok
+CHECK copy_reverse_axis1 julia_strided threads=1 ok
+CHECK copy_reverse_axis1 julia_alloc threads=1 ok
+CHECK copy_concat_axis0 julia_copyto threads=1 ok
+CHECK copy_concat_axis0 julia_strided threads=1 ok
+CHECK copy_concat_axis0 julia_alloc threads=1 ok
+CHECK copy_concat_axis1 julia_copyto threads=1 ok
+CHECK copy_concat_axis1 julia_strided threads=1 ok
+CHECK copy_concat_axis1 julia_alloc threads=1 ok
+CHECK copy_dynslice_rank1 julia_copyto threads=1 ok
+CHECK copy_dynslice_rank1 julia_strided threads=1 ok
+CHECK copy_dynslice_rank1 julia_alloc threads=1 ok
+CHECK copy_dynslice_rank2 julia_copyto threads=1 ok
+CHECK copy_dynslice_rank2 julia_strided threads=1 ok
+CHECK copy_dynslice_rank2 julia_alloc threads=1 ok
+CHECK copy_pad julia_copyto threads=1 ok
+CHECK copy_pad julia_strided threads=1 ok
+CHECK replay_crop_r2 julia_copyto threads=1 ok
+CHECK replay_crop_r2 julia_strided threads=1 ok
+CHECK replay_reverse_r2 julia_copyto threads=1 ok
+CHECK replay_reverse_r2 julia_strided threads=1 ok
+CHECK replay_perm_r4 julia_copyto threads=1 ok
+CHECK replay_perm_r4 julia_strided threads=1 ok
+CHECK replay_perm_r8 julia_copyto threads=1 ok
+CHECK replay_perm_r8 julia_strided threads=1 ok
+# done
+==> julia 1T, writing /home/shinaoka/projects/workers/minisforum-w5/strided-rs-benchmark-suite/data/results/kernel-scaling-99b5b9e137cc/julia_1t.csv
+case,variant,threads,median_ns,samples
+ew_add_f64_contig,julia_base,1,44480521,3
+ew_add_f64_contig,julia_strided,1,43188433,3
+ew_sub_f64_contig,julia_base,1,44526576,3
+ew_sub_f64_contig,julia_strided,1,43137978,3
+ew_mul_f64_contig,julia_base,1,44586636,3
+ew_mul_f64_contig,julia_strided,1,43212632,3
+ew_div_f64_contig,julia_base,1,43847036,3
+ew_div_f64_contig,julia_strided,1,44373128,3
+ew_max_f64_contig,julia_base,1,44269739,3
+ew_max_f64_contig,julia_strided,1,47469593,3
+ew_min_f64_contig,julia_base,1,44254949,3
+ew_min_f64_contig,julia_strided,1,47564802,3
+ew_neg_f64_contig,julia_base,1,32655529,3
+ew_neg_f64_contig,julia_strided,1,33656865,3
+ew_abs_f64_contig,julia_base,1,32578193,3
+ew_abs_f64_contig,julia_strided,1,33500660,3
+ew_add_f64_trans,julia_base,1,542735477,3
+ew_add_f64_trans,julia_strided,1,120232237,3
+ew_sub_f64_trans,julia_base,1,539133371,3
+ew_sub_f64_trans,julia_strided,1,123437970,3
+ew_mul_f64_trans,julia_base,1,541508366,3
+ew_mul_f64_trans,julia_strided,1,125543898,3
+ew_div_f64_trans,julia_base,1,544652887,3
+ew_div_f64_trans,julia_strided,1,127167996,3
+ew_max_f64_trans,julia_base,1,517762246,3
+ew_max_f64_trans,julia_strided,1,112529842,3
+ew_min_f64_trans,julia_base,1,523057267,3
+ew_min_f64_trans,julia_strided,1,115643671,3
+ew_neg_f64_trans,julia_base,1,511357154,3
+ew_neg_f64_trans,julia_strided,1,113680567,3
+ew_abs_f64_trans,julia_base,1,550103727,3
+ew_abs_f64_trans,julia_strided,1,106185613,3
+ew_add_c64_contig,julia_base,1,89332879,3
+ew_add_c64_contig,julia_strided,1,88241011,3
+ew_mul_c64_contig,julia_base,1,87891066,3
+ew_mul_c64_contig,julia_strided,1,88018721,3
+ew_div_c64_contig,julia_base,1,294159300,3
+ew_div_c64_contig,julia_strided,1,320182503,3
+ew_neg_c64_contig,julia_base,1,64818914,3
+ew_neg_c64_contig,julia_strided,1,61054511,3
+ew_conj_c64_contig,julia_base,1,64696267,3
+ew_conj_c64_contig,julia_strided,1,69974777,3
+ew_abs_c64_contig,julia_base,1,215498814,3
+ew_abs_c64_contig,julia_strided,1,235319449,3
+ew_conj_c64_trans,julia_base,1,535219550,3
+ew_conj_c64_trans,julia_strided,1,145203513,3
+tmul_f64_2048x2048_bt,julia_base,1,54624437,3
+tmul_f64_2048x2048_bt,julia_strided,1,11795420,3
+tmul_c64_2048x2048_bt,julia_base,1,65522146,3
+tmul_c64_2048x2048_bt,julia_strided,1,19150099,3
+tmul_f64_2048x2048_at,julia_base,1,54334132,3
+tmul_f64_2048x2048_at,julia_strided,1,12066027,3
+tmul_c64_2048x2048_at,julia_base,1,61339618,3
+tmul_c64_2048x2048_at,julia_strided,1,19235685,3
+tmul_f64_32x32x32x32_bt,julia_base,1,7177323,3
+tmul_f64_32x32x32x32_bt,julia_strided,1,2907243,3
+tmul_c64_32x32x32x32_bt,julia_base,1,15193225,3
+tmul_c64_32x32x32x32_bt,julia_strided,1,4323564,3
+tmul_f64_32x32x32x32_at,julia_base,1,7003467,3
+tmul_f64_32x32x32x32_at,julia_strided,1,2905950,3
+tmul_c64_32x32x32x32_at,julia_base,1,14082334,3
+tmul_c64_32x32x32x32_at,julia_strided,1,4379192,3
+ter_select_f64_contig,julia_base,1,45743835,3
+ter_select_f64_contig,julia_strided,1,45333135,3
+ter_clamp_f64_contig,julia_base,1,56573411,3
+ter_clamp_f64_contig,julia_strided,1,56048248,3
+ter_select_f64_trans,julia_base,1,391238591,3
+ter_select_f64_trans,julia_strided,1,112233301,3
+ter_clamp_f64_trans,julia_base,1,555122748,3
+ter_clamp_f64_trans,julia_strided,1,135662011,3
+red_sum_all_8192x4096,julia_base,1,16286630,3
+red_sum_all_8192x4096,julia_strided,1,18896396,3
+red_prod_all_8192x4096,julia_base,1,16249184,3
+red_prod_all_8192x4096,julia_strided,1,18464440,3
+red_max_all_8192x4096,julia_base,1,22197702,3
+red_max_all_8192x4096,julia_strided,1,27766985,3
+red_min_all_8192x4096,julia_base,1,22457929,3
+red_min_all_8192x4096,julia_strided,1,27721035,3
+red_sum_axis0_8192x4096,julia_base,1,16075893,3
+red_sum_axis0_8192x4096,julia_strided,1,18862896,3
+red_sum_axis0_8192x4096,julia_alloc,1,16235305,3
+red_prod_axis0_8192x4096,julia_base,1,16255422,3
+red_prod_axis0_8192x4096,julia_strided,1,19038481,3
+red_prod_axis0_8192x4096,julia_alloc,1,16320183,3
+red_max_axis0_8192x4096,julia_base,1,22435781,3
+red_max_axis0_8192x4096,julia_strided,1,27899389,3
+red_max_axis0_8192x4096,julia_alloc,1,22453230,3
+red_min_axis0_8192x4096,julia_base,1,22311766,3
+red_min_axis0_8192x4096,julia_strided,1,28018151,3
+red_min_axis0_8192x4096,julia_alloc,1,22278967,3
+red_sum_axis1_8192x4096,julia_base,1,17903300,3
+red_sum_axis1_8192x4096,julia_strided,1,24866243,3
+red_sum_axis1_8192x4096,julia_alloc,1,17940796,3
+red_prod_axis1_8192x4096,julia_base,1,17910391,3
+red_prod_axis1_8192x4096,julia_strided,1,25224267,3
+red_prod_axis1_8192x4096,julia_alloc,1,17958507,3
+red_max_axis1_8192x4096,julia_base,1,21171076,3
+red_max_axis1_8192x4096,julia_strided,1,36967773,3
+red_max_axis1_8192x4096,julia_alloc,1,20940051,3
+red_min_axis1_8192x4096,julia_base,1,21399740,3
+red_min_axis1_8192x4096,julia_strided,1,36565790,3
+red_min_axis1_8192x4096,julia_alloc,1,21432894,3
+red_sum_all_2048x2048,julia_base,1,2059368,3
+red_sum_all_2048x2048,julia_strided,1,2368463,3
+red_prod_all_2048x2048,julia_base,1,2018570,3
+red_prod_all_2048x2048,julia_strided,1,2384162,3
+red_max_all_2048x2048,julia_base,1,2807165,3
+red_max_all_2048x2048,julia_strided,1,3508625,3
+red_min_all_2048x2048,julia_base,1,2837287,3
+red_min_all_2048x2048,julia_strided,1,3558878,3
+red_sum_axis0_2048x2048,julia_base,1,2015446,3
+red_sum_axis0_2048x2048,julia_strided,1,2352465,3
+red_sum_axis0_2048x2048,julia_alloc,1,2022154,3
+red_prod_axis0_2048x2048,julia_base,1,2007618,3
+red_prod_axis0_2048x2048,julia_strided,1,2370629,3
+red_prod_axis0_2048x2048,julia_alloc,1,2012918,3
+red_max_axis0_2048x2048,julia_base,1,2837784,3
+red_max_axis0_2048x2048,julia_strided,1,3545839,3
+red_max_axis0_2048x2048,julia_alloc,1,2852941,3
+red_min_axis0_2048x2048,julia_base,1,2901375,3
+red_min_axis0_2048x2048,julia_strided,1,3610317,3
+red_min_axis0_2048x2048,julia_alloc,1,2886058,3
+red_sum_axis1_2048x2048,julia_base,1,1968787,3
+red_sum_axis1_2048x2048,julia_strided,1,3059119,3
+red_sum_axis1_2048x2048,julia_alloc,1,1953853,3
+red_prod_axis1_2048x2048,julia_base,1,1977308,3
+red_prod_axis1_2048x2048,julia_strided,1,3030886,3
+red_prod_axis1_2048x2048,julia_alloc,1,1954773,3
+red_max_axis1_2048x2048,julia_base,1,2715016,3
+red_max_axis1_2048x2048,julia_strided,1,4672043,3
+red_max_axis1_2048x2048,julia_alloc,1,2588576,3
+red_min_axis1_2048x2048,julia_base,1,2605346,3
+red_min_axis1_2048x2048,julia_strided,1,4598505,3
+red_min_axis1_2048x2048,julia_alloc,1,2620036,3
+scan_cumsum_unit_2048x2048,julia_alloc,1,16887294,3
+scan_cumsum_strided_2048x2048,julia_alloc,1,16624082,3
+scan_cumprod_unit_2048x2048,julia_alloc,1,20854812,3
+scan_cumprod_strided_2048x2048,julia_alloc,1,16503759,3
+argmax_unit_2048x2048,julia_alloc,1,11615106,3
+argmax_strided_2048x2048,julia_alloc,1,9826639,3
+argmin_unit_2048x2048,julia_alloc,1,11609870,3
+argmin_strided_2048x2048,julia_alloc,1,9856928,3
+argmax_abs_unit_2048x2048,julia_base,1,18246847,3
+argmin_abs_unit_2048x2048,julia_base,1,18215348,3
+norm_layer_unit_2048x2048,julia_base,1,15027023,3
+norm_layer_strided_2048x2048,julia_base,1,120634008,3
+norm_rms_unit_2048x2048,julia_base,1,10871403,3
+norm_rms_strided_2048x2048,julia_base,1,100481648,3
+copy_slice_step2,julia_copyto,1,27706851,3
+copy_slice_step2,julia_strided,1,23336732,3
+copy_slice_step2,julia_alloc,1,73702499,3
+copy_reverse_axis0,julia_copyto,1,21816578,3
+copy_reverse_axis0,julia_strided,1,16562257,3
+copy_reverse_axis0,julia_alloc,1,91690421,3
+copy_reverse_axis1,julia_copyto,1,21535763,3
+copy_reverse_axis1,julia_strided,1,16634731,3
+copy_reverse_axis1,julia_alloc,1,91860227,3
+copy_concat_axis0,julia_copyto,1,16823938,3
+copy_concat_axis0,julia_strided,1,16168972,3
+copy_concat_axis0,julia_alloc,1,65579573,3
+copy_concat_axis1,julia_copyto,1,16283761,3
+copy_concat_axis1,julia_strided,1,16279130,3
+copy_concat_axis1,julia_alloc,1,80442210,3
+copy_dynslice_rank1,julia_copyto,1,16311411,3
+copy_dynslice_rank1,julia_strided,1,17336334,3
+copy_dynslice_rank1,julia_alloc,1,80816941,3
+copy_dynslice_rank2,julia_copyto,1,20122438,3
+copy_dynslice_rank2,julia_strided,1,17029568,3
+copy_dynslice_rank2,julia_alloc,1,65767145,3
+copy_pad,julia_copyto,1,17665678,3
+copy_pad,julia_strided,1,27051512,3
+replay_crop_r2,julia_copyto,1,19714194,3
+replay_crop_r2,julia_strided,1,16275455,3
+replay_reverse_r2,julia_copyto,1,21787420,3
+replay_reverse_r2,julia_strided,1,16649913,3
+replay_perm_r4,julia_copyto,1,265954798,3
+replay_perm_r4,julia_strided,1,35409454,3
+replay_perm_r8,julia_copyto,1,335944873,3
+replay_perm_r8,julia_strided,1,28864306,3
+# kernel_scaling.jl julia=1.13.4 threads=1 strided_threads=1 timing=true manifest=false runs=3 shrink=1
+CHECK ew_add_f64_contig julia_base threads=1 ok
+CHECK ew_add_f64_contig julia_strided threads=1 ok
+CHECK ew_sub_f64_contig julia_base threads=1 ok
+CHECK ew_sub_f64_contig julia_strided threads=1 ok
+CHECK ew_mul_f64_contig julia_base threads=1 ok
+CHECK ew_mul_f64_contig julia_strided threads=1 ok
+CHECK ew_div_f64_contig julia_base threads=1 ok
+CHECK ew_div_f64_contig julia_strided threads=1 ok
+CHECK ew_max_f64_contig julia_base threads=1 ok
+CHECK ew_max_f64_contig julia_strided threads=1 ok
+CHECK ew_min_f64_contig julia_base threads=1 ok
+CHECK ew_min_f64_contig julia_strided threads=1 ok
+CHECK ew_neg_f64_contig julia_base threads=1 ok
+CHECK ew_neg_f64_contig julia_strided threads=1 ok
+CHECK ew_abs_f64_contig julia_base threads=1 ok
+CHECK ew_abs_f64_contig julia_strided threads=1 ok
+CHECK ew_add_f64_trans julia_base threads=1 ok
+CHECK ew_add_f64_trans julia_strided threads=1 ok
+CHECK ew_sub_f64_trans julia_base threads=1 ok
+CHECK ew_sub_f64_trans julia_strided threads=1 ok
+CHECK ew_mul_f64_trans julia_base threads=1 ok
+CHECK ew_mul_f64_trans julia_strided threads=1 ok
+CHECK ew_div_f64_trans julia_base threads=1 ok
+CHECK ew_div_f64_trans julia_strided threads=1 ok
+CHECK ew_max_f64_trans julia_base threads=1 ok
+CHECK ew_max_f64_trans julia_strided threads=1 ok
+CHECK ew_min_f64_trans julia_base threads=1 ok
+CHECK ew_min_f64_trans julia_strided threads=1 ok
+CHECK ew_neg_f64_trans julia_base threads=1 ok
+CHECK ew_neg_f64_trans julia_strided threads=1 ok
+CHECK ew_abs_f64_trans julia_base threads=1 ok
+CHECK ew_abs_f64_trans julia_strided threads=1 ok
+CHECK ew_add_c64_contig julia_base threads=1 ok
+CHECK ew_add_c64_contig julia_strided threads=1 ok
+CHECK ew_mul_c64_contig julia_base threads=1 ok
+CHECK ew_mul_c64_contig julia_strided threads=1 ok
+CHECK ew_div_c64_contig julia_base threads=1 ok
+CHECK ew_div_c64_contig julia_strided threads=1 ok
+CHECK ew_neg_c64_contig julia_base threads=1 ok
+CHECK ew_neg_c64_contig julia_strided threads=1 ok
+CHECK ew_conj_c64_contig julia_base threads=1 ok
+CHECK ew_conj_c64_contig julia_strided threads=1 ok
+CHECK ew_abs_c64_contig julia_base threads=1 ok
+CHECK ew_abs_c64_contig julia_strided threads=1 ok
+CHECK ew_conj_c64_trans julia_base threads=1 ok
+CHECK ew_conj_c64_trans julia_strided threads=1 ok
+CHECK tmul_f64_2048x2048_bt julia_base threads=1 ok
+CHECK tmul_f64_2048x2048_bt julia_strided threads=1 ok
+CHECK tmul_c64_2048x2048_bt julia_base threads=1 ok
+CHECK tmul_c64_2048x2048_bt julia_strided threads=1 ok
+CHECK tmul_f64_2048x2048_at julia_base threads=1 ok
+CHECK tmul_f64_2048x2048_at julia_strided threads=1 ok
+CHECK tmul_c64_2048x2048_at julia_base threads=1 ok
+CHECK tmul_c64_2048x2048_at julia_strided threads=1 ok
+CHECK tmul_f64_32x32x32x32_bt julia_base threads=1 ok
+CHECK tmul_f64_32x32x32x32_bt julia_strided threads=1 ok
+CHECK tmul_c64_32x32x32x32_bt julia_base threads=1 ok
+CHECK tmul_c64_32x32x32x32_bt julia_strided threads=1 ok
+CHECK tmul_f64_32x32x32x32_at julia_base threads=1 ok
+CHECK tmul_f64_32x32x32x32_at julia_strided threads=1 ok
+CHECK tmul_c64_32x32x32x32_at julia_base threads=1 ok
+CHECK tmul_c64_32x32x32x32_at julia_strided threads=1 ok
+CHECK ter_select_f64_contig julia_base threads=1 ok
+CHECK ter_select_f64_contig julia_strided threads=1 ok
+CHECK ter_clamp_f64_contig julia_base threads=1 ok
+CHECK ter_clamp_f64_contig julia_strided threads=1 ok
+CHECK ter_select_f64_trans julia_base threads=1 ok
+CHECK ter_select_f64_trans julia_strided threads=1 ok
+CHECK ter_clamp_f64_trans julia_base threads=1 ok
+CHECK ter_clamp_f64_trans julia_strided threads=1 ok
+CHECK red_sum_all_8192x4096 julia_base threads=1 ok
+CHECK red_sum_all_8192x4096 julia_strided threads=1 ok
+CHECK red_prod_all_8192x4096 julia_base threads=1 ok
+CHECK red_prod_all_8192x4096 julia_strided threads=1 ok
+CHECK red_max_all_8192x4096 julia_base threads=1 ok
+CHECK red_max_all_8192x4096 julia_strided threads=1 ok
+CHECK red_min_all_8192x4096 julia_base threads=1 ok
+CHECK red_min_all_8192x4096 julia_strided threads=1 ok
+CHECK red_sum_axis0_8192x4096 julia_base threads=1 ok
+CHECK red_sum_axis0_8192x4096 julia_strided threads=1 ok
+CHECK red_prod_axis0_8192x4096 julia_base threads=1 ok
+CHECK red_prod_axis0_8192x4096 julia_strided threads=1 ok
+CHECK red_max_axis0_8192x4096 julia_base threads=1 ok
+CHECK red_max_axis0_8192x4096 julia_strided threads=1 ok
+CHECK red_min_axis0_8192x4096 julia_base threads=1 ok
+CHECK red_min_axis0_8192x4096 julia_strided threads=1 ok
+CHECK red_sum_axis1_8192x4096 julia_base threads=1 ok
+CHECK red_sum_axis1_8192x4096 julia_strided threads=1 ok
+CHECK red_prod_axis1_8192x4096 julia_base threads=1 ok
+CHECK red_prod_axis1_8192x4096 julia_strided threads=1 ok
+CHECK red_max_axis1_8192x4096 julia_base threads=1 ok
+CHECK red_max_axis1_8192x4096 julia_strided threads=1 ok
+CHECK red_min_axis1_8192x4096 julia_base threads=1 ok
+CHECK red_min_axis1_8192x4096 julia_strided threads=1 ok
+CHECK red_sum_all_2048x2048 julia_base threads=1 ok
+CHECK red_sum_all_2048x2048 julia_strided threads=1 ok
+CHECK red_prod_all_2048x2048 julia_base threads=1 ok
+CHECK red_prod_all_2048x2048 julia_strided threads=1 ok
+CHECK red_max_all_2048x2048 julia_base threads=1 ok
+CHECK red_max_all_2048x2048 julia_strided threads=1 ok
+CHECK red_min_all_2048x2048 julia_base threads=1 ok
+CHECK red_min_all_2048x2048 julia_strided threads=1 ok
+CHECK red_sum_axis0_2048x2048 julia_base threads=1 ok
+CHECK red_sum_axis0_2048x2048 julia_strided threads=1 ok
+CHECK red_prod_axis0_2048x2048 julia_base threads=1 ok
+CHECK red_prod_axis0_2048x2048 julia_strided threads=1 ok
+CHECK red_max_axis0_2048x2048 julia_base threads=1 ok
+CHECK red_max_axis0_2048x2048 julia_strided threads=1 ok
+CHECK red_min_axis0_2048x2048 julia_base threads=1 ok
+CHECK red_min_axis0_2048x2048 julia_strided threads=1 ok
+CHECK red_sum_axis1_2048x2048 julia_base threads=1 ok
+CHECK red_sum_axis1_2048x2048 julia_strided threads=1 ok
+CHECK red_prod_axis1_2048x2048 julia_base threads=1 ok
+CHECK red_prod_axis1_2048x2048 julia_strided threads=1 ok
+CHECK red_max_axis1_2048x2048 julia_base threads=1 ok
+CHECK red_max_axis1_2048x2048 julia_strided threads=1 ok
+CHECK red_min_axis1_2048x2048 julia_base threads=1 ok
+CHECK red_min_axis1_2048x2048 julia_strided threads=1 ok
+CHECK scan_cumsum_unit_2048x2048 julia_alloc threads=1 ok
+CHECK scan_cumsum_strided_2048x2048 julia_alloc threads=1 ok
+CHECK scan_cumprod_unit_2048x2048 julia_alloc threads=1 ok
+CHECK scan_cumprod_strided_2048x2048 julia_alloc threads=1 ok
+CHECK argmax_unit_2048x2048 julia_alloc threads=1 ok
+CHECK argmax_strided_2048x2048 julia_alloc threads=1 ok
+CHECK argmin_unit_2048x2048 julia_alloc threads=1 ok
+CHECK argmin_strided_2048x2048 julia_alloc threads=1 ok
+CHECK argmax_abs_unit_2048x2048 julia_base threads=1 ok
+CHECK argmin_abs_unit_2048x2048 julia_base threads=1 ok
+CHECK norm_layer_unit_2048x2048 julia_base threads=1 ok
+CHECK norm_layer_strided_2048x2048 julia_base threads=1 ok
+CHECK norm_rms_unit_2048x2048 julia_base threads=1 ok
+CHECK norm_rms_strided_2048x2048 julia_base threads=1 ok
+CHECK copy_slice_step2 julia_copyto threads=1 ok
+CHECK copy_slice_step2 julia_strided threads=1 ok
+CHECK copy_slice_step2 julia_alloc threads=1 ok
+CHECK copy_reverse_axis0 julia_copyto threads=1 ok
+CHECK copy_reverse_axis0 julia_strided threads=1 ok
+CHECK copy_reverse_axis0 julia_alloc threads=1 ok
+CHECK copy_reverse_axis1 julia_copyto threads=1 ok
+CHECK copy_reverse_axis1 julia_strided threads=1 ok
+CHECK copy_reverse_axis1 julia_alloc threads=1 ok
+CHECK copy_concat_axis0 julia_copyto threads=1 ok
+CHECK copy_concat_axis0 julia_strided threads=1 ok
+CHECK copy_concat_axis0 julia_alloc threads=1 ok
+CHECK copy_concat_axis1 julia_copyto threads=1 ok
+CHECK copy_concat_axis1 julia_strided threads=1 ok
+CHECK copy_concat_axis1 julia_alloc threads=1 ok
+CHECK copy_dynslice_rank1 julia_copyto threads=1 ok
+CHECK copy_dynslice_rank1 julia_strided threads=1 ok
+CHECK copy_dynslice_rank1 julia_alloc threads=1 ok
+CHECK copy_dynslice_rank2 julia_copyto threads=1 ok
+CHECK copy_dynslice_rank2 julia_strided threads=1 ok
+CHECK copy_dynslice_rank2 julia_alloc threads=1 ok
+CHECK copy_pad julia_copyto threads=1 ok
+CHECK copy_pad julia_strided threads=1 ok
+CHECK replay_crop_r2 julia_copyto threads=1 ok
+CHECK replay_crop_r2 julia_strided threads=1 ok
+CHECK replay_reverse_r2 julia_copyto threads=1 ok
+CHECK replay_reverse_r2 julia_strided threads=1 ok
+CHECK replay_perm_r4 julia_copyto threads=1 ok
+CHECK replay_perm_r4 julia_strided threads=1 ok
+CHECK replay_perm_r8 julia_copyto threads=1 ok
+CHECK replay_perm_r8 julia_strided threads=1 ok
+# done
+=== RUN julia 1T CPUS=6 DONE exit=0 2026-12-11T14:00:12+09:00 load=1.93 2.79 4.06 ===
+=== RUN julia 4T CPUS=4-7 START 2026-12-11T14:00:12+09:00 load=1.93 2.79 4.06 ===
+# kernel_scaling.jl julia=1.13.4 threads=4 strided_threads=4 timing=false manifest=true runs=3 shrink=1
+CHECK ew_add_f64_contig julia_base threads=4 ok
+CHECK ew_add_f64_contig julia_strided threads=4 ok
+CHECK ew_sub_f64_contig julia_base threads=4 ok
+CHECK ew_sub_f64_contig julia_strided threads=4 ok
+CHECK ew_mul_f64_contig julia_base threads=4 ok
+CHECK ew_mul_f64_contig julia_strided threads=4 ok
+CHECK ew_div_f64_contig julia_base threads=4 ok
+CHECK ew_div_f64_contig julia_strided threads=4 ok
+CHECK ew_max_f64_contig julia_base threads=4 ok
+CHECK ew_max_f64_contig julia_strided threads=4 ok
+CHECK ew_min_f64_contig julia_base threads=4 ok
+CHECK ew_min_f64_contig julia_strided threads=4 ok
+CHECK ew_neg_f64_contig julia_base threads=4 ok
+CHECK ew_neg_f64_contig julia_strided threads=4 ok
+CHECK ew_abs_f64_contig julia_base threads=4 ok
+CHECK ew_abs_f64_contig julia_strided threads=4 ok
+CHECK ew_add_f64_trans julia_base threads=4 ok
+CHECK ew_add_f64_trans julia_strided threads=4 ok
+CHECK ew_sub_f64_trans julia_base threads=4 ok
+CHECK ew_sub_f64_trans julia_strided threads=4 ok
+CHECK ew_mul_f64_trans julia_base threads=4 ok
+CHECK ew_mul_f64_trans julia_strided threads=4 ok
+CHECK ew_div_f64_trans julia_base threads=4 ok
+CHECK ew_div_f64_trans julia_strided threads=4 ok
+CHECK ew_max_f64_trans julia_base threads=4 ok
+CHECK ew_max_f64_trans julia_strided threads=4 ok
+CHECK ew_min_f64_trans julia_base threads=4 ok
+CHECK ew_min_f64_trans julia_strided threads=4 ok
+CHECK ew_neg_f64_trans julia_base threads=4 ok
+CHECK ew_neg_f64_trans julia_strided threads=4 ok
+CHECK ew_abs_f64_trans julia_base threads=4 ok
+CHECK ew_abs_f64_trans julia_strided threads=4 ok
+CHECK ew_add_c64_contig julia_base threads=4 ok
+CHECK ew_add_c64_contig julia_strided threads=4 ok
+CHECK ew_mul_c64_contig julia_base threads=4 ok
+CHECK ew_mul_c64_contig julia_strided threads=4 ok
+CHECK ew_div_c64_contig julia_base threads=4 ok
+CHECK ew_div_c64_contig julia_strided threads=4 ok
+CHECK ew_neg_c64_contig julia_base threads=4 ok
+CHECK ew_neg_c64_contig julia_strided threads=4 ok
+CHECK ew_conj_c64_contig julia_base threads=4 ok
+CHECK ew_conj_c64_contig julia_strided threads=4 ok
+CHECK ew_abs_c64_contig julia_base threads=4 ok
+CHECK ew_abs_c64_contig julia_strided threads=4 ok
+CHECK ew_conj_c64_trans julia_base threads=4 ok
+CHECK ew_conj_c64_trans julia_strided threads=4 ok
+CHECK tmul_f64_2048x2048_bt julia_base threads=4 ok
+CHECK tmul_f64_2048x2048_bt julia_strided threads=4 ok
+CHECK tmul_c64_2048x2048_bt julia_base threads=4 ok
+CHECK tmul_c64_2048x2048_bt julia_strided threads=4 ok
+CHECK tmul_f64_2048x2048_at julia_base threads=4 ok
+CHECK tmul_f64_2048x2048_at julia_strided threads=4 ok
+CHECK tmul_c64_2048x2048_at julia_base threads=4 ok
+CHECK tmul_c64_2048x2048_at julia_strided threads=4 ok
+CHECK tmul_f64_32x32x32x32_bt julia_base threads=4 ok
+CHECK tmul_f64_32x32x32x32_bt julia_strided threads=4 ok
+CHECK tmul_c64_32x32x32x32_bt julia_base threads=4 ok
+CHECK tmul_c64_32x32x32x32_bt julia_strided threads=4 ok
+CHECK tmul_f64_32x32x32x32_at julia_base threads=4 ok
+CHECK tmul_f64_32x32x32x32_at julia_strided threads=4 ok
+CHECK tmul_c64_32x32x32x32_at julia_base threads=4 ok
+CHECK tmul_c64_32x32x32x32_at julia_strided threads=4 ok
+CHECK ter_select_f64_contig julia_base threads=4 ok
+CHECK ter_select_f64_contig julia_strided threads=4 ok
+CHECK ter_clamp_f64_contig julia_base threads=4 ok
+CHECK ter_clamp_f64_contig julia_strided threads=4 ok
+CHECK ter_select_f64_trans julia_base threads=4 ok
+CHECK ter_select_f64_trans julia_strided threads=4 ok
+CHECK ter_clamp_f64_trans julia_base threads=4 ok
+CHECK ter_clamp_f64_trans julia_strided threads=4 ok
+CHECK red_sum_all_8192x4096 julia_base threads=4 ok
+CHECK red_sum_all_8192x4096 julia_strided threads=4 ok
+CHECK red_prod_all_8192x4096 julia_base threads=4 ok
+CHECK red_prod_all_8192x4096 julia_strided threads=4 ok
+CHECK red_max_all_8192x4096 julia_base threads=4 ok
+CHECK red_max_all_8192x4096 julia_strided threads=4 ok
+CHECK red_min_all_8192x4096 julia_base threads=4 ok
+CHECK red_min_all_8192x4096 julia_strided threads=4 ok
+CHECK red_sum_axis0_8192x4096 julia_base threads=4 ok
+CHECK red_sum_axis0_8192x4096 julia_strided threads=4 ok
+CHECK red_sum_axis0_8192x4096 julia_alloc threads=4 ok
+CHECK red_prod_axis0_8192x4096 julia_base threads=4 ok
+CHECK red_prod_axis0_8192x4096 julia_strided threads=4 ok
+CHECK red_prod_axis0_8192x4096 julia_alloc threads=4 ok
+CHECK red_max_axis0_8192x4096 julia_base threads=4 ok
+CHECK red_max_axis0_8192x4096 julia_strided threads=4 ok
+CHECK red_max_axis0_8192x4096 julia_alloc threads=4 ok
+CHECK red_min_axis0_8192x4096 julia_base threads=4 ok
+CHECK red_min_axis0_8192x4096 julia_strided threads=4 ok
+CHECK red_min_axis0_8192x4096 julia_alloc threads=4 ok
+CHECK red_sum_axis1_8192x4096 julia_base threads=4 ok
+CHECK red_sum_axis1_8192x4096 julia_strided threads=4 ok
+CHECK red_sum_axis1_8192x4096 julia_alloc threads=4 ok
+CHECK red_prod_axis1_8192x4096 julia_base threads=4 ok
+CHECK red_prod_axis1_8192x4096 julia_strided threads=4 ok
+CHECK red_prod_axis1_8192x4096 julia_alloc threads=4 ok
+CHECK red_max_axis1_8192x4096 julia_base threads=4 ok
+CHECK red_max_axis1_8192x4096 julia_strided threads=4 ok
+CHECK red_max_axis1_8192x4096 julia_alloc threads=4 ok
+CHECK red_min_axis1_8192x4096 julia_base threads=4 ok
+CHECK red_min_axis1_8192x4096 julia_strided threads=4 ok
+CHECK red_min_axis1_8192x4096 julia_alloc threads=4 ok
+CHECK red_sum_all_2048x2048 julia_base threads=4 ok
+CHECK red_sum_all_2048x2048 julia_strided threads=4 ok
+CHECK red_prod_all_2048x2048 julia_base threads=4 ok
+CHECK red_prod_all_2048x2048 julia_strided threads=4 ok
+CHECK red_max_all_2048x2048 julia_base threads=4 ok
+CHECK red_max_all_2048x2048 julia_strided threads=4 ok
+CHECK red_min_all_2048x2048 julia_base threads=4 ok
+CHECK red_min_all_2048x2048 julia_strided threads=4 ok
+CHECK red_sum_axis0_2048x2048 julia_base threads=4 ok
+CHECK red_sum_axis0_2048x2048 julia_strided threads=4 ok
+CHECK red_sum_axis0_2048x2048 julia_alloc threads=4 ok
+CHECK red_prod_axis0_2048x2048 julia_base threads=4 ok
+CHECK red_prod_axis0_2048x2048 julia_strided threads=4 ok
+CHECK red_prod_axis0_2048x2048 julia_alloc threads=4 ok
+CHECK red_max_axis0_2048x2048 julia_base threads=4 ok
+CHECK red_max_axis0_2048x2048 julia_strided threads=4 ok
+CHECK red_max_axis0_2048x2048 julia_alloc threads=4 ok
+CHECK red_min_axis0_2048x2048 julia_base threads=4 ok
+CHECK red_min_axis0_2048x2048 julia_strided threads=4 ok
+CHECK red_min_axis0_2048x2048 julia_alloc threads=4 ok
+CHECK red_sum_axis1_2048x2048 julia_base threads=4 ok
+CHECK red_sum_axis1_2048x2048 julia_strided threads=4 ok
+CHECK red_sum_axis1_2048x2048 julia_alloc threads=4 ok
+CHECK red_prod_axis1_2048x2048 julia_base threads=4 ok
+CHECK red_prod_axis1_2048x2048 julia_strided threads=4 ok
+CHECK red_prod_axis1_2048x2048 julia_alloc threads=4 ok
+CHECK red_max_axis1_2048x2048 julia_base threads=4 ok
+CHECK red_max_axis1_2048x2048 julia_strided threads=4 ok
+CHECK red_max_axis1_2048x2048 julia_alloc threads=4 ok
+CHECK red_min_axis1_2048x2048 julia_base threads=4 ok
+CHECK red_min_axis1_2048x2048 julia_strided threads=4 ok
+CHECK red_min_axis1_2048x2048 julia_alloc threads=4 ok
+CHECK scan_cumsum_unit_2048x2048 julia_alloc threads=4 ok
+CHECK scan_cumsum_strided_2048x2048 julia_alloc threads=4 ok
+CHECK scan_cumprod_unit_2048x2048 julia_alloc threads=4 ok
+CHECK scan_cumprod_strided_2048x2048 julia_alloc threads=4 ok
+CHECK argmax_unit_2048x2048 julia_alloc threads=4 ok
+CHECK argmax_strided_2048x2048 julia_alloc threads=4 ok
+CHECK argmin_unit_2048x2048 julia_alloc threads=4 ok
+CHECK argmin_strided_2048x2048 julia_alloc threads=4 ok
+CHECK argmax_abs_unit_2048x2048 julia_base threads=4 ok
+CHECK argmin_abs_unit_2048x2048 julia_base threads=4 ok
+CHECK norm_layer_unit_2048x2048 julia_base threads=4 ok
+CHECK norm_layer_strided_2048x2048 julia_base threads=4 ok
+CHECK norm_rms_unit_2048x2048 julia_base threads=4 ok
+CHECK norm_rms_strided_2048x2048 julia_base threads=4 ok
+CHECK copy_slice_step2 julia_copyto threads=4 ok
+CHECK copy_slice_step2 julia_strided threads=4 ok
+CHECK copy_slice_step2 julia_alloc threads=4 ok
+CHECK copy_reverse_axis0 julia_copyto threads=4 ok
+CHECK copy_reverse_axis0 julia_strided threads=4 ok
+CHECK copy_reverse_axis0 julia_alloc threads=4 ok
+CHECK copy_reverse_axis1 julia_copyto threads=4 ok
+CHECK copy_reverse_axis1 julia_strided threads=4 ok
+CHECK copy_reverse_axis1 julia_alloc threads=4 ok
+CHECK copy_concat_axis0 julia_copyto threads=4 ok
+CHECK copy_concat_axis0 julia_strided threads=4 ok
+CHECK copy_concat_axis0 julia_alloc threads=4 ok
+CHECK copy_concat_axis1 julia_copyto threads=4 ok
+CHECK copy_concat_axis1 julia_strided threads=4 ok
+CHECK copy_concat_axis1 julia_alloc threads=4 ok
+CHECK copy_dynslice_rank1 julia_copyto threads=4 ok
+CHECK copy_dynslice_rank1 julia_strided threads=4 ok
+CHECK copy_dynslice_rank1 julia_alloc threads=4 ok
+CHECK copy_dynslice_rank2 julia_copyto threads=4 ok
+CHECK copy_dynslice_rank2 julia_strided threads=4 ok
+CHECK copy_dynslice_rank2 julia_alloc threads=4 ok
+CHECK copy_pad julia_copyto threads=4 ok
+CHECK copy_pad julia_strided threads=4 ok
+CHECK replay_crop_r2 julia_copyto threads=4 ok
+CHECK replay_crop_r2 julia_strided threads=4 ok
+CHECK replay_reverse_r2 julia_copyto threads=4 ok
+CHECK replay_reverse_r2 julia_strided threads=4 ok
+CHECK replay_perm_r4 julia_copyto threads=4 ok
+CHECK replay_perm_r4 julia_strided threads=4 ok
+CHECK replay_perm_r8 julia_copyto threads=4 ok
+CHECK replay_perm_r8 julia_strided threads=4 ok
+# done
+==> julia 4T, writing /home/shinaoka/projects/workers/minisforum-w5/strided-rs-benchmark-suite/data/results/kernel-scaling-99b5b9e137cc/julia_4t.csv
+case,variant,threads,median_ns,samples
+ew_add_f64_contig,julia_base,4,44131846,3
+ew_add_f64_contig,julia_strided,4,22096190,3
+ew_sub_f64_contig,julia_base,4,44123954,3
+ew_sub_f64_contig,julia_strided,4,22225069,3
+ew_mul_f64_contig,julia_base,4,44108125,3
+ew_mul_f64_contig,julia_strided,4,22256103,3
+ew_div_f64_contig,julia_base,4,43640772,3
+ew_div_f64_contig,julia_strided,4,22487908,3
+ew_max_f64_contig,julia_base,4,43219534,3
+ew_max_f64_contig,julia_strided,4,22270657,3
+ew_min_f64_contig,julia_base,4,43327246,3
+ew_min_f64_contig,julia_strided,4,22541072,3
+ew_neg_f64_contig,julia_base,4,32243111,3
+ew_neg_f64_contig,julia_strided,4,17169894,3
+ew_abs_f64_contig,julia_base,4,31925933,3
+ew_abs_f64_contig,julia_strided,4,17086028,3
+ew_add_f64_trans,julia_base,4,488920361,3
+ew_add_f64_trans,julia_strided,4,47052844,3
+ew_sub_f64_trans,julia_base,4,490228973,3
+ew_sub_f64_trans,julia_strided,4,47745917,3
+ew_mul_f64_trans,julia_base,4,485223146,3
+ew_mul_f64_trans,julia_strided,4,46908322,3
+ew_div_f64_trans,julia_base,4,488976661,3
+ew_div_f64_trans,julia_strided,4,50807303,3
+ew_max_f64_trans,julia_base,4,477697686,3
+ew_max_f64_trans,julia_strided,4,48473789,3
+ew_min_f64_trans,julia_base,4,479584295,3
+ew_min_f64_trans,julia_strided,4,47691602,3
+ew_neg_f64_trans,julia_base,4,461755586,3
+ew_neg_f64_trans,julia_strided,4,40218589,3
+ew_abs_f64_trans,julia_base,4,470196800,3
+ew_abs_f64_trans,julia_strided,4,39812553,3
+ew_add_c64_contig,julia_base,4,87259962,3
+ew_add_c64_contig,julia_strided,4,44538691,3
+ew_mul_c64_contig,julia_base,4,85875318,3
+ew_mul_c64_contig,julia_strided,4,44878131,3
+ew_div_c64_contig,julia_base,4,294029618,3
+ew_div_c64_contig,julia_strided,4,79846117,3
+ew_neg_c64_contig,julia_base,4,64103083,3
+ew_neg_c64_contig,julia_strided,4,33038469,3
+ew_conj_c64_contig,julia_base,4,63821266,3
+ew_conj_c64_contig,julia_strided,4,41009752,3
+ew_abs_c64_contig,julia_base,4,215150071,3
+ew_abs_c64_contig,julia_strided,4,59083601,3
+ew_conj_c64_trans,julia_base,4,528806078,3
+ew_conj_c64_trans,julia_strided,4,70070770,3
+tmul_f64_2048x2048_bt,julia_base,4,60276016,3
+tmul_f64_2048x2048_bt,julia_strided,4,4097516,3
+tmul_c64_2048x2048_bt,julia_base,4,60453194,3
+tmul_c64_2048x2048_bt,julia_strided,4,9716737,3
+tmul_f64_2048x2048_at,julia_base,4,52035277,3
+tmul_f64_2048x2048_at,julia_strided,4,3918970,3
+tmul_c64_2048x2048_at,julia_base,4,60862362,3
+tmul_c64_2048x2048_at,julia_strided,4,9267239,3
+tmul_f64_32x32x32x32_bt,julia_base,4,6792499,3
+tmul_f64_32x32x32x32_bt,julia_strided,4,777168,3
+tmul_c64_32x32x32x32_bt,julia_base,4,10212291,3
+tmul_c64_32x32x32x32_bt,julia_strided,4,1452717,3
+tmul_f64_32x32x32x32_at,julia_base,4,6788467,3
+tmul_f64_32x32x32x32_at,julia_strided,4,752697,3
+tmul_c64_32x32x32x32_at,julia_base,4,10747361,3
+tmul_c64_32x32x32x32_at,julia_strided,4,2309588,3
+ter_select_f64_contig,julia_base,4,44993148,3
+ter_select_f64_contig,julia_strided,4,23154161,3
+ter_clamp_f64_contig,julia_base,4,55883638,3
+ter_clamp_f64_contig,julia_strided,4,29008730,3
+ter_select_f64_trans,julia_base,4,361074292,3
+ter_select_f64_trans,julia_strided,4,36159842,3
+ter_clamp_f64_trans,julia_base,4,498082676,3
+ter_clamp_f64_trans,julia_strided,4,48371073,3
+red_sum_all_8192x4096,julia_base,4,15734596,3
+red_sum_all_8192x4096,julia_strided,4,6922550,3
+red_prod_all_8192x4096,julia_base,4,15934723,3
+red_prod_all_8192x4096,julia_strided,4,7046278,3
+red_max_all_8192x4096,julia_base,4,22154242,3
+red_max_all_8192x4096,julia_strided,4,7642029,3
+red_min_all_8192x4096,julia_base,4,22454248,3
+red_min_all_8192x4096,julia_strided,4,7667811,3
+red_sum_axis0_8192x4096,julia_base,4,15923393,3
+red_sum_axis0_8192x4096,julia_strided,4,7032463,3
+red_sum_axis0_8192x4096,julia_alloc,4,15913734,3
+red_prod_axis0_8192x4096,julia_base,4,15867624,3
+red_prod_axis0_8192x4096,julia_strided,4,7050132,3
+red_prod_axis0_8192x4096,julia_alloc,4,15760282,3
+red_max_axis0_8192x4096,julia_base,4,22294871,3
+red_max_axis0_8192x4096,julia_strided,4,8070849,3
+red_max_axis0_8192x4096,julia_alloc,4,22861696,3
+red_min_axis0_8192x4096,julia_base,4,22505579,3
+red_min_axis0_8192x4096,julia_strided,4,7785774,3
+red_min_axis0_8192x4096,julia_alloc,4,22323841,3
+red_sum_axis1_8192x4096,julia_base,4,17682646,3
+red_sum_axis1_8192x4096,julia_strided,4,8154580,3
+red_sum_axis1_8192x4096,julia_alloc,4,17649297,3
+red_prod_axis1_8192x4096,julia_base,4,17824785,3
+red_prod_axis1_8192x4096,julia_strided,4,7970913,3
+red_prod_axis1_8192x4096,julia_alloc,4,17822606,3
+red_max_axis1_8192x4096,julia_base,4,20937224,3
+red_max_axis1_8192x4096,julia_strided,4,10359552,3
+red_max_axis1_8192x4096,julia_alloc,4,20986106,3
+red_min_axis1_8192x4096,julia_base,4,21051240,3
+red_min_axis1_8192x4096,julia_strided,4,10927313,3
+red_min_axis1_8192x4096,julia_alloc,4,21087083,3
+red_sum_all_2048x2048,julia_base,4,1999824,3
+red_sum_all_2048x2048,julia_strided,4,859450,3
+red_prod_all_2048x2048,julia_base,4,1967331,3
+red_prod_all_2048x2048,julia_strided,4,872611,3
+red_max_all_2048x2048,julia_base,4,2789356,3
+red_max_all_2048x2048,julia_strided,4,1980755,3
+red_min_all_2048x2048,julia_base,4,2795685,3
+red_min_all_2048x2048,julia_strided,4,959372,3
+red_sum_axis0_2048x2048,julia_base,4,1955253,3
+red_sum_axis0_2048x2048,julia_strided,4,1033932,3
+red_sum_axis0_2048x2048,julia_alloc,4,1983326,3
+red_prod_axis0_2048x2048,julia_base,4,1990985,3
+red_prod_axis0_2048x2048,julia_strided,4,881715,3
+red_prod_axis0_2048x2048,julia_alloc,4,1972898,3
+red_max_axis0_2048x2048,julia_base,4,2831572,3
+red_max_axis0_2048x2048,julia_strided,4,998031,3
+red_max_axis0_2048x2048,julia_alloc,4,2842681,3
+red_min_axis0_2048x2048,julia_base,4,2842456,3
+red_min_axis0_2048x2048,julia_strided,4,1997978,3
+red_min_axis0_2048x2048,julia_alloc,4,2849541,3
+red_sum_axis1_2048x2048,julia_base,4,2017098,3
+red_sum_axis1_2048x2048,julia_strided,4,1913633,3
+red_sum_axis1_2048x2048,julia_alloc,4,2043001,3
+red_prod_axis1_2048x2048,julia_base,4,1943066,3
+red_prod_axis1_2048x2048,julia_strided,4,1724221,3
+red_prod_axis1_2048x2048,julia_alloc,4,1953342,3
+red_max_axis1_2048x2048,julia_base,4,2531987,3
+red_max_axis1_2048x2048,julia_strided,4,2560837,3
+red_max_axis1_2048x2048,julia_alloc,4,2564034,3
+red_min_axis1_2048x2048,julia_base,4,2593215,3
+red_min_axis1_2048x2048,julia_strided,4,2792015,3
+red_min_axis1_2048x2048,julia_alloc,4,2585832,3
+scan_cumsum_unit_2048x2048,julia_alloc,4,17464399,3
+scan_cumsum_strided_2048x2048,julia_alloc,4,16163290,3
+scan_cumprod_unit_2048x2048,julia_alloc,4,20275658,3
+scan_cumprod_strided_2048x2048,julia_alloc,4,16310460,3
+argmax_unit_2048x2048,julia_alloc,4,11581635,3
+argmax_strided_2048x2048,julia_alloc,4,9818360,3
+argmin_unit_2048x2048,julia_alloc,4,11608299,3
+argmin_strided_2048x2048,julia_alloc,4,9823266,3
+argmax_abs_unit_2048x2048,julia_base,4,18161761,3
+argmin_abs_unit_2048x2048,julia_base,4,18181105,3
+norm_layer_unit_2048x2048,julia_base,4,15032010,3
+norm_layer_strided_2048x2048,julia_base,4,117067209,3
+norm_rms_unit_2048x2048,julia_base,4,10752529,3
+norm_rms_strided_2048x2048,julia_base,4,97096845,3
+copy_slice_step2,julia_copyto,4,27151691,3
+copy_slice_step2,julia_strided,4,11598412,3
+copy_slice_step2,julia_alloc,4,70766449,3
+copy_reverse_axis0,julia_copyto,4,21681975,3
+copy_reverse_axis0,julia_strided,4,8758351,3
+copy_reverse_axis0,julia_alloc,4,91396557,3
+copy_reverse_axis1,julia_copyto,4,21561819,3
+copy_reverse_axis1,julia_strided,4,8876187,3
+copy_reverse_axis1,julia_alloc,4,89088085,3
+copy_concat_axis0,julia_copyto,4,16912635,3
+copy_concat_axis0,julia_strided,4,8584633,3
+copy_concat_axis0,julia_alloc,4,66138142,3
+copy_concat_axis1,julia_copyto,4,16090841,3
+copy_concat_axis1,julia_strided,4,8618671,3
+copy_concat_axis1,julia_alloc,4,80714339,3
+copy_dynslice_rank1,julia_copyto,4,16060010,3
+copy_dynslice_rank1,julia_strided,4,8514025,3
+copy_dynslice_rank1,julia_alloc,4,80713804,3
+copy_dynslice_rank2,julia_copyto,4,20736056,3
+copy_dynslice_rank2,julia_strided,4,8801966,3
+copy_dynslice_rank2,julia_alloc,4,65591907,3
+copy_pad,julia_copyto,4,17496626,3
+copy_pad,julia_strided,4,13901114,3
+replay_crop_r2,julia_copyto,4,20363659,3
+replay_crop_r2,julia_strided,4,11116131,3
+replay_reverse_r2,julia_copyto,4,21680775,3
+replay_reverse_r2,julia_strided,4,8890753,3
+replay_perm_r4,julia_copyto,4,277744895,3
+replay_perm_r4,julia_strided,4,14426783,3
+replay_perm_r8,julia_copyto,4,331473104,3
+replay_perm_r8,julia_strided,4,11873041,3
+# kernel_scaling.jl julia=1.13.4 threads=4 strided_threads=4 timing=true manifest=false runs=3 shrink=1
+CHECK ew_add_f64_contig julia_base threads=4 ok
+CHECK ew_add_f64_contig julia_strided threads=4 ok
+CHECK ew_sub_f64_contig julia_base threads=4 ok
+CHECK ew_sub_f64_contig julia_strided threads=4 ok
+CHECK ew_mul_f64_contig julia_base threads=4 ok
+CHECK ew_mul_f64_contig julia_strided threads=4 ok
+CHECK ew_div_f64_contig julia_base threads=4 ok
+CHECK ew_div_f64_contig julia_strided threads=4 ok
+CHECK ew_max_f64_contig julia_base threads=4 ok
+CHECK ew_max_f64_contig julia_strided threads=4 ok
+CHECK ew_min_f64_contig julia_base threads=4 ok
+CHECK ew_min_f64_contig julia_strided threads=4 ok
+CHECK ew_neg_f64_contig julia_base threads=4 ok
+CHECK ew_neg_f64_contig julia_strided threads=4 ok
+CHECK ew_abs_f64_contig julia_base threads=4 ok
+CHECK ew_abs_f64_contig julia_strided threads=4 ok
+CHECK ew_add_f64_trans julia_base threads=4 ok
+CHECK ew_add_f64_trans julia_strided threads=4 ok
+CHECK ew_sub_f64_trans julia_base threads=4 ok
+CHECK ew_sub_f64_trans julia_strided threads=4 ok
+CHECK ew_mul_f64_trans julia_base threads=4 ok
+CHECK ew_mul_f64_trans julia_strided threads=4 ok
+CHECK ew_div_f64_trans julia_base threads=4 ok
+CHECK ew_div_f64_trans julia_strided threads=4 ok
+CHECK ew_max_f64_trans julia_base threads=4 ok
+CHECK ew_max_f64_trans julia_strided threads=4 ok
+CHECK ew_min_f64_trans julia_base threads=4 ok
+CHECK ew_min_f64_trans julia_strided threads=4 ok
+CHECK ew_neg_f64_trans julia_base threads=4 ok
+CHECK ew_neg_f64_trans julia_strided threads=4 ok
+CHECK ew_abs_f64_trans julia_base threads=4 ok
+CHECK ew_abs_f64_trans julia_strided threads=4 ok
+CHECK ew_add_c64_contig julia_base threads=4 ok
+CHECK ew_add_c64_contig julia_strided threads=4 ok
+CHECK ew_mul_c64_contig julia_base threads=4 ok
+CHECK ew_mul_c64_contig julia_strided threads=4 ok
+CHECK ew_div_c64_contig julia_base threads=4 ok
+CHECK ew_div_c64_contig julia_strided threads=4 ok
+CHECK ew_neg_c64_contig julia_base threads=4 ok
+CHECK ew_neg_c64_contig julia_strided threads=4 ok
+CHECK ew_conj_c64_contig julia_base threads=4 ok
+CHECK ew_conj_c64_contig julia_strided threads=4 ok
+CHECK ew_abs_c64_contig julia_base threads=4 ok
+CHECK ew_abs_c64_contig julia_strided threads=4 ok
+CHECK ew_conj_c64_trans julia_base threads=4 ok
+CHECK ew_conj_c64_trans julia_strided threads=4 ok
+CHECK tmul_f64_2048x2048_bt julia_base threads=4 ok
+CHECK tmul_f64_2048x2048_bt julia_strided threads=4 ok
+CHECK tmul_c64_2048x2048_bt julia_base threads=4 ok
+CHECK tmul_c64_2048x2048_bt julia_strided threads=4 ok
+CHECK tmul_f64_2048x2048_at julia_base threads=4 ok
+CHECK tmul_f64_2048x2048_at julia_strided threads=4 ok
+CHECK tmul_c64_2048x2048_at julia_base threads=4 ok
+CHECK tmul_c64_2048x2048_at julia_strided threads=4 ok
+CHECK tmul_f64_32x32x32x32_bt julia_base threads=4 ok
+CHECK tmul_f64_32x32x32x32_bt julia_strided threads=4 ok
+CHECK tmul_c64_32x32x32x32_bt julia_base threads=4 ok
+CHECK tmul_c64_32x32x32x32_bt julia_strided threads=4 ok
+CHECK tmul_f64_32x32x32x32_at julia_base threads=4 ok
+CHECK tmul_f64_32x32x32x32_at julia_strided threads=4 ok
+CHECK tmul_c64_32x32x32x32_at julia_base threads=4 ok
+CHECK tmul_c64_32x32x32x32_at julia_strided threads=4 ok
+CHECK ter_select_f64_contig julia_base threads=4 ok
+CHECK ter_select_f64_contig julia_strided threads=4 ok
+CHECK ter_clamp_f64_contig julia_base threads=4 ok
+CHECK ter_clamp_f64_contig julia_strided threads=4 ok
+CHECK ter_select_f64_trans julia_base threads=4 ok
+CHECK ter_select_f64_trans julia_strided threads=4 ok
+CHECK ter_clamp_f64_trans julia_base threads=4 ok
+CHECK ter_clamp_f64_trans julia_strided threads=4 ok
+CHECK red_sum_all_8192x4096 julia_base threads=4 ok
+CHECK red_sum_all_8192x4096 julia_strided threads=4 ok
+CHECK red_prod_all_8192x4096 julia_base threads=4 ok
+CHECK red_prod_all_8192x4096 julia_strided threads=4 ok
+CHECK red_max_all_8192x4096 julia_base threads=4 ok
+CHECK red_max_all_8192x4096 julia_strided threads=4 ok
+CHECK red_min_all_8192x4096 julia_base threads=4 ok
+CHECK red_min_all_8192x4096 julia_strided threads=4 ok
+CHECK red_sum_axis0_8192x4096 julia_base threads=4 ok
+CHECK red_sum_axis0_8192x4096 julia_strided threads=4 ok
+CHECK red_prod_axis0_8192x4096 julia_base threads=4 ok
+CHECK red_prod_axis0_8192x4096 julia_strided threads=4 ok
+CHECK red_max_axis0_8192x4096 julia_base threads=4 ok
+CHECK red_max_axis0_8192x4096 julia_strided threads=4 ok
+CHECK red_min_axis0_8192x4096 julia_base threads=4 ok
+CHECK red_min_axis0_8192x4096 julia_strided threads=4 ok
+CHECK red_sum_axis1_8192x4096 julia_base threads=4 ok
+CHECK red_sum_axis1_8192x4096 julia_strided threads=4 ok
+CHECK red_prod_axis1_8192x4096 julia_base threads=4 ok
+CHECK red_prod_axis1_8192x4096 julia_strided threads=4 ok
+CHECK red_max_axis1_8192x4096 julia_base threads=4 ok
+CHECK red_max_axis1_8192x4096 julia_strided threads=4 ok
+CHECK red_min_axis1_8192x4096 julia_base threads=4 ok
+CHECK red_min_axis1_8192x4096 julia_strided threads=4 ok
+CHECK red_sum_all_2048x2048 julia_base threads=4 ok
+CHECK red_sum_all_2048x2048 julia_strided threads=4 ok
+CHECK red_prod_all_2048x2048 julia_base threads=4 ok
+CHECK red_prod_all_2048x2048 julia_strided threads=4 ok
+CHECK red_max_all_2048x2048 julia_base threads=4 ok
+CHECK red_max_all_2048x2048 julia_strided threads=4 ok
+CHECK red_min_all_2048x2048 julia_base threads=4 ok
+CHECK red_min_all_2048x2048 julia_strided threads=4 ok
+CHECK red_sum_axis0_2048x2048 julia_base threads=4 ok
+CHECK red_sum_axis0_2048x2048 julia_strided threads=4 ok
+CHECK red_prod_axis0_2048x2048 julia_base threads=4 ok
+CHECK red_prod_axis0_2048x2048 julia_strided threads=4 ok
+CHECK red_max_axis0_2048x2048 julia_base threads=4 ok
+CHECK red_max_axis0_2048x2048 julia_strided threads=4 ok
+CHECK red_min_axis0_2048x2048 julia_base threads=4 ok
+CHECK red_min_axis0_2048x2048 julia_strided threads=4 ok
+CHECK red_sum_axis1_2048x2048 julia_base threads=4 ok
+CHECK red_sum_axis1_2048x2048 julia_strided threads=4 ok
+CHECK red_prod_axis1_2048x2048 julia_base threads=4 ok
+CHECK red_prod_axis1_2048x2048 julia_strided threads=4 ok
+CHECK red_max_axis1_2048x2048 julia_base threads=4 ok
+CHECK red_max_axis1_2048x2048 julia_strided threads=4 ok
+CHECK red_min_axis1_2048x2048 julia_base threads=4 ok
+CHECK red_min_axis1_2048x2048 julia_strided threads=4 ok
+CHECK scan_cumsum_unit_2048x2048 julia_alloc threads=4 ok
+CHECK scan_cumsum_strided_2048x2048 julia_alloc threads=4 ok
+CHECK scan_cumprod_unit_2048x2048 julia_alloc threads=4 ok
+CHECK scan_cumprod_strided_2048x2048 julia_alloc threads=4 ok
+CHECK argmax_unit_2048x2048 julia_alloc threads=4 ok
+CHECK argmax_strided_2048x2048 julia_alloc threads=4 ok
+CHECK argmin_unit_2048x2048 julia_alloc threads=4 ok
+CHECK argmin_strided_2048x2048 julia_alloc threads=4 ok
+CHECK argmax_abs_unit_2048x2048 julia_base threads=4 ok
+CHECK argmin_abs_unit_2048x2048 julia_base threads=4 ok
+CHECK norm_layer_unit_2048x2048 julia_base threads=4 ok
+CHECK norm_layer_strided_2048x2048 julia_base threads=4 ok
+CHECK norm_rms_unit_2048x2048 julia_base threads=4 ok
+CHECK norm_rms_strided_2048x2048 julia_base threads=4 ok
+CHECK copy_slice_step2 julia_copyto threads=4 ok
+CHECK copy_slice_step2 julia_strided threads=4 ok
+CHECK copy_slice_step2 julia_alloc threads=4 ok
+CHECK copy_reverse_axis0 julia_copyto threads=4 ok
+CHECK copy_reverse_axis0 julia_strided threads=4 ok
+CHECK copy_reverse_axis0 julia_alloc threads=4 ok
+CHECK copy_reverse_axis1 julia_copyto threads=4 ok
+CHECK copy_reverse_axis1 julia_strided threads=4 ok
+CHECK copy_reverse_axis1 julia_alloc threads=4 ok
+CHECK copy_concat_axis0 julia_copyto threads=4 ok
+CHECK copy_concat_axis0 julia_strided threads=4 ok
+CHECK copy_concat_axis0 julia_alloc threads=4 ok
+CHECK copy_concat_axis1 julia_copyto threads=4 ok
+CHECK copy_concat_axis1 julia_strided threads=4 ok
+CHECK copy_concat_axis1 julia_alloc threads=4 ok
+CHECK copy_dynslice_rank1 julia_copyto threads=4 ok
+CHECK copy_dynslice_rank1 julia_strided threads=4 ok
+CHECK copy_dynslice_rank1 julia_alloc threads=4 ok
+CHECK copy_dynslice_rank2 julia_copyto threads=4 ok
+CHECK copy_dynslice_rank2 julia_strided threads=4 ok
+CHECK copy_dynslice_rank2 julia_alloc threads=4 ok
+CHECK copy_pad julia_copyto threads=4 ok
+CHECK copy_pad julia_strided threads=4 ok
+CHECK replay_crop_r2 julia_copyto threads=4 ok
+CHECK replay_crop_r2 julia_strided threads=4 ok
+CHECK replay_reverse_r2 julia_copyto threads=4 ok
+CHECK replay_reverse_r2 julia_strided threads=4 ok
+CHECK replay_perm_r4 julia_copyto threads=4 ok
+CHECK replay_perm_r4 julia_strided threads=4 ok
+CHECK replay_perm_r8 julia_copyto threads=4 ok
+CHECK replay_perm_r8 julia_strided threads=4 ok
+# done
+=== RUN julia 4T CPUS=4-7 DONE exit=0 2026-12-11T14:05:59+09:00 load=2.51 2.59 3.57 ===
+=== ALL DONE 2026-12-11T14:05:59+09:00 ===

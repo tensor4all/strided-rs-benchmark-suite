@@ -10,10 +10,13 @@
 //! allocating `reduce_axis` entry is kept as the separate `allocating` row, whose
 //! output allocation is inside its timed region by construction of the API.
 //!
-//! Usage: `kernel_scaling --threads N [--time]`. Without `--time` every case is
-//! checked once and nothing is timed. With `--time` the CSV
+//! Usage: `kernel_scaling --threads N [--time|--manifest]`. Without either
+//! flag every case is checked once and nothing is timed. With `--time` the CSV
 //! `case,variant,threads,median_ns,samples` is printed on stdout; diagnostics
-//! go to stderr.
+//! go to stderr. With `--manifest` the same run is checked once and
+//! `case,variant,threads` is printed for every case it covers, ignoring
+//! `BENCH_FILTER`: that row set is the manifest the performance gate requires a
+//! recorded CSV to contain (strided-rs#41).
 //!
 //! Environment: `BENCH_RUNS` (timed samples, default 11), `BENCH_WARMUP`
 //! (default 2), `KERNEL_SCALING_SHRINK` (divide every 2D extent by this
@@ -29,11 +32,12 @@ use std::{
 use strided_kernel::{
     erased_clamp_into_uninit, erased_map_into, erased_map_into_uninit, erased_select_into_uninit,
     erased_zip_into, erased_zip_into_uninit, map_into, mul_into, reduce, reduce_axis,
-    reduce_axis_into, zip_map2_into, zip_map3_into, ConcatenatePlan, DynamicSlicePlan,
-    ErasedConcatenatePlan, ErasedDynamicSlicePlan, ErasedMapOp, ErasedPadPlan, ErasedRawStridedMut,
-    ErasedRawStridedPtr, ErasedRawStridedRef, ErasedRawStridedUninitMut, ErasedReducePlan,
-    ErasedReversePlan, ErasedSlicePlan, ErasedZipOp, Exec, Pool, KernelDType, KernelStorageElement,
-    PadPlan, RawStridedMut, RawStridedRef, ReduceOp, ReversePlan, SlicePlan, StridedView,
+    reduce_axis_into, zip_map2_into, zip_map3_into, ArgReduceOp, ConcatenatePlan, DynamicSlicePlan,
+    ErasedArgReducePlan, ErasedConcatenatePlan, ErasedDynamicSlicePlan, ErasedMapOp, ErasedNormPlan,
+    ErasedPadPlan, ErasedRawStridedMut, ErasedRawStridedPtr, ErasedRawStridedRef,
+    ErasedRawStridedUninitMut, ErasedReducePlan, ErasedReversePlan, ErasedScanPlan, ErasedSlicePlan,
+    ErasedZipOp, Exec, NormSpec, Pool, KernelDType, KernelStorageElement, PadPlan, RawStridedMut,
+    RawStridedRef, ReduceOp, ReversePlan, ScanOp, ScanOptions, SlicePlan, StridedView,
     StridedViewMut,
 };
 use strided_kernel::{replay_copy_raw, replay_copy_raw_uninit, CopyPlan};
@@ -45,6 +49,7 @@ use strided_kernel::{replay_copy_raw, replay_copy_raw_uninit, CopyPlan};
 struct Cfg {
     threads: usize,
     timing: bool,
+    manifest: bool,
     runs: usize,
     warmup: usize,
     shrink: usize,
@@ -70,13 +75,18 @@ impl Cfg {
     }
 
     fn enabled(&self, case: &str) -> bool {
-        self.filter.as_deref().map_or(true, |f| case.contains(f))
+        // A manifest describes the whole harness, whatever this run selected.
+        self.manifest
+            || self.filter.as_deref().map_or(true, |f| case.contains(f))
     }
 
     /// Run `f` once (check mode) or `warmup` + `runs` times and print the median.
     fn measure(&self, case: &str, variant: &str, mut f: impl FnMut()) {
         if !self.timing {
             f();
+            if self.manifest {
+                println!("{case},{variant},{}", self.threads);
+            }
             return;
         }
         for _ in 0..self.warmup {
@@ -99,7 +109,9 @@ impl Cfg {
     }
 
     fn ok(&self, case: &str, variant: &str) {
-        eprintln!("CHECK {case} {variant} threads={} ok", self.threads);
+        if !self.manifest {
+            eprintln!("CHECK {case} {variant} threads={} ok", self.threads);
+        }
     }
 
     fn d(&self, extent: usize) -> usize {
@@ -1199,6 +1211,445 @@ fn reductions(cfg: &Cfg) {
 }
 
 // ---------------------------------------------------------------------------
+// Single-axis erased plans: scan, arg-reduction and fused norm (strided-rs#45)
+// ---------------------------------------------------------------------------
+//
+// The three public erased families of strided-basic 0.4.6 have no typed plan
+// counterpart, so each case pairs the erased plan with a raw pointer loop over
+// the same lines and with the Julia counterpart of the same case name. Every
+// case is one `2048 x 2048` column-major source whose operation axis is 0 (unit
+// stride) or 1 (strided), the axis choice of `strided-kernel/benches/axis_ops.rs`,
+// measured at 1 and 4 threads. The matrix is deliberately small: both scan ops
+// on both axes plus each `ScanOptions` flag once, all four arg-reduction ops,
+// and both norm kinds with weight and bias on both axes.
+
+/// Side of the single-axis cases: 32 MiB per f64 array, past the LLC of the
+/// reference host.
+const AXIS_SIDE: usize = 2048;
+
+/// `(dims, strides, lines, axis_len)` of a `AXIS_SIDE x AXIS_SIDE`
+/// column-major case operating along `axis`.
+fn axis_shape(cfg: &Cfg, axis: usize) -> ([usize; 2], [isize; 2], usize, usize) {
+    let side = cfg.d(AXIS_SIDE);
+    let dims = [side, side];
+    let strides = [1isize, side as isize];
+    (dims, strides, dims[1 - axis], dims[axis])
+}
+
+/// Offset of the `k`-th element of `line` along `axis`; `line` is the flattened
+/// index over the other axis.
+#[inline(always)]
+fn axis_offset(rows: usize, axis: usize, line: usize, k: usize) -> usize {
+    if axis == 0 {
+        k + line * rows
+    } else {
+        line + k * rows
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Scan {
+    Sum,
+    Prod,
+}
+
+impl Scan {
+    fn plan(self) -> ScanOp {
+        match self {
+            Scan::Sum => ScanOp::Sum,
+            Scan::Prod => ScanOp::Product,
+        }
+    }
+
+    fn init(self) -> f64 {
+        match self {
+            Scan::Sum => 0.0,
+            Scan::Prod => 1.0,
+        }
+    }
+
+    #[inline(always)]
+    fn apply(self, acc: f64, x: f64) -> f64 {
+        match self {
+            Scan::Sum => acc + x,
+            Scan::Prod => acc * x,
+        }
+    }
+}
+
+/// Scan input values. The product inputs stay within `1 +/- 5e-4` so a
+/// 2048-element `cumprod` cannot overflow.
+fn gen_scan(op: Scan, i: usize) -> f64 {
+    match op {
+        Scan::Sum => f64::gen(i, 0),
+        Scan::Prod => 1.0 + ((i % 1013) as f64 - 506.0) * 1e-6,
+    }
+}
+
+/// Sequential left fold of one line in scan order. The plan documents the same
+/// order with no reassociation, so the reference, the raw loop and the plan
+/// agree bit for bit.
+#[inline(always)]
+fn scan_line(
+    op: Scan,
+    exclusive: bool,
+    reverse: bool,
+    n: usize,
+    mut read: impl FnMut(usize) -> f64,
+    mut write: impl FnMut(usize, f64),
+) {
+    let mut acc = op.init();
+    for step in 0..n {
+        let k = if reverse { n - 1 - step } else { step };
+        if exclusive {
+            write(k, acc);
+            acc = op.apply(acc, read(k));
+        } else {
+            acc = op.apply(acc, read(k));
+            write(k, acc);
+        }
+    }
+}
+
+fn bench_scan(cfg: &Cfg, case: &str, op: Scan, exclusive: bool, reverse: bool, axis: usize) {
+    if !cfg.enabled(case) {
+        return;
+    }
+    let (dims, strides, lines, n) = axis_shape(cfg, axis);
+    let rows = dims[0];
+    let a: Vec<f64> = (0..rows * dims[1]).map(|i| gen_scan(op, i)).collect();
+
+    let mut reference = vec![f64::NAN; a.len()];
+    for line in 0..lines {
+        let dst = &mut reference;
+        scan_line(
+            op,
+            exclusive,
+            reverse,
+            n,
+            |k| a[axis_offset(rows, axis, line, k)],
+            |k, v| dst[axis_offset(rows, axis, line, k)] = v,
+        );
+    }
+
+    let mut out = vec![f64::NAN; a.len()];
+    {
+        let (pa, pd, t) = (SendConst(a.as_ptr()), SendPtr(out.as_mut_ptr()), cfg.threads);
+        cfg.measure(case, "raw", || {
+            par_ranges(t, lines, 1, |l0, l1| unsafe {
+                for line in l0..l1 {
+                    scan_line(
+                        op,
+                        exclusive,
+                        reverse,
+                        n,
+                        |k| *pa.get().add(axis_offset(rows, axis, line, k)),
+                        |k, v| *pd.get().add(axis_offset(rows, axis, line, k)) = v,
+                    );
+                }
+            });
+            black_box(pd.get());
+        });
+    }
+    check_all(case, "raw", &out, <f64 as Elem>::close, |k| reference[k]);
+    cfg.ok(case, "raw");
+
+    out.fill(f64::NAN);
+    {
+        let options = ScanOptions::new()
+            .exclusive(exclusive)
+            .reverse(reverse);
+        let plan = ErasedScanPlan::compile(
+            KernelDType::F64,
+            op.plan(),
+            &dims,
+            &strides,
+            &strides,
+            axis,
+            options,
+        )
+        .unwrap();
+        let src = ErasedRawStridedRef::from_slice(&a, &dims, &strides, 0).unwrap();
+        let mut dest = ErasedRawStridedMut::from_slice_mut(&mut out, &dims, &strides, 0).unwrap();
+        cfg.measure(case, "erased", || {
+            plan.execute(&mut dest, black_box(&src), cfg.exec()).unwrap();
+            black_box(&mut dest);
+        });
+    }
+    check_all(case, "erased", &out, <f64 as Elem>::close, |k| reference[k]);
+    cfg.ok(case, "erased");
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Arg {
+    Max,
+    Min,
+    MaxAbs,
+    MinAbs,
+}
+
+impl Arg {
+    fn plan(self) -> ArgReduceOp {
+        match self {
+            Arg::Max => ArgReduceOp::Max,
+            Arg::Min => ArgReduceOp::Min,
+            Arg::MaxAbs => ArgReduceOp::MaxAbs,
+            Arg::MinAbs => ArgReduceOp::MinAbs,
+        }
+    }
+
+    /// Strict comparison, so a tie keeps the lowest index, as the plan
+    /// documents.
+    #[inline(always)]
+    fn better(self, x: f64, best: f64) -> bool {
+        match self {
+            Arg::Max => x > best,
+            Arg::Min => x < best,
+            Arg::MaxAbs => x.abs() > best.abs(),
+            Arg::MinAbs => x.abs() < best.abs(),
+        }
+    }
+}
+
+#[inline(always)]
+fn arg_line(op: Arg, n: usize, mut read: impl FnMut(usize) -> f64) -> i64 {
+    let mut best = 0;
+    let mut best_v = read(0);
+    for k in 1..n {
+        let v = read(k);
+        if op.better(v, best_v) {
+            best = k;
+            best_v = v;
+        }
+    }
+    best as i64
+}
+
+fn bench_arg(cfg: &Cfg, case: &str, op: Arg, axis: usize) {
+    if !cfg.enabled(case) {
+        return;
+    }
+    let (dims, strides, lines, n) = axis_shape(cfg, axis);
+    let rows = dims[0];
+    let a: Vec<f64> = (0..rows * dims[1]).map(|i| f64::gen(i, 0)).collect();
+    let dest_dims = [lines];
+    let dest_strides = [1isize];
+
+    let reference: Vec<i64> = (0..lines)
+        .map(|line| arg_line(op, n, |k| a[axis_offset(rows, axis, line, k)]))
+        .collect();
+
+    let mut out = vec![i64::MIN; lines];
+    {
+        let (pa, pd, t) = (SendConst(a.as_ptr()), SendPtr(out.as_mut_ptr()), cfg.threads);
+        cfg.measure(case, "raw", || {
+            par_ranges(t, lines, 1, |l0, l1| unsafe {
+                for line in l0..l1 {
+                    let idx = arg_line(op, n, |k| *pa.get().add(axis_offset(rows, axis, line, k)));
+                    *pd.get().add(line) = idx;
+                }
+            });
+            black_box(pd.get());
+        });
+    }
+    check_all(case, "raw", &out, |a, b| a == b, |k| reference[k]);
+    cfg.ok(case, "raw");
+
+    out.fill(i64::MIN);
+    {
+        let plan = ErasedArgReducePlan::compile(
+            KernelDType::F64,
+            KernelDType::I64,
+            op.plan(),
+            &dims,
+            &strides,
+            &dest_dims,
+            &dest_strides,
+            axis,
+        )
+        .unwrap();
+        let src = ErasedRawStridedRef::from_slice(&a, &dims, &strides, 0).unwrap();
+        let mut dest = ErasedRawStridedMut::from_slice_mut(&mut out, &dest_dims, &dest_strides, 0).unwrap();
+        cfg.measure(case, "erased", || {
+            plan.execute(&mut dest, black_box(&src), cfg.exec()).unwrap();
+            black_box(&mut dest);
+        });
+    }
+    check_all(case, "erased", &out, |a, b| a == b, |k| reference[k]);
+    cfg.ok(case, "erased");
+}
+
+const NORM_EPS: f64 = 1e-5;
+
+#[derive(Clone, Copy, PartialEq)]
+enum Norm {
+    Layer,
+    Rms,
+}
+
+impl Norm {
+    fn spec(self) -> NormSpec {
+        match self {
+            Norm::Layer => NormSpec::layer_norm(NORM_EPS),
+            Norm::Rms => NormSpec::rms_norm(NORM_EPS),
+        }
+        .with_weight(1)
+        .with_bias(1)
+    }
+}
+
+/// Weight and bias of the norm cases, indexed by position along the axis.
+fn gen_norm_weight(k: usize) -> f64 {
+    0.5 + (k % 89) as f64 / 64.0
+}
+
+fn gen_norm_bias(k: usize) -> f64 {
+    ((k % 97) as f64 - 48.0) / 32.0
+}
+
+/// One line of the raw norm baseline: plain two-pass layer norm or single-pass
+/// RMS norm in f64, with the affine term.
+#[inline(always)]
+fn norm_line(
+    kind: Norm,
+    n: usize,
+    mut read: impl FnMut(usize) -> f64,
+    weight: impl Fn(usize) -> f64,
+    bias: impl Fn(usize) -> f64,
+    mut write: impl FnMut(usize, f64),
+) {
+    let count = n as f64;
+    match kind {
+        Norm::Layer => {
+            let mut sum = 0.0;
+            for k in 0..n {
+                sum += read(k);
+            }
+            let mean = sum / count;
+            let mut var = 0.0;
+            for k in 0..n {
+                let d = read(k) - mean;
+                var += d * d;
+            }
+            let inv = 1.0 / (var / count + NORM_EPS).sqrt();
+            for k in 0..n {
+                write(k, (read(k) - mean) * inv * weight(k) + bias(k));
+            }
+        }
+        Norm::Rms => {
+            let mut square = 0.0;
+            for k in 0..n {
+                let x = read(k);
+                square += x * x;
+            }
+            let inv = 1.0 / (square / count + NORM_EPS).sqrt();
+            for k in 0..n {
+                write(k, read(k) * inv * weight(k) + bias(k));
+            }
+        }
+    }
+}
+
+/// Norm outputs can differ in the last bits from the raw form (the plan uses the
+/// shifted two-pass form and eight partial sums on a unit-stride axis).
+fn close_norm(a: f64, b: f64) -> bool {
+    (a - b).abs() <= 1e-9 * (1.0 + a.abs().max(b.abs()))
+}
+
+fn bench_norm(cfg: &Cfg, case: &str, kind: Norm, axis: usize) {
+    if !cfg.enabled(case) {
+        return;
+    }
+    let (dims, strides, lines, n) = axis_shape(cfg, axis);
+    let rows = dims[0];
+    let x: Vec<f64> = (0..rows * dims[1]).map(|i| f64::gen(i, 1)).collect();
+    let weight: Vec<f64> = (0..n).map(gen_norm_weight).collect();
+    let bias: Vec<f64> = (0..n).map(gen_norm_bias).collect();
+
+    let mut reference = vec![f64::NAN; x.len()];
+    for line in 0..lines {
+        let dst = &mut reference;
+        norm_line(
+            kind,
+            n,
+            |k| x[axis_offset(rows, axis, line, k)],
+            |k| weight[k],
+            |k| bias[k],
+            |k, v| dst[axis_offset(rows, axis, line, k)] = v,
+        );
+    }
+
+    let mut out = vec![f64::NAN; x.len()];
+    {
+        let (px, pw, pb, pd, t) = (
+            SendConst(x.as_ptr()),
+            SendConst(weight.as_ptr()),
+            SendConst(bias.as_ptr()),
+            SendPtr(out.as_mut_ptr()),
+            cfg.threads,
+        );
+        cfg.measure(case, "raw", || {
+            par_ranges(t, lines, 1, |l0, l1| unsafe {
+                for line in l0..l1 {
+                    norm_line(
+                        kind,
+                        n,
+                        |k| *px.get().add(axis_offset(rows, axis, line, k)),
+                        |k| *pw.get().add(k),
+                        |k| *pb.get().add(k),
+                        |k, v| *pd.get().add(axis_offset(rows, axis, line, k)) = v,
+                    );
+                }
+            });
+            black_box(pd.get());
+        });
+    }
+    check_all(case, "raw", &out, close_norm, |k| reference[k]);
+    cfg.ok(case, "raw");
+
+    out.fill(f64::NAN);
+    {
+        let weights = [n];
+        let weight_stride = [1isize];
+        let plan = ErasedNormPlan::compile(KernelDType::F64, kind.spec(), &dims, &strides, &strides, axis)
+            .unwrap();
+        let src = ErasedRawStridedRef::from_slice(&x, &dims, &strides, 0).unwrap();
+        let w = ErasedRawStridedRef::from_slice(&weight, &weights, &weight_stride, 0).unwrap();
+        let b = ErasedRawStridedRef::from_slice(&bias, &weights, &weight_stride, 0).unwrap();
+        let mut dest = ErasedRawStridedMut::from_slice_mut(&mut out, &dims, &strides, 0).unwrap();
+        cfg.measure(case, "erased", || {
+            plan.execute(&mut dest, black_box(&src), Some(black_box(&w)), Some(black_box(&b)), cfg.exec())
+                .unwrap();
+            black_box(&mut dest);
+        });
+    }
+    check_all(case, "erased", &out, close_norm, |k| reference[k]);
+    cfg.ok(case, "erased");
+}
+
+fn axis_plans(cfg: &Cfg) {
+    // Scan: both operations on both axes, then each `ScanOptions` flag once.
+    bench_scan(cfg, "scan_cumsum_unit_2048x2048", Scan::Sum, false, false, 0);
+    bench_scan(cfg, "scan_cumsum_strided_2048x2048", Scan::Sum, false, false, 1);
+    bench_scan(cfg, "scan_cumsum_excl_unit_2048x2048", Scan::Sum, true, false, 0);
+    bench_scan(cfg, "scan_cumsum_rev_unit_2048x2048", Scan::Sum, false, true, 0);
+    bench_scan(cfg, "scan_cumprod_unit_2048x2048", Scan::Prod, false, false, 0);
+    bench_scan(cfg, "scan_cumprod_strided_2048x2048", Scan::Prod, false, false, 1);
+    // Arg-reduction: all four ops, the two directions on both axes.
+    bench_arg(cfg, "argmax_unit_2048x2048", Arg::Max, 0);
+    bench_arg(cfg, "argmax_strided_2048x2048", Arg::Max, 1);
+    bench_arg(cfg, "argmin_unit_2048x2048", Arg::Min, 0);
+    bench_arg(cfg, "argmin_strided_2048x2048", Arg::Min, 1);
+    bench_arg(cfg, "argmax_abs_unit_2048x2048", Arg::MaxAbs, 0);
+    bench_arg(cfg, "argmin_abs_unit_2048x2048", Arg::MinAbs, 0);
+    // Fused norm: both kinds, weight and bias, both axes.
+    bench_norm(cfg, "norm_layer_unit_2048x2048", Norm::Layer, 0);
+    bench_norm(cfg, "norm_layer_strided_2048x2048", Norm::Layer, 1);
+    bench_norm(cfg, "norm_rms_unit_2048x2048", Norm::Rms, 0);
+    bench_norm(cfg, "norm_rms_strided_2048x2048", Norm::Rms, 1);
+}
+
+// ---------------------------------------------------------------------------
 // Structural copy plans
 // ---------------------------------------------------------------------------
 
@@ -1714,13 +2165,15 @@ fn structural(cfg: &Cfg) {
 fn main() {
     let args: Vec<String> = env::args().collect();
     let timing = args.iter().any(|a| a == "--time");
+    let manifest = args.iter().any(|a| a == "--manifest");
     let threads: usize = args
         .iter()
         .position(|a| a == "--threads")
         .and_then(|p| args.get(p + 1))
         .and_then(|v| v.parse().ok())
-        .expect("usage: kernel_scaling --threads N [--time]");
+        .expect("usage: kernel_scaling --threads N [--time|--manifest]");
     assert!(threads >= 1 && threads < 255);
+    assert!(!(timing && manifest), "--time and --manifest are exclusive");
     let runs = env_usize("BENCH_RUNS", 11);
     let warmup = env_usize("BENCH_WARMUP", 2);
     let shrink = env_usize("KERNEL_SCALING_SHRINK", 1).max(1);
@@ -1737,13 +2190,14 @@ fn main() {
     let cfg = Cfg {
         threads,
         timing,
+        manifest,
         runs,
         warmup,
         shrink,
         filter,
     };
     eprintln!(
-        "# kernel_scaling strided-rs={} threads={threads} timing={timing} runs={runs} warmup={warmup} shrink={shrink}",
+        "# kernel_scaling strided-rs={} threads={threads} timing={timing} manifest={manifest} runs={runs} warmup={warmup} shrink={shrink}",
         option_env!("STRIDED_RS_REV").unwrap_or("unknown")
     );
 
@@ -1755,11 +2209,14 @@ fn main() {
         verify_threads(&cfg);
         if timing {
             println!("case,variant,threads,median_ns,samples");
+        } else if manifest {
+            println!("case,variant,threads");
         }
         elementwise(&cfg);
         transposed_mul(&cfg);
         ternary(&cfg);
         reductions(&cfg);
+        axis_plans(&cfg);
         structural(&cfg);
                 replay(&cfg);
     };

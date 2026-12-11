@@ -14,12 +14,22 @@ of the issue into threshold checks:
 | CopyPlan structural ops have no parallel branch | `copy_*` at 4T versus 1T | (a) |
 | Erased select validated the bool predicate with a byte by byte `find` (2/3 of its time) and erased clamp tested NaN at each of the maximum and minimum steps; both only visible past the LLC ([strided-rs#277](https://github.com/tensor4all/strided-rs/pull/277)) | `ter_select_*`, `ter_clamp_*` erased_uninit versus typed and raw | (b), (c) |
 
+The single-axis erased plans of [strided-rs#45](https://github.com/tensor4all/strided-rs/issues/45)
+(`ErasedScanPlan`, `ErasedArgReducePlan`, `ErasedNormPlan`, strided-basic
+0.4.6) get their own families: `scan_*`, `arg*` and `norm_*`. They have no
+typed plan counterpart, so each row pairs the erased plan with a raw pointer
+loop and, where Base has the operation, with Julia.
+
 ## Files
 
 - `kernel_scaling.rs`: Rust binary (`[[bin]] kernel_scaling`, feature `parallel`).
 - `kernel_scaling.jl`: Julia counterpart with the same case names and shapes.
-- `run.sh`: builds against any strided-rs tree and writes the CSVs.
-- `gate.py`: reads the CSVs, prints a table, and exits nonzero on flags (Python stdlib only).
+- `run.sh`: builds against any strided-rs tree, writes the CSVs, and writes the
+  row manifest (`manifest_<language>_<threads>t.csv`) of every run beside it.
+- `gate.py`: reads the CSVs and the manifests, prints a table, and exits nonzero
+  on flags (Python stdlib only).
+- `test_gate.py`: the gate's own tests (`python3 -m unittest test_gate` in this
+directory; no third-party dependency).
 - `recompute_tmul_medians.py`: verifies committed `rep1/`–`rep5/` CSVs against `run.log`, recomputes `median_over_5_reps/*.csv`, and checks the summary table in `results/p222-2-tmul-evo2-45a45d95cae8.md` (`--check` verifies without rewriting; Python stdlib only).
 
 ## Building against a strided-rs tree
@@ -47,11 +57,21 @@ $page/run.sh julia 4          # data/results/kernel-scaling-<rev>/julia_4t.csv
 python3 $page/gate.py data/results/kernel-scaling-<rev>
 ```
 
+Each `rust` and `julia` run also writes `manifest_<language>_<threads>t.csv`
+next to its CSV: the `case,variant,threads` row set the harness covers,
+printed with `--manifest` (which ignores `BENCH_FILTER`, so the manifest
+describes the whole harness even when the run was filtered). The gate treats
+that set as the expected rows of the run, so a crash, a killed run or a filter
+that leaves a declared row unmeasured fails instead of passing silently. A
+manifest can also be written on its own with `run.sh manifest [T]` or
+`run.sh manifest-julia [T]`.
+
 Run the four timing commands one after another, never concurrently, on a quiet
 host. On Linux the runs are pinned with `taskset -c ${CPUS:-0-(T-1)}`. On macOS
 `taskset` does not exist and the script says that pinning was not applied.
 `OUTPUT_DIR` overrides the result directory. Julia uses `julia --project=.`
-at the suite root (Strided 2.6.1). Those four commands produce a single rep
+at the suite root (Strided 2.6.1, StridedViews 0.5.2 from `Manifest.toml`; Julia
+1.13.4 in the recorded run below). Those four commands produce a single rep
 (`BENCH_RUNS=11` inner samples per CSV); to reproduce the committed 5-rep
 `tmul_` layout (`rep1/`–`rep5/`, `run.log`, and `median_over_5_reps/*.csv`),
 see [Reproducing the 5-rep layout](#reproducing-the-5-rep-layout) below.
@@ -66,6 +86,7 @@ With a local strided-rs checkout patched in (see the top-level README), the bina
 |---|---|---|
 | `--threads N` | required | thread budget, enforced (see below) |
 | `--time` | off | without it every case runs once and is checked; with it the CSV is printed |
+| `--manifest` | off | run every case once (correctness checks included) and print `case,variant,threads`; ignores `BENCH_FILTER`; exclusive with `--time` |
 | `BENCH_RUNS` | 11 | timed samples per row; the median is reported |
 | `BENCH_WARMUP` | 2 | untimed warmup calls per row |
 | `KERNEL_SCALING_SHRINK` | 1 | divides every 2D extent by S and every 1D length by S squared (smoke runs, for example 16) |
@@ -126,6 +147,10 @@ unless stated.
 | Ternary | `ter_{select,clamp}_f64_contig` | 1D, 33554432 elements |
 | Ternary | `ter_{select,clamp}_f64_trans` | 8192 x 4096; the first operand (predicate or x) is row major, the other operands and the destination column major |
 | Reduction | `red_{sum,prod,max,min}_{all,axis0,axis1}_{8192x4096,2048x2048}` | column major source; axis0 reduces the contiguous axis, axis1 the strided axis |
+| Scan | `scan_cumsum_{unit,strided}_2048x2048`, `scan_cumprod_{unit,strided}_2048x2048` | column major f64, 2048 x 2048; the scan axis is 0 (unit stride) or 1 (stride 2048) |
+| Scan | `scan_cumsum_excl_unit_2048x2048`, `scan_cumsum_rev_unit_2048x2048` | the `ScanOptions` flags once each (exclusive, reverse); Base has no counterpart, so these rows have no Julia variant |
+| Arg-reduction | `arg{max,min}_{unit,strided}_2048x2048`, `arg{max,min}_abs_unit_2048x2048` | 2048 x 2048 f64 in, one `i64` index per line out |
+| Fused norm | `norm_{layer,rms}_{unit,strided}_2048x2048` | 2048 x 2048 f64 with weight and bias along the operation axis, `eps = 1e-5` |
 | Transposed multiply | `tmul_{f64,c64}_{2048x2048,32x32x32x32}_{bt,at}` | destination and one operand column major, the other operand row major relative to the destination: `bt` transposes the rhs (B), `at` the lhs (A). Rank 4 reverses all four strides |
 | Structural | `copy_slice_step2` | 8192 x 4096 to 4096 x 4096, step `[2, 1]` |
 | Structural | `copy_reverse_axis0`, `copy_reverse_axis1` | 4096 x 4096 |
@@ -157,7 +182,7 @@ because only x carries NaN.
 | `raw` | slice loops the compiler vectorizes (three input slices for select and clamp), split into contiguous chunks over the same Rayon pool; 64 x 64 tiles for transposed reads; 8 lane accumulators (with a NaN flag for max/min) for reductions; `copy_nonoverlapping` or per column loops for copies | |
 | `typed` | `zip_map2_into`, `map_into`, `zip_map3_into` (select, clamp), `reduce`, `reduce_axis_into` (axis rows, destination allocated in `prepare`), `SlicePlan`, `ReversePlan`, `ConcatenatePlan`, `DynamicSlicePlan`, `PadPlan` with an `Exec` token | |
 | `allocating` | `reduce_axis`, which allocates its output `StridedArray` inside the timed region (reduction axis rows only; the allocating counterpart of `julia_alloc`). Reported but not gated: it is not comparable to the preallocated rows | |
-| `erased` | `erased_zip_into`, `erased_map_into` (select and clamp have no initialized erased entry), `ErasedReducePlan::compile` or `compile_axes`, `Erased{Slice,Reverse,Concatenate,DynamicSlice,Pad}Plan::execute` | |
+| `erased` | `erased_zip_into`, `erased_map_into` (select and clamp have no initialized erased entry), `ErasedReducePlan::compile` or `compile_axes`, `Erased{Slice,Reverse,Concatenate,DynamicSlice,Pad}Plan::execute`, `ErasedScanPlan`, `ErasedArgReducePlan`, `ErasedNormPlan` (compiled before timing) | |
 | `erased_uninit` | `erased_zip_into_uninit`, `erased_map_into_uninit`, `erased_select_into_uninit`, `erased_clamp_into_uninit` (elementwise and ternary only) | |
 | `mul_into` | `mul_into` with an `Exec` token (`tmul_*` only) | |
 | `replay` | `replay_copy_raw` with an `Exec` token (`replay_*` only); `typed` on these rows is `CopyPlan::execute`, compiled before timing, on the same layout | |
@@ -165,17 +190,23 @@ because only x carries NaN.
 | `zip_map2_into` | `zip_map2_into` with the closure `x * y` with an `Exec` token (`tmul_*` only) | |
 | `julia_base` | | elementwise: `out .= f.(a, b)` into a preallocated array; ternary: `out .= ifelse.(p, a, b)`, `out .= clamp.(x, lo, hi)`; reductions: `sum(A)` etc. for all, `sum!(out, A)` etc. for dims |
 | `julia_strided` | | elementwise, ternary, and copies: `@strided so .= ...` on `StridedView`s; reductions: `sum(StridedView(A))` for all, `sum!(StridedView(out), StridedView(A))` for dims |
-| `julia_alloc` | | allocating Base call: `sum(A; dims=d)`, `A[1:2:end, :]`, `reverse(A; dims=d)`, `vcat` or `hcat`, `A[s+1:s+W, ...]` |
+| `julia_alloc` | | allocating Base call: `sum(A; dims=d)`, `cumsum`/`cumprod(A; dims=d)`, `argmax`/`argmin(A; dims=d)`, `A[1:2:end, :]`, `reverse(A; dims=d)`, `vcat` or `hcat`, `A[s+1:s+W, ...]` |
 | `julia_copyto` | | copies: `copyto!(out, view(A, ...))`; concat: two `copyto!` into views of `out`; pad: zero the four border strips, then `copyto!` the interior |
 
 The Julia reductions use `sum`, `prod`, `maximum`, `minimum` and their
 in place forms. Julia has no pad or dynamic slice primitive, so those rows use
-the preallocated copies listed above.
+the preallocated copies listed above. Base has no exclusive or reverse
+`cumsum`, no magnitude `argmax`/`argmin` and no fused layer/RMS norm with
+weight and bias, so `scan_cumsum_{excl,rev}_*`, `arg{max,min}_abs_*` and
+`norm_*` are plain `@inbounds` loops over one line at a time (`julia_base`),
+checked against the same reference; keeping the two loop nests specialised
+with a `Val` axis (see `axget`/`axset!` in `kernel_scaling.jl`) is what makes
+them comparable rather than dispatch-bound.
 
 ## Gate
 
 ```sh
-python3 benchmarks/strided_benchmarks/kernel_scaling/gate.py DIR_OR_CSVS... [--report-only]
+python3 benchmarks/strided_benchmarks/kernel_scaling/gate.py DIR_OR_CSVS... [--report-only] [--partial --manifest FILE]
 ```
 
 Strided variants are `typed`, `erased`, `erased_uninit`, `mul_into`, `zip_map2_into`,
@@ -191,6 +222,20 @@ rather than a kernel. Flags:
 | (b2) | typed is more than 1.25x slower than the exact `erased` variant at the same thread count | opt-in: `--typed-erased-check --typed-erased 1.25` |
 | (c) | a strided variant is more than 1.5x slower than `raw` at the same thread count | `--raw 1.5` |
 | (d) | a strided variant is more than 2x slower than the fastest Julia variant at the same thread count | `--julia 2.0` |
+| (m) | a row of the run's manifest, or a whole `(language, threads)` run of the suite (rust and julia at 1T and 4T), is absent | always on |
+| (x) | a CSV row that its run's manifest does not declare (a stale manifest) | always on |
+
+The row-set checks (strided-rs#41) are what stop the false pass the issue
+recorded: a CSV holding a single `typed/1T` row used to print `no flags` and
+exit 0. A complete run now has to cover the manifest of every one of its four
+runs; the gate also refuses a directory whose run has no manifest and says how
+to regenerate one (`run.sh manifest [T]`, `run.sh manifest-julia [T]`). A
+selected subset (a filtered or single-thread smoke run) is only accepted as
+`--partial --manifest FILE`, which prints `scope: partial` and checks that
+explicit row set instead of the suite; `--report-only` on a historic result
+directory without manifests reports that the row-set check was skipped rather
+than aborting, since its exit code is advisory anyway. `test_gate.py` holds the
+tests of both layers, including the recorded one-row false pass.
 
 `--min-ns` skips (b), (b2), (c) and (d) when the numerator is below that many ns
 (default 0). (b2) applies only when both `typed` and `erased` are present;
@@ -379,6 +424,48 @@ so they are not recorded here.
   their timings are pending.
 
 ## Results
+
+### Single-axis rows and the complete-suite gate (2026-12-11)
+
+Screening run of the whole harness on `minisforum` (i9-13900HX, 24 CPUs) with
+`strided-rs` `99b5b9e137cc`, `BENCH_RUNS=3`, one run per language and thread
+count, `taskset -c 6` (1T) and `-c 4-7` (4T), Julia 1.13.4 with Strided 2.6.1
+and StridedViews 0.5.2. It is the publication for
+[tensor4all/strided-rs#41](https://github.com/tensor4all/strided-rs/issues/41):
+the four runs plus their manifests satisfy the complete-suite check (918
+rows expected and measured), and the same directory is the before/after of the
+#41 false pass. The write-up, the four CSVs, the manifests and the gate demo
+are in
+[`results/kernel-scaling-minisforum-99b5b9e137cc`](results/kernel-scaling-minisforum-99b5b9e137cc)
+and
+[`results/kernel-scaling-minisforum-99b5b9e137cc.md`](results/kernel-scaling-minisforum-99b5b9e137cc.md).
+A summary of the rows added for
+[tensor4all/strided-rs#45](https://github.com/tensor4all/strided-rs/issues/45)
+(median ms):
+
+| case | T | raw loop | erased plan | Julia |
+|---|---|---|---|---|
+| `scan_cumsum_strided_2048x2048` | 1 | 74.38 | 6.73 | 16.62 |
+| `scan_cumsum_strided_2048x2048` | 4 | 27.45 | 3.40 | 16.16 |
+| `scan_cumsum_unit_2048x2048` | 1 | 6.91 | 4.10 | 16.89 |
+| `norm_layer_strided_2048x2048` | 1 | 119.22 | 12.34 | 120.63 |
+| `norm_layer_strided_2048x2048` | 4 | 43.93 | 6.01 | 117.07 |
+| `norm_rms_unit_2048x2048` | 1 | 11.21 | 4.26 | 10.87 |
+| `argmax_unit_2048x2048` | 1 | 7.61 | 2.95 | 11.62 |
+| `argmax_strided_2048x2048` | 1 | 24.35 | 4.73 | 9.83 |
+| `argmax_abs_unit_2048x2048` | 1 | 18.02 | 3.06 | 18.25 |
+
+On the strided axis the plans are 8x to 11x faster than the same access
+written as a plain loop; on the unit axis they are 1.0x to 2.6x faster (the
+two `scan_*_unit` rows are the closest, within 3 % to 40 %). Julia's plain-loop
+rows track the raw loop (see `norm_layer_strided`, 120.6 ms against 119.2 ms),
+so the plans win there by the same margin; Julia's `cumsum`/`argmax`/`argmin`
+are 2.5x to 6x slower than the plans. The governor is
+`powersave` with `no_turbo=1` (max 2200 MHz) on a shared host, so these are
+screening numbers: no case of the new families is flagged, but a pass/fail
+claim needs the confirm profile on an idle host.
+
+### Earlier records
 
 Host: Apple M5 Max, macOS (Darwin 25.5.0). CPU pinning is unavailable on
 macOS, so no run was pinned. `RUSTFLAGS=-C target-cpu=native`,

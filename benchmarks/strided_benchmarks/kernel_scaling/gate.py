@@ -15,6 +15,21 @@ prints one table row per (case, threads) and flags:
   (d) julia:    a strided variant is more than JULIA x slower than the
                 fastest Julia variant at the same thread count.
 
+and two checks on the row set itself:
+
+  (m) missing:  a complete run must contain every row of the recorded row
+                manifests, and every (language, threads) run of SUITE must be
+                there at all; a row or run that is absent is flagged;
+  (x) extra:    a CSV row that the manifest of its run does not declare (a
+                stale manifest).
+
+A selected subset (a smoke run with BENCH_FILTER, one thread count) is only
+accepted with `--partial --manifest FILE`: the explicit manifest then replaces
+SUITE as the expected set and the output is labelled partial. With
+--report-only a run that has no manifest (a historic result directory) is
+reported and the row-set check is skipped instead of aborting, since the exit
+code is advisory anyway.
+
 The checks are keyed only on case and variant names, so every family,
 including the ternary `ter_select_*` and `ter_clamp_*` cases (which have
 only an `erased_uninit` erased row), goes through the same flags.
@@ -36,15 +51,34 @@ from collections import defaultdict
 STRIDED = ("typed", "erased", "erased_uninit", "mul_into", "zip_map2_into", "replay", "replay_uninit")
 RAW = "raw"
 
+# The complete suite: every (language, threads) run a recording run must have.
+# run.sh writes `<language>_<threads>t.csv` next to the row manifest
+# `manifest_<language>_<threads>t.csv` the harness printed with --manifest, so
+# a crash, a killed run or a filtered run leaves a CSV that does not cover its
+# manifest (strided-rs#41).
+SUITE = (("rust", 1), ("rust", 4), ("julia", 1), ("julia", 4))
+
 
 def load(paths):
     rows = {}
     for path in paths:
+        if os.path.basename(path).startswith("manifest_"):
+            continue
         with open(path, newline="") as fh:
             for rec in csv.DictReader(fh):
                 key = (rec["case"], rec["variant"], int(rec["threads"]))
                 rows[key] = int(rec["median_ns"])
     return rows
+
+
+def load_manifest(path):
+    with open(path, newline="") as fh:
+        return {(r["case"], r["variant"], int(r["threads"])) for r in csv.DictReader(fh)}
+
+
+def row_key(key):
+    case, variant, threads = key
+    return f"{case} {variant} {threads}T"
 
 
 def fmt(ns):
@@ -73,6 +107,9 @@ def main():
     ap.add_argument("--min-ns", type=float, default=0.0,
                     help="skip (b), (b2), (c), (d) when the numerator is below this many ns (default 0)")
     ap.add_argument("--filter", default="", help="only cases containing this substring")
+    ap.add_argument("--manifest", help="row manifest of an explicit subset (with --partial)")
+    ap.add_argument("--partial", action="store_true",
+                    help="check a selected subset; needs --manifest and labels the report partial")
     args = ap.parse_args()
 
     paths = []
@@ -81,6 +118,49 @@ def main():
     if not paths:
         sys.exit("no CSV files found")
     rows = load(paths)
+
+    # Expected row set of this check: the manifests of the complete suite, or
+    # the explicit manifest of a selected subset. --report-only degrades to an
+    # advisory check when a run has no manifest (historic result directories),
+    # so the row-set check is then skipped and said to be skipped.
+    expected = set()
+    missing_runs = []
+    unverified = []
+    if args.partial:
+        if not args.manifest:
+            sys.exit("--partial needs an explicit --manifest FILE listing the rows of the subset")
+        expected |= load_manifest(args.manifest)
+    else:
+        if args.manifest:
+            sys.exit("--manifest describes a selected subset: pass it with --partial")
+        dirs = [p for p in args.inputs if os.path.isdir(p)]
+        if not dirs:
+            note = ("a complete-suite check needs the run directories: each one holds "
+                    "<language>_<threads>t.csv beside manifest_<language>_<threads>t.csv; "
+                    "for a selected subset pass --partial --manifest FILE")
+            if not args.report_only:
+                sys.exit(note)
+            unverified.append(note)
+        if dirs and not unverified:
+            for d in dirs:
+                for lang, threads in SUITE:
+                    csv_name = f"{lang}_{threads}t.csv"
+                    man_name = f"manifest_{lang}_{threads}t.csv"
+                    if not os.path.exists(os.path.join(d, csv_name)):
+                        missing_runs.append(f"{d}/{csv_name}")
+                        continue
+                    if not os.path.exists(os.path.join(d, man_name)):
+                        note = (f"{d}/{csv_name} has no {man_name}; regenerate it with "
+                                f"run.sh manifest {threads} / manifest-julia {threads}")
+                        if not args.report_only:
+                            sys.exit(note)
+                        unverified.append(note)
+                        continue
+                    expected |= load_manifest(os.path.join(d, man_name))
+
+    unchecked = bool(unverified) or not expected
+    absent = sorted(expected - rows.keys())
+    undeclared = sorted(rows.keys() - expected) if not unchecked else []
 
     by = defaultdict(dict)  # (case, threads) -> variant -> ns
     for (case, variant, threads), ns in rows.items():
@@ -131,6 +211,10 @@ def main():
     flagged_keys = defaultdict(set)
     for kind, case, threads, _, _ in flags:
         flagged_keys[(case, threads)].add(kind)
+    for case, variant, threads in absent:
+        flagged_keys[(case, threads)].add("m")
+    for case, variant, threads in undeclared:
+        flagged_keys[(case, threads)].add("x")
 
     header = ["case", "T"] + variants + ["flags"]
     table = [header]
@@ -145,15 +229,35 @@ def main():
 
     print()
     b2 = f"; (b2) typed/erased <= {args.typed_erased}" if args.typed_erased_check else ""
+    scope = "partial" if args.partial else "complete suite"
+    rows_unchecked = ", row-set check skipped (no manifest)" if unchecked else ""
+    print(f"scope: {scope}, {len(expected)} expected row(s), {len(rows)} measured{rows_unchecked}")
     print(f"thresholds: (a) scaling >= {args.scaling}x at {args.threads}T when 1T >= {fmt(args.min_scaling_ns)}; "
-          f"(b) erased/typed <= {args.erased}{b2}; (c) strided/raw <= {args.raw}; (d) strided/julia <= {args.julia}")
+          f"(b) erased/typed <= {args.erased}{b2}; (c) strided/raw <= {args.raw}; (d) strided/julia <= {args.julia}; "
+          f"(m) no absent row; (x) no undeclared row")
+    if unverified:
+        for note in unverified:
+            print(f"  (!) {note}")
+    if missing_runs:
+        print(f"{len(missing_runs)} missing run(s):")
+        for name in missing_runs:
+            print(f"  (m) {name}")
+    if absent:
+        print(f"{len(absent)} absent row(s):")
+        for key in absent:
+            print(f"  (m) {row_key(key)}")
+    if undeclared:
+        print(f"{len(undeclared)} undeclared row(s):")
+        for key in undeclared:
+            print(f"  (x) {row_key(key)}")
+    total = len(flags) + len(missing_runs) + len(absent) + len(undeclared) + len(unverified)
     if flags:
         print(f"{len(flags)} flag(s):")
         for kind, case, threads, _, msg in sorted(flags):
             print(f"  ({kind}) {case} {threads}T: {msg}")
-    else:
+    if not total:
         print("no flags")
-    if flags and not args.report_only:
+    if total and not args.report_only:
         sys.exit(1)
 
 
