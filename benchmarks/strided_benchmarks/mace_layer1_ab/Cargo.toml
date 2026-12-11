@@ -1,0 +1,39 @@
+[package]
+name = "mace-ab"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# Standalone: the suite root is a package with explicit `[[bin]]` targets, not a
+# workspace, so this crate is not built by `cargo test` at the suite root. It
+# needs the strided-rs and llmlip checkouts that `setup.sh` links under
+# `../../../target/mace-layer1-ab/` (see README).
+[workspace]
+
+[dependencies]
+strided-basic = { path = "../../../target/mace-layer1-ab/strided-rs/strided-basic", default-features = false }
+strided-multilinear = { path = "../../../target/mace-layer1-ab/strided-rs/strided-multilinear", default-features = false }
+llmlip = { path = "../../../target/mace-layer1-ab/llmlip.rs/crates/llmlip", default-features = false, features = [
+    "parallel",
+    "bench-api",
+] }
+# Only to pin llmlip's global pool to the same thread count as the strided exec.
+rayon = "1"
+
+# Peak RSS on macOS (`getrusage`); Linux reads /proc/self/status instead.
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+
+# Lean dev/test debuginfo, matching the strided-rs workspace. Profiles are read
+# only from the workspace root, so this standalone crate needs its own.
+[profile.dev]
+debug = 0
+
+[profile.test]
+debug = 0
+
+# llmlip's own release profile (llmlip.rs/Cargo.toml), so neither side is
+# measured under flags the other does not get.
+[profile.release]
+lto = "thin"
+codegen-units = 1
