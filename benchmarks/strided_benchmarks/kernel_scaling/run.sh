@@ -98,7 +98,7 @@ pinned() {
 
 # Every timed run writes the row manifest of the harness beside its CSV: the
 # `case,variant,threads` set the performance gate requires that CSV to contain
-# (a missing row fails the gate; strided-rs#41).
+# (a missing row fails the gate; tensor4all/strided-rs-benchmark-suite#41).
 write_rust_manifest() {
     local threads=$1 out=$2
     mkdir -p "$out"

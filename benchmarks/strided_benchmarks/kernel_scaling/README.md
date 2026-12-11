@@ -14,7 +14,8 @@ of the issue into threshold checks:
 | CopyPlan structural ops have no parallel branch | `copy_*` at 4T versus 1T | (a) |
 | Erased select validated the bool predicate with a byte by byte `find` (2/3 of its time) and erased clamp tested NaN at each of the maximum and minimum steps; both only visible past the LLC ([strided-rs#277](https://github.com/tensor4all/strided-rs/pull/277)) | `ter_select_*`, `ter_clamp_*` erased_uninit versus typed and raw | (b), (c) |
 
-The single-axis erased plans of [strided-rs#45](https://github.com/tensor4all/strided-rs/issues/45)
+The single-axis erased plans of
+[strided-rs-benchmark-suite#45](https://github.com/tensor4all/strided-rs-benchmark-suite/issues/45)
 (`ErasedScanPlan`, `ErasedArgReducePlan`, `ErasedNormPlan`, strided-basic
 0.4.6) get their own families: `scan_*`, `arg*` and `norm_*`. They have no
 typed plan counterpart, so each row pairs the erased plan with a raw pointer
@@ -179,7 +180,7 @@ because only x carries NaN.
 
 | Variant | Rust entry | Julia API |
 |---|---|---|
-| `raw` | slice loops the compiler vectorizes (three input slices for select and clamp), split into contiguous chunks over the same Rayon pool; 64 x 64 tiles for transposed reads; 8 lane accumulators (with a NaN flag for max/min) for reductions; `copy_nonoverlapping` or per column loops for copies | |
+| `raw` | slice loops the compiler vectorizes (three input slices for select and clamp), split into contiguous chunks over the same Rayon pool; 64 x 64 tiles for transposed reads; 8 lane accumulators (with a NaN flag for max/min) for reductions; `copy_nonoverlapping` or per column loops for copies. The `scan_*`, `arg*` and `norm_*` rows (`raw` is their only loop baseline) are one sequential per-line fold / arg / norm loop over a line of the operation axis, with the lines fanned out across the same pool — one accumulator per line, no vector accumulator | |
 | `typed` | `zip_map2_into`, `map_into`, `zip_map3_into` (select, clamp), `reduce`, `reduce_axis_into` (axis rows, destination allocated in `prepare`), `SlicePlan`, `ReversePlan`, `ConcatenatePlan`, `DynamicSlicePlan`, `PadPlan` with an `Exec` token | |
 | `allocating` | `reduce_axis`, which allocates its output `StridedArray` inside the timed region (reduction axis rows only; the allocating counterpart of `julia_alloc`). Reported but not gated: it is not comparable to the preallocated rows | |
 | `erased` | `erased_zip_into`, `erased_map_into` (select and clamp have no initialized erased entry), `ErasedReducePlan::compile` or `compile_axes`, `Erased{Slice,Reverse,Concatenate,DynamicSlice,Pad}Plan::execute`, `ErasedScanPlan`, `ErasedArgReducePlan`, `ErasedNormPlan` (compiled before timing) | |
@@ -206,8 +207,17 @@ them comparable rather than dispatch-bound.
 ## Gate
 
 ```sh
-python3 benchmarks/strided_benchmarks/kernel_scaling/gate.py DIR_OR_CSVS... [--report-only] [--partial --manifest FILE]
+python3 benchmarks/strided_benchmarks/kernel_scaling/gate.py DIR... [--suite LANG:THREADS[,...]] [--report-only] [--partial --manifest FILE]
 ```
+
+A run directory is the normal argument: one run of the complete suite
+(`<language>_<threads>t.csv` beside `manifest_<language>_<threads>t.csv`). Each
+directory is checked against its own manifests, so a row missing from the first
+of two directories is flagged even when the second has it. A loose CSV
+argument carries no manifest, so it is refused without `--report-only`: a
+selected subset needs `--partial --manifest FILE`, and a historic record
+without manifests can only be gated with `--report-only` (which skips the
+row-set layer and says so).
 
 Strided variants are `typed`, `erased`, `erased_uninit`, `mul_into`, `zip_map2_into`,
 `replay`, and `replay_uninit`. `allocating` is printed as a column but is
@@ -222,20 +232,26 @@ rather than a kernel. Flags:
 | (b2) | typed is more than 1.25x slower than the exact `erased` variant at the same thread count | opt-in: `--typed-erased-check --typed-erased 1.25` |
 | (c) | a strided variant is more than 1.5x slower than `raw` at the same thread count | `--raw 1.5` |
 | (d) | a strided variant is more than 2x slower than the fastest Julia variant at the same thread count | `--julia 2.0` |
-| (m) | a row of the run's manifest, or a whole `(language, threads)` run of the suite (rust and julia at 1T and 4T), is absent | always on |
+| (m) | a row of the run's manifest, or a whole `(language, threads)` run of the expected run set (rust and julia at 1T and 4T unless `--suite` says otherwise), is absent | always on; `--suite rust:1,rust:4,julia:1,julia:4` |
 | (x) | a CSV row that its run's manifest does not declare (a stale manifest) | always on |
 
-The row-set checks (strided-rs#41) are what stop the false pass the issue
-recorded: a CSV holding a single `typed/1T` row used to print `no flags` and
-exit 0. A complete run now has to cover the manifest of every one of its four
-runs; the gate also refuses a directory whose run has no manifest and says how
-to regenerate one (`run.sh manifest [T]`, `run.sh manifest-julia [T]`). A
-selected subset (a filtered or single-thread smoke run) is only accepted as
-`--partial --manifest FILE`, which prints `scope: partial` and checks that
-explicit row set instead of the suite; `--report-only` on a historic result
-directory without manifests reports that the row-set check was skipped rather
-than aborting, since its exit code is advisory anyway. `test_gate.py` holds the
-tests of both layers, including the recorded one-row false pass.
+The row-set checks (tensor4all/strided-rs-benchmark-suite#41) are what stop the
+false pass the issue recorded: a CSV holding a single `typed/1T` row used to
+print `no flags` and exit 0. A complete run now has to cover the manifest of
+every one of its runs, and every directory is validated against its own
+manifests; the gate also refuses a directory whose run has no manifest and
+says how to regenerate one, with `OUTPUT_DIR=<dir>` so that the manifest lands
+in the directory being gated (`run.sh manifest [T]`, `run.sh manifest-julia
+[T]`; without `OUTPUT_DIR` run.sh writes to
+`data/results/kernel-scaling-<rev>`). `--suite` sets the expected run set, so a
+recording at another thread pair or a single-thread smoke directory is complete
+for its own profile (`--suite rust:1`). A selected subset (a filtered or
+single-thread smoke run) is only accepted as `--partial --manifest FILE`,
+which prints `scope: partial` and checks that explicit row set instead of the
+suite; `--report-only` on a historic result directory without manifests reports
+that the row-set check was skipped rather than aborting, since its exit code is
+advisory anyway. `test_gate.py` holds the tests of both layers, including a run
+on the committed gate demo of the recorded one-row false pass.
 
 `--min-ns` skips (b), (b2), (c) and (d) when the numerator is below that many ns
 (default 0). (b2) applies only when both `typed` and `erased` are present;
@@ -431,7 +447,7 @@ Screening run of the whole harness on `minisforum` (i9-13900HX, 24 CPUs) with
 `strided-rs` `99b5b9e137cc`, `BENCH_RUNS=3`, one run per language and thread
 count, `taskset -c 6` (1T) and `-c 4-7` (4T), Julia 1.13.4 with Strided 2.6.1
 and StridedViews 0.5.2. It is the publication for
-[tensor4all/strided-rs#41](https://github.com/tensor4all/strided-rs/issues/41):
+[tensor4all/strided-rs-benchmark-suite#41](https://github.com/tensor4all/strided-rs-benchmark-suite/issues/41):
 the four runs plus their manifests satisfy the complete-suite check (918
 rows expected and measured), and the same directory is the before/after of the
 #41 false pass. The write-up, the four CSVs, the manifests and the gate demo
@@ -440,7 +456,7 @@ are in
 and
 [`results/kernel-scaling-minisforum-99b5b9e137cc.md`](results/kernel-scaling-minisforum-99b5b9e137cc.md).
 A summary of the rows added for
-[tensor4all/strided-rs#45](https://github.com/tensor4all/strided-rs/issues/45)
+[tensor4all/strided-rs-benchmark-suite#45](https://github.com/tensor4all/strided-rs-benchmark-suite/issues/45)
 (median ms):
 
 | case | T | raw loop | erased plan | Julia |
@@ -455,15 +471,19 @@ A summary of the rows added for
 | `argmax_strided_2048x2048` | 1 | 24.35 | 4.73 | 9.83 |
 | `argmax_abs_unit_2048x2048` | 1 | 18.02 | 3.06 | 18.25 |
 
-On the strided axis the plans are 8x to 11x faster than the same access
-written as a plain loop; on the unit axis they are 1.0x to 2.6x faster (the
-two `scan_*_unit` rows are the closest, within 3 % to 40 %). Julia's plain-loop
-rows track the raw loop (see `norm_layer_strided`, 120.6 ms against 119.2 ms),
-so the plans win there by the same margin; Julia's `cumsum`/`argmax`/`argmin`
-are 2.5x to 6x slower than the plans. The governor is
-`powersave` with `no_turbo=1` (max 2200 MHz) on a shared host, so these are
-screening numbers: no case of the new families is flagged, but a pass/fail
-claim needs the confirm profile on an idle host.
+On the strided axis the plans are 5x to 11x faster than the same access
+written as a plain loop (`scan_*_strided` at the top, `arg{max,min}_strided` at
+4.9x to 5.8x); on the unit axis they are 1.0x to 6.0x faster — the two
+`scan_*_unit` folds are the closest rows (`scan_cumprod_unit` only 3 % faster
+at 1T, the family 3 % to 41 %), while `arg{max,min}_abs_unit` reach 5.9x and
+6.0x at 1T (the full 32-row table, with both thread counts, is in the record).
+Julia's plain-loop rows track the raw loop (see `norm_layer_strided`, 120.6 ms
+against 119.2 ms), so the plans win there by the same margin; Julia's
+`cumsum`/`argmax`/`argmin` are 2x to 11x slower than the plans. The governor
+was `powersave` with `no_turbo=1` (max 2200 MHz) on a shared host — recorded in
+the session notes, not as a committed artifact — so these are screening
+numbers: no case of the new families is flagged, but a pass/fail claim needs
+the confirm profile on an idle host.
 
 ### Earlier records
 

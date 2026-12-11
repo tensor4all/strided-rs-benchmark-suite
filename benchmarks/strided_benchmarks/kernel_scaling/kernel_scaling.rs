@@ -16,7 +16,7 @@
 //! go to stderr. With `--manifest` the same run is checked once and
 //! `case,variant,threads` is printed for every case it covers, ignoring
 //! `BENCH_FILTER`: that row set is the manifest the performance gate requires a
-//! recorded CSV to contain (strided-rs#41).
+//! recorded CSV to contain (tensor4all/strided-rs-benchmark-suite#41).
 //!
 //! Environment: `BENCH_RUNS` (timed samples, default 11), `BENCH_WARMUP`
 //! (default 2), `KERNEL_SCALING_SHRINK` (divide every 2D extent by this
@@ -1211,7 +1211,8 @@ fn reductions(cfg: &Cfg) {
 }
 
 // ---------------------------------------------------------------------------
-// Single-axis erased plans: scan, arg-reduction and fused norm (strided-rs#45)
+// Single-axis erased plans: scan, arg-reduction and fused norm
+// (tensor4all/strided-rs-benchmark-suite#45)
 // ---------------------------------------------------------------------------
 //
 // The three public erased families of strided-basic 0.4.6 have no typed plan
