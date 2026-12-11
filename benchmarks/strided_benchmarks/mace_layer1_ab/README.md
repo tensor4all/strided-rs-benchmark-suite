@@ -50,7 +50,7 @@ three-call basis.
 | `src/lib.rs` | shared buffers, sequence-valued inputs, comparison helpers |
 | `src/measure.rs` | counting allocator, `VmHWM`, warmup + median-of-15 |
 | `src/main.rs` | one cell per process: `--cell cg-fwd\|cg-vjp --dtype f32\|f64 --threads N --atoms 128\|1024` |
-| `src/bin/topology_cost.rs` | optional strided-rs#544 record: what one new graph costs a plan next to one `execute_into` |
+| `src/bin/topology_cost.rs` | optional strided-rs#544 binary: measures what one new graph costs a plan next to one `execute_into` (no `#544` output records are committed under `results/`) |
 | `tests/fidelity.rs` | published counters, both sides agree on **every node** within the per-dtype scale-relative tolerance in f32 and f64, the strided side is bitwise 1T/4T invariant for the forward and each VJP, all three VJPs and the one-pass VJP agree with their sum, a perturbation test that the comparisons are not node-0 only |
 | `tests/alloc.rs` | the zero-allocation gates, in their own test binary (the counters are process-wide) |
 | `tests/scratch.rs` | the per-worker scratch sizes the five plans ask the caller to supply |
@@ -61,10 +61,23 @@ three-call basis.
 | `summarize.py` | renders the last record of every cell as a Markdown or CSV table |
 | `results/` | JSONL raw records, host/load/command logs, and inherited records |
 
-`results/522-rebaseline/` and `results/522-x86/` are inherited verbatim from the
-strided-rs#522 campaigns. `results/522-parity/` is the two-platform table that
-was generated from those records. They are kept so the adopted page starts with
-the same evidence the upstream harness had; they are **not** new runs.
+Three inherited directories under `results/` are carried verbatim from the
+upstream strided-rs#522 campaigns so the adopted page starts with the same
+evidence the upstream harness had; they are **not** new runs:
+
+* `results/522-rebaseline/` — x86-64 (EVO-X2, AMD Ryzen AI MAX+ 395, Linux
+  `7.0.0-42-generic`), `strided-rs` `03e8760`.
+* `results/522-x86/` — x86-64 on the same EVO-X2 host (AMD Ryzen AI MAX+ 395,
+  Linux `7.0.0-42-generic`), `strided-rs` `131baaa`. Its inherited `host.txt` is
+  an unlabelled 5-line raw dump without a platform name; the host identification
+  comes from the upstream #522 campaign.
+* `results/522-parity/` — inherited from upstream together with the committed
+  x86-64 inputs above, comparing x86-64 (EVO-X2, AMD Ryzen AI MAX+ 395) against
+  Apple M5 Max (macOS). `522-parity-table.py` also reads `496-after`,
+  `500-before4`, and `500-after7`, which are not committed here, so only the
+  x86-64 "after" column (and the x86-64 rows of the fourth f64 -> f32 table) and
+  the third table (`131baaa` vs `03e8760`) can be regenerated from what is
+  committed in `results/`.
 
 ## External checkouts and the llmlip patch
 
@@ -95,7 +108,7 @@ cd benchmarks/strided_benchmarks/mace_layer1_ab
 ./run.sh build                 # setup + cargo build --release
 ./run.sh campaign              # all 16 cells -> results/*.jsonl and results/campaign.txt
 python3 summarize.py results   # the table in this page
-cargo run --release --bin topology_cost -- --dtype f64 --atoms 1024  # optional #544 record
+cargo run --release --bin topology_cost -- --dtype f64 --atoms 1024  # optional #544 topology-cost binary
 ```
 
 The suite root gate is `cargo test` in the repository root; it does not build
@@ -110,7 +123,11 @@ this standalone crate. Run the page gate as well before publishing:
 Each cell prints one JSON record and appends it to
 `results/<cell>-<dtype>-<threads>T-<atoms>.jsonl`, so a re-run keeps history.
 `campaign.sh` writes `results/campaign.txt` (transcript + anchor drift) and
-`results/host.txt` (host, CPU count, load, cache topology).
+`results/host.txt` (host, CPU count, load, cache topology); the inherited
+`results/522-rebaseline/host.txt` and `results/522-x86/host.txt` predate
+`campaign.sh`'s format (`522-rebaseline/host.txt` uses the older upstream
+`kernel`/`cpu`/`commit`/`boost`/`build`/`llmlip` layout without
+`nproc`/`load`/`l3`, and `522-x86/host.txt` is an unlabelled 5-line dump).
 
 ## Measurement protocol
 
@@ -186,9 +203,9 @@ Reading, scoped to this inherited campaign:
 * `strided` is faster than llmlip in every cell: ratio 0.208-0.586, with the
   largest advantage in f64 1T (0.208-0.242) and the smallest in f32 VJP 1T
   (0.511-0.586).
-* The fused VJP is 8-19 % faster than the sum of the three split calls across
-  the eight VJP cells (12-16 % in the 1024-atom cells); the `split ms` column
-  is the three-call basis.
+* The fused VJP is 7.8-18.8 % faster than the sum of the three split calls
+  across the eight VJP cells (12.0-15.5 % in the 1024-atom cells); the
+  `split ms` column is the three-call basis.
 * The `25.333` / `50.667` B/call entries in the 4T 128-atom cells are the
   pool's lazy per-worker first touch (one or two 1 520-byte allocations during
   the warmed window), not a per-call allocation; every other cell reports zero.

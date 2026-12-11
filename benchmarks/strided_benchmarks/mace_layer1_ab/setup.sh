@@ -57,5 +57,13 @@ else
   exit 1
 fi
 
-echo "strided-rs: $(git -C "$EXT/strided-rs" rev-parse HEAD)"
-echo "llmlip.rs:  $(git -C "$EXT/llmlip.rs" rev-parse HEAD)"
+rev_or_unknown() {
+  if [ -e "$1/.git" ]; then
+    git -C "$1" rev-parse --verify -q HEAD 2>/dev/null || echo unknown
+  else
+    echo unknown
+  fi
+}
+
+echo "strided-rs: $(rev_or_unknown "$EXT/strided-rs")"
+echo "llmlip.rs:  $(rev_or_unknown "$EXT/llmlip.rs")"
