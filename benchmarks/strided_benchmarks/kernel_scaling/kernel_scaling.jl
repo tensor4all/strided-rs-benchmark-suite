@@ -317,7 +317,8 @@ for (R0, C0) in ((8192, 4096), (2048, 2048)), axes in ("all", "axis0", "axis1"),
 end
 
 # ---------------------------------------------------------------------------
-# Single-axis plans (strided-rs#45): scan, arg-reduction and fused norm, the
+# Single-axis plans (tensor4all/strided-rs-benchmark-suite#45): scan,
+# arg-reduction and fused norm, the
 # Julia counterparts of the Rust `scan_*`, `arg*` and `norm_*` cases. Base has
 # no exclusive or reverse scan, so `scan_cumsum_excl_*` and `scan_cumsum_rev_*`
 # have no Julia row.

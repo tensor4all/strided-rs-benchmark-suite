@@ -8,6 +8,8 @@ from pathlib import Path
 
 
 GATE = Path(__file__).with_name("gate.py")
+RECORD = Path(__file__).resolve().parent / "results" / "kernel-scaling-minisforum-99b5b9e137cc"
+DEMO = RECORD / "gate-demo"
 HEADER = ("case", "variant", "threads", "median_ns", "samples")
 MANIFEST_HEADER = ("case", "variant", "threads")
 SUITE = (("rust", 1), ("rust", 4), ("julia", 1), ("julia", 4))
@@ -107,7 +109,8 @@ class TypedErasedGateTest(GateTest):
 
 
 class RowSetGateTest(GateTest):
-    """strided-rs#41 item 1: a row of the complete set that is absent fails."""
+    """A row of the complete set that is absent fails
+    (tensor4all/strided-rs-benchmark-suite#41 item 1)."""
 
     def test_one_row_csv_no_longer_passes(self):
         # The exact false pass from the issue: a single typed/1T row used to
@@ -179,7 +182,67 @@ class RowSetGateTest(GateTest):
                 write_csv(Path(directory) / f"{language}_{threads}t.csv", [("x", "typed", threads, 100, 11)])
             result = run_gate([directory])
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("regenerate it with run.sh manifest", result.stderr)
+            # The hint has to name OUTPUT_DIR: without it run.sh writes the
+            # manifest into data/results/kernel-scaling-<rev>, not here.
+            self.assertIn("regenerate it with OUTPUT_DIR=" + directory + " run.sh manifest", result.stderr)
+            self.assertIn("writes to data/results/kernel-scaling-<rev>", result.stderr)
+
+    def test_suite_is_a_parameter(self):
+        # A single-thread smoke directory is complete for its own profile, and
+        # a bad spec is refused instead of silently checking nothing.
+        with tempfile.TemporaryDirectory() as directory:
+            self.run_suite(directory, 1, [("x", "typed", 1, 100, 11)])
+            default = run_gate([directory])
+            self.assertEqual(default.returncode, 1, default.stdout + default.stderr)
+            self.assertIn("(m) " + os.path.join(directory, "rust_4t.csv"), default.stdout)
+            smoke = run_gate([directory, "--suite", "rust:1"])
+            self.assertEqual(smoke.returncode, 0, smoke.stdout + smoke.stderr)
+            self.assertIn("scope: complete suite, 1 expected row(s), 1 measured", smoke.stdout)
+            self.assertIn("no flags", smoke.stdout)
+            bad = run_gate([directory, "--suite", "rust"])
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertIn("is not a LANG:THREADS[,...] run set", bad.stderr)
+
+    def test_suite_at_another_thread_pair(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for language in ("rust", "julia"):
+                for threads in (2, 8):
+                    self.run_suite(directory, threads,
+                                   [(f"x_{language}_{threads}", "typed", threads, 100, 11)],
+                                   language=language)
+            result = run_gate([directory, "--suite", "rust:2,rust:8,julia:2,julia:8"])
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("scope: complete suite, 4 expected row(s), 4 measured", result.stdout)
+            self.assertNotIn("missing run(s)", result.stdout)
+
+    def test_each_directory_is_checked_against_its_own_manifests(self):
+        # The before/after use: a row that `before` lost must be flagged even
+        # though `after` still has it, and a row only `after` measures that
+        # `after`'s own manifest does not declare is extra there.
+        with tempfile.TemporaryDirectory() as root:
+            before = os.path.join(root, "before")
+            after = os.path.join(root, "after")
+            os.mkdir(before)
+            os.mkdir(after)
+            for language, threads in SUITE:
+                rows = [(f"x_{language}", "typed", threads, 100, 11),
+                        (f"x_{language}", "erased", threads, 100, 11)]
+                self.run_suite(before, threads, rows, language=language)
+                write_manifest(Path(before) / f"manifest_{language}_{threads}t.csv",
+                               rows + [(f"y_{language}", "typed", threads, 0, 0)])
+                self.run_suite(after, threads,
+                               rows + [(f"y_{language}", "typed", threads, 100, 11),
+                                       (f"z_{language}", "typed", threads, 100, 11)],
+                               language=language)
+                write_manifest(Path(after) / f"manifest_{language}_{threads}t.csv",
+                               rows + [(f"y_{language}", "typed", threads, 0, 0)])
+            result = run_gate([before, after])
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertNotIn("no flags", result.stdout)
+            self.assertIn(f"(m) y_rust typed 4T [{before}]", result.stdout)
+            self.assertIn(f"(x) z_rust typed 4T [{after}]", result.stdout)
+            self.assertNotIn(f"(m) y_rust typed 4T [{after}]", result.stdout)
+            self.assertIn("scope: complete suite, 24 expected row(s), 24 measured", result.stdout)
 
     def test_complete_suite_passes_when_every_run_matches_its_manifest(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -208,43 +271,45 @@ class RowSetGateTest(GateTest):
 
 
 class RecordedRunGateTest(GateTest):
-    """The false pass recorded in data/results/kernel-scaling-99b5b9e137cc.
+    """The false pass recorded in the committed run of `strided-rs` 99b5b9e137cc.
 
-    That rust_1t.csv holds 276 rows while manifest_rust_1t.csv declares 280:
-    the run stopped before `replay_perm_r8` and the gate of strided-rs#41 said
-    "no flags" and exited 0.  The cases below are the same shape (a few rows
-    without any relative flag, plus four declared but unmeasured
-    `replay_perm_r8` rows), so the row set alone decides the gate.
+    The record is `results/kernel-scaling-minisforum-99b5b9e137cc` (the run was
+    written to `data/results/kernel-scaling-99b5b9e137cc` and committed under a
+    host-labelled name). Its `rust_1t.csv` holds all 280 rows of
+    `manifest_rust_1t.csv`; the 276-row file is `gate-demo/truncated.csv`, the
+    same run as a kill during the `replay_perm_r8` case leaves it. The gate of
+    tensor4all/strided-rs-benchmark-suite#41 used to print "no flags" and exit
+    0 for that CSV, because it looked only at the rows present. The rows of the
+    truncated run carry their own ratio flags, but not one of them names the
+    four missing rows, so the row set is the only layer that sees the cut.
     """
 
-    measured = [
-        ("ew_add_f64_contig", "raw", 1, 44, 3),
-        ("ew_add_f64_contig", "typed", 1, 45, 3),
-        ("ew_add_f64_contig", "erased", 1, 45, 3),
-        ("ew_add_f64_contig", "erased_uninit", 1, 45, 3),
-        ("ter_select_f64_contig", "raw", 1, 58, 3),
-        ("ter_select_f64_contig", "typed", 1, 58, 3),
-        ("ter_select_f64_contig", "erased_uninit", 1, 48, 3),
-        ("tmul_f64_2048x2048_at", "mul_into", 1, 14, 3),
-        ("tmul_f64_2048x2048_at", "zip_map2_into", 1, 15, 3),
-    ]
-    unmeasured = [("replay_perm_r8", variant, 1, 0, 0)
-                  for variant in ("raw", "typed", "replay", "replay_uninit")]
+    def test_the_record_covers_every_declared_row(self):
+        result = run_gate([str(RECORD)])
+        self.assertIn("scope: complete suite, 918 expected row(s), 918 measured", result.stdout)
+        self.assertNotIn("absent row(s)", result.stdout)
+        self.assertNotIn("undeclared row(s)", result.stdout)
+        self.assertNotIn("missing run(s)", result.stdout)
 
-    def test_missing_replay_rows_fail_the_subset(self):
-        result = self.run_subset(self.measured, manifest=self.measured + self.unmeasured)
+    def test_truncated_demo_run_fails_the_subset(self):
+        result = run_gate([str(DEMO / "truncated.csv"), "--partial",
+                           "--manifest", str(DEMO / "truncated_manifest.csv")])
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertNotIn("no flags", result.stdout)
-        self.assertIn("scope: partial, 13 expected row(s), 9 measured", result.stdout)
+        self.assertIn("scope: partial, 280 expected row(s), 276 measured", result.stdout)
         self.assertIn("4 absent row(s)", result.stdout)
         for variant in ("raw", "typed", "replay", "replay_uninit"):
             self.assertIn(f"(m) replay_perm_r8 {variant} 1T", result.stdout)
 
-    def test_the_same_rows_pass_when_the_manifest_matches(self):
-        result = self.run_subset(self.measured)
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("scope: partial, 9 expected row(s), 9 measured", result.stdout)
-        self.assertIn("no flags", result.stdout)
+    def test_the_same_rows_have_no_row_set_flag_when_the_manifest_matches(self):
+        # The measured rows have ratio flags of their own (exit 1), but no row
+        # of the subset is absent and none is undeclared.
+        result = run_gate([str(DEMO / "measured.csv"), "--partial",
+                           "--manifest", str(DEMO / "measured_manifest.csv")])
+        self.assertIn("scope: partial, 276 expected row(s), 276 measured", result.stdout)
+        self.assertNotIn("absent row(s)", result.stdout)
+        self.assertNotIn("undeclared row(s)", result.stdout)
+        self.assertNotIn("no flags", result.stdout)
 
 
 if __name__ == "__main__":

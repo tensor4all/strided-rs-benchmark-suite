@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build the inputs for the strided-rs#41 false-pass demonstration.
+"""Build the inputs for the false-pass demonstration of
+(tensor4all/strided-rs-benchmark-suite#41).
 
 Three files, all derived from the recorded 1T rust run in this directory:
 
