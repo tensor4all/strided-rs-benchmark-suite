@@ -1,0 +1,1 @@
+{"pattern":"one-element-run","payload_bytes":524288,"element_bytes":8,"elements":65536,"buffer_bytes":1572864,"reps":11,"run_len_elements":1,"src_stride_elements":2,"rows":0,"cols":0,"samples_ns":[33322,30026,30037,30036,30217,30057,30167,30046,30067,30077,30167],"correctness":true,"checksum":"ba7ecaff23a0a827","isa":"x86_64+avx2+fma"}

@@ -1,0 +1,21 @@
+{
+  "binary_sha256": "ef036d0d65b8ffc1be2fc611d15c62a77dc13451f617763020ad6d2198442441",
+  "contiguous": "ok",
+  "disassembly": {
+    "calls_memcpy_or_memmove": false,
+    "checked": true,
+    "disassembly_lines": 125,
+    "ok": true,
+    "symbol": "perm_copy_transpose"
+  },
+  "ok": true,
+  "one_element_run": "ok",
+  "run_len_elements": 1,
+  "self_test": true,
+  "transpose": "ok",
+  "transpose_dimensions": [
+    5,
+    7
+  ],
+  "transpose_memcpy_equivalent": false
+}
