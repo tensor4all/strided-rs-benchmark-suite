@@ -1,0 +1,83 @@
+=== strided590 build job 1704 on EVO-X2 ===
+2026-12-23T22:29:59+09:00
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+nproc --all: 16
+Cloning into '/home/shinaoka/work/strided590/strided-rs'...
+HEAD is now at 7cf0f8c perf(perm): calibrate AVX-512 copy-cost constants from EVO-X2 fit (#606)
+strided_rs_sha: 7cf0f8cc9c1135e7c350405c91f467d86039ec31 (clean)
+warning: `package.homepage` is redundant with `package.repository`
+  --> /home/shinaoka/work/strided590/strided-rs/strided-basic/Cargo.toml:10:12
+   |
+ 7 | repository.workspace = true
+   | ----------
+...
+10 | homepage = "https://github.com/tensor4all/strided-rs"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `strided-basic` (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.107
+   Compiling autocfg v1.5.2
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling bytemuck v1.25.2
+   Compiling thiserror v1.0.69
+   Compiling libc v0.2.192
+   Compiling paste v1.0.15
+   Compiling libm v0.2.16
+   Compiling version_check v0.9.5
+   Compiling tinyvec v1.13.3
+   Compiling bitflags v2.13.2
+   Compiling cfg-if v1.0.5
+   Compiling reborrow v0.5.5
+   Compiling pulp-wasm-simd-flag v0.1.1
+   Compiling num-traits v0.2.19
+   Compiling pulp v0.22.3
+   Compiling raw-cpuid v11.6.0
+   Compiling num-complex v0.4.6
+   Compiling syn v2.0.119
+   Compiling strided-traits v0.19.2 (/home/shinaoka/work/strided590/strided-rs/strided-traits)
+   Compiling thiserror-impl v1.0.69
+   Compiling threadteam v0.7.4
+   Compiling strided-view v0.19.2 (/home/shinaoka/work/strided590/strided-rs/strided-view)
+   Compiling strided-perm v0.19.2 (/home/shinaoka/work/strided590/strided-rs/strided-perm)
+   Compiling strided-basic v0.19.2 (/home/shinaoka/work/strided590/strided-rs/strided-basic)
+   Compiling small_tile_590 v0.1.0 (/home/shinaoka/work/strided590/harness)
+    Finished `release` profile [optimized + debuginfo] target(s) in 40.45s
+=== verify all cells ===
+VERIFY_OK cell=f64_2x2x4096 dtype=f64 shape=[2,2,4096] elements=16384
+VERIFY_OK cell=c64_2x2x4096 dtype=c64 shape=[2,2,4096] elements=16384
+VERIFY_OK cell=f64_2x2x16384 dtype=f64 shape=[2,2,16384] elements=65536
+VERIFY_OK cell=c64_2x2x16384 dtype=c64 shape=[2,2,16384] elements=65536
+VERIFY_OK cell=f64_3x3x4096 dtype=f64 shape=[3,3,4096] elements=36864
+VERIFY_OK cell=c64_3x3x4096 dtype=c64 shape=[3,3,4096] elements=36864
+VERIFY_OK cell=f64_3x3x16384 dtype=f64 shape=[3,3,16384] elements=147456
+VERIFY_OK cell=c64_3x3x16384 dtype=c64 shape=[3,3,16384] elements=147456
+VERIFY_OK cell=f64_4x4x4096 dtype=f64 shape=[4,4,4096] elements=65536
+VERIFY_OK cell=c64_4x4x4096 dtype=c64 shape=[4,4,4096] elements=65536
+VERIFY_OK cell=f64_4x4x16384 dtype=f64 shape=[4,4,16384] elements=262144
+VERIFY_OK cell=c64_4x4x16384 dtype=c64 shape=[4,4,16384] elements=262144
+VERIFY_OK cell=f64_8x8x4096 dtype=f64 shape=[8,8,4096] elements=262144
+VERIFY_OK cell=c64_8x8x4096 dtype=c64 shape=[8,8,4096] elements=262144
+VERIFY_OK cell=f64_8x8x16384 dtype=f64 shape=[8,8,16384] elements=1048576
+VERIFY_OK cell=c64_8x8x16384 dtype=c64 shape=[8,8,16384] elements=1048576
+=== list cells ===
+f64_2x2x4096
+c64_2x2x4096
+f64_2x2x16384
+c64_2x2x16384
+f64_3x3x4096
+c64_3x3x4096
+f64_3x3x16384
+c64_3x3x16384
+f64_4x4x4096
+c64_4x4x4096
+f64_4x4x16384
+c64_4x4x16384
+f64_8x8x4096
+c64_8x8x4096
+f64_8x8x16384
+c64_8x8x16384
+BUILD_OK sha=7cf0f8cc9c1135e7c350405c91f467d86039ec31 job=1704 bin=/home/shinaoka/work/strided590/target/release/small_tile_590
