@@ -1,0 +1,1 @@
+{"pattern":"contiguous","payload_bytes":65536,"element_bytes":8,"elements":8192,"buffer_bytes":131072,"reps":11,"run_len_elements":8192,"src_stride_elements":1,"rows":0,"cols":0,"samples_ns":[2565,1473,1443,1443,1442,1442,1423,1423,1443,1432,1433],"correctness":true,"checksum":"6d3c132ee1d199cb","isa":"x86_64+avx2+fma"}
