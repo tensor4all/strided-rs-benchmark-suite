@@ -117,7 +117,7 @@ echo "cpu0_governor=$GOV_VAL"
 echo "cpufreq_boost=$BOOST_VAL"
 echo "intel_pstate_no_turbo=$(cat /sys/devices/system/cpu/intel_pstate/no_turbo 2>/dev/null || echo missing)"
 
-if ! lscpu | grep -q 'EPYC 7702'; then
+if ! grep -q 'EPYC 7702' /proc/cpuinfo; then
     echo "ERROR: expected AMD EPYC 7702 (Rome), refusing to proceed" >&2
     exit 2
 fi
@@ -155,31 +155,25 @@ node0 = read(os.path.join(root, "node", "node0", "cpulist"))
 if not node0:
     sys.exit("ERROR: cannot read NUMA node 0 cpulist under " + root)
 
-groups = {}
-used = set()
+groups = set()
 for cpu in cpu_list(node0):
     base = os.path.join(root, "cpu", "cpu%d" % cpu)
     if read(os.path.join(base, "topology", "physical_package_id")) != "0":
         continue
-    for index in ("index3", "index2", "index1"):
-        shared = read(os.path.join(base, "cache", index, "shared_cpu_list"))
-        if shared:
-            used.add(index)
-            groups[tuple(cpu_list(shared))] = True
-            break
-    else:
-        sys.exit("ERROR: no cache shared_cpu_list for cpu%d" % cpu)
+    shared = read(os.path.join(base, "cache", "index3", "shared_cpu_list"))
+    if not shared:
+        sys.exit("ERROR: no cache/index3/shared_cpu_list for cpu%d" % cpu)
+    groups.add(tuple(cpu_list(shared)))
 
 ccx = sorted(g for g in groups if len(g) == 4)
 if len(ccx) < 2:
-    sys.exit("ERROR: expected >=2 4-CPU L3 CCXs in NUMA 0, got %s from %s"
-             % (sorted(groups), sorted(used)))
+    sys.exit("ERROR: expected >=2 4-CPU L3 CCXs in NUMA 0, got %s" % sorted(groups))
 
 ccd = sorted(ccx[0] + ccx[1])
 if len(set(ccd)) != 8:
     sys.exit("ERROR: expected 8 CPUs in 1 Rome CCD, got %s" % ccd)
 
-sys.stderr.write("select: cache=%s node0=%s ccx=%s\n" % (",".join(sorted(used)), node0, ccx[:2]))
+sys.stderr.write("select: cache=index3 node0=%s ccx=%s\n" % (node0, ccx[:2]))
 if ccd == list(range(ccd[0], ccd[-1] + 1)):
     pin8 = "%d-%d" % (ccd[0], ccd[-1])
 else:
@@ -188,9 +182,70 @@ print("%d %s" % (ccd[0], pin8))
 PY
 )
 echo "resolved_pin_1t=$PIN_1T resolved_pin_8t=$PIN_8T"
-for c in $(python3 -c "import sys; print(' '.join(str(c) for p in sys.argv[1].split(',') for c in range(int(p.split('-')[0]), int(p.split('-')[-1]) + 1)))" "$PIN_8T"); do
-    echo "cpu${c}_l3_shared=$(cat "${SYSFS_ROOT:-/sys/devices/system}/cpu/cpu${c}/cache/index3/shared_cpu_list" 2>/dev/null || echo missing)"
-done
+# Check the chosen CPUs against sysfs and against the affinity this job and
+# taskset actually give; any mismatch stops the job before build and timing.
+python3 - "${SYSFS_ROOT:-/sys/devices/system}" "$PIN_1T" "$PIN_8T" <<'PY'
+import os, subprocess, sys
+
+root, spec1, spec8 = sys.argv[1:4]
+
+
+def read(path):
+    with open(path) as fh:
+        return fh.read().strip()
+
+
+def cpu_list(spec):
+    cpus = []
+    for part in spec.split(","):
+        lo, _, hi = part.partition("-")
+        cpus.extend(range(int(lo), int(hi or lo) + 1))
+    return cpus
+
+
+def allowed(text):
+    for line in text.splitlines():
+        if line.startswith("Cpus_allowed_list:"):
+            return set(cpu_list(line.split(":", 1)[1].strip()))
+    sys.exit("ERROR: no Cpus_allowed_list")
+
+
+def fail(msg):
+    sys.exit("ERROR: CPU-set mismatch: " + msg)
+
+
+pin1, pin8 = cpu_list(spec1), cpu_list(spec8)
+node0 = set(cpu_list(read(os.path.join(root, "node", "node0", "cpulist"))))
+groups = set()
+for cpu in pin8:
+    base = os.path.join(root, "cpu", "cpu%d" % cpu)
+    pkg = read(os.path.join(base, "topology", "physical_package_id"))
+    core = read(os.path.join(base, "topology", "core_id"))
+    l3 = read(os.path.join(base, "cache", "index3", "shared_cpu_list"))
+    print("cpu%d: package=%s core_id=%s in_node0=%s index3_shared_cpu_list=%s"
+          % (cpu, pkg, core, cpu in node0, l3))
+    if pkg != "0" or cpu not in node0:
+        fail("cpu%d is not in package 0 / NUMA node 0" % cpu)
+    groups.add(frozenset(cpu_list(l3)))
+
+if len(pin1) != 1 or pin1[0] not in pin8:
+    fail("1T pin %s is not one CPU of the 8T set %s" % (spec1, spec8))
+if len(groups) != 2 or any(len(g) != 4 for g in groups) or set().union(*groups) != set(pin8):
+    fail("8T set %s is not exactly two 4-CPU L3 groups" % spec8)
+if pin8 != list(range(pin8[0], pin8[0] + 8)):
+    fail("8T set %s is not 8 adjacent CPUs" % spec8)
+
+job = allowed(read("/proc/self/status"))
+if not set(pin8) <= job:
+    fail("job affinity %s does not contain %s" % (sorted(job), spec8))
+for spec, want in ((spec1, pin1), (spec8, pin8)):
+    out = subprocess.check_output(["taskset", "-c", spec, "cat", "/proc/self/status"])
+    got = allowed(out.decode("ascii", "replace"))
+    if got != set(want):
+        fail("taskset -c %s gives %s" % (spec, sorted(got)))
+    print("taskset -c %s: allowed=%s OK" % (spec, sorted(got)))
+print("cpu_set_check=OK")
+PY
 
 if [[ "$SELECT_ONLY" == 1 ]]; then
     echo "loadavg_select_end=$(cat /proc/loadavg)"

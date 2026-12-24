@@ -63,6 +63,7 @@ In `strided-perm/src/copy.rs` (`7cf0f8cc9c1135e7c350405c91f467d86039ec31`, lines
 ## CPU selection check and load gate
 
 - `./submit.sh --select-only` does a `sbatch --test-only` dry run, then submits a job (≤ 5 min) that prints job facts, the selected CPU sets and the load average, without building or timing.
+- Every job checks the chosen CPUs before building: package and NUMA node, `cache/index3/shared_cpu_list` forming exactly two 4-CPU groups of 8 adjacent CPUs, the job's `Cpus_allowed_list`, and the affinity `taskset` actually applies. A mismatch stops the job.
 - After both builds and before the first timed arm, the job waits up to 600 s for the 1-minute load to drop below `1.0`. If it does not, the job prints the busiest processes and exits with status 3 without timing. Later arms are not gated, because the load then includes the previous arm.
 
 ## Files
