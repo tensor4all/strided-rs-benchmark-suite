@@ -4,6 +4,7 @@
 # Usage:
 #   ./submit.sh --dry-run
 #   ./submit.sh --submit
+#   ./submit.sh --select-only   # dry run, then a CPU-selection job (no build, no timing)
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -16,13 +17,14 @@ MODE="dry-run"
 case "${1:-}" in
     ""|--dry-run) MODE="dry-run" ;;
     --submit)     MODE="submit" ;;
+    --select-only) MODE="select-only" ;;
     *)
-        echo "Usage: $0 [--dry-run|--submit]" >&2
+        echo "Usage: $0 [--dry-run|--submit|--select-only]" >&2
         exit 2
         ;;
 esac
 
-if [[ ! -f "$DRIVER_DIR/Cargo.toml" ]]; then
+if [[ "$MODE" != "select-only" && ! -f "$DRIVER_DIR/Cargo.toml" ]]; then
     echo "Refusing to proceed: DRIVER_DIR missing Cargo.toml: $DRIVER_DIR" >&2
     exit 2
 fi
@@ -47,6 +49,14 @@ sbatch --test-only "${COMMON_ARGS[@]}" "$SBATCH_SCRIPT"
 
 if [[ "$MODE" == "dry-run" ]]; then
     echo "Dry run passed. Pass --submit to submit the single F1cpu job."
+    exit 0
+fi
+
+if [[ "$MODE" == "select-only" ]]; then
+    echo "=== SUBMIT (CPU selection only, <= 5 min) ==="
+    sbatch --parsable --export="ALL,SELECT_ONLY=1" \
+        "${COMMON_ARGS[@]}" --time=00:05:00 -J strided599-select \
+        "$SBATCH_SCRIPT"
     exit 0
 fi
 

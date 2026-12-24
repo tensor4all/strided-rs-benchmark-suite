@@ -30,22 +30,30 @@ ARM_B_NOTE="branch p770-3-rome-avx2 (PR #609 head; does not contain main commits
 
 TARGET_CPU="znver2"
 
-if [[ ! -f "$DRIVER_DIR/Cargo.toml" ]]; then
-    echo "ERROR: DRIVER_DIR missing Cargo.toml: $DRIVER_DIR" >&2
-    exit 2
-fi
-if [[ ! -d "$STRIDED_REPO/.git" ]]; then
-    echo "ERROR: STRIDED_REPO missing git repo: $STRIDED_REPO" >&2
-    exit 2
-fi
+# SELECT_ONLY=1: print job facts, CPU selection and load, then exit (no build, no timing).
+SELECT_ONLY="${SELECT_ONLY:-0}"
+# 1-minute load must be below LOAD_MAX before the first timed arm, else the job fails.
+LOAD_MAX="1.0"
+LOAD_WAIT_ITERS=60   # x 10 s = 600 s
 
-mkdir -p "$RUN_DIR/logs" "$RUN_DIR/arm-a" "$RUN_DIR/arm-b"
+if [[ "$SELECT_ONLY" != 1 ]]; then
+    if [[ ! -f "$DRIVER_DIR/Cargo.toml" ]]; then
+        echo "ERROR: DRIVER_DIR missing Cargo.toml: $DRIVER_DIR" >&2
+        exit 2
+    fi
+    if [[ ! -d "$STRIDED_REPO/.git" ]]; then
+        echo "ERROR: STRIDED_REPO missing git repo: $STRIDED_REPO" >&2
+        exit 2
+    fi
 
-cleanup_worktrees() {
-    git -C "$STRIDED_REPO" worktree remove --force "$RUN_DIR/arm-a/strided-rs" 2>/dev/null || true
-    git -C "$STRIDED_REPO" worktree remove --force "$RUN_DIR/arm-b/strided-rs" 2>/dev/null || true
-}
-trap cleanup_worktrees EXIT
+    mkdir -p "$RUN_DIR/logs" "$RUN_DIR/arm-a" "$RUN_DIR/arm-b"
+
+    cleanup_worktrees() {
+        git -C "$STRIDED_REPO" worktree remove --force "$RUN_DIR/arm-a/strided-rs" 2>/dev/null || true
+        git -C "$STRIDED_REPO" worktree remove --force "$RUN_DIR/arm-b/strided-rs" 2>/dev/null || true
+    }
+    trap cleanup_worktrees EXIT
+fi
 
 sample_mhz() {
     local label="$1"
@@ -104,7 +112,6 @@ echo "cargo=$(command -v cargo) ($(cargo --version 2>&1))"
 
 echo "=== CPU / TOPOLOGY / POWER STATE (AS-IS; NOT MODIFIED) ==="
 lscpu | grep -E 'Model name|Architecture|CPU\(s\):|Thread\(s\) per core|Core\(s\) per socket|Socket\(s\)|NUMA node' || true
-lscpu -e=CPU,NODE,SOCKET,CORE,L1d:L1i:L2:L3 | head -n 20 || true
 echo "loadavg_start=$(cat /proc/loadavg)"
 echo "cpu0_governor=$GOV_VAL"
 echo "cpufreq_boost=$BOOST_VAL"
@@ -121,46 +128,75 @@ fi
 grep -m1 '^flags' /proc/cpuinfo | grep -qw avx2
 
 # Resolve 1 Rome CCD = 2 adjacent CCXs (4 cores each = 8 CPUs) in NUMA node 0, Socket 0.
-read -r PIN_1T PIN_8T < <(python3 - <<'PY'
-import subprocess, sys
+# Cache sharing is read from sysfs, not lscpu; Python 3.6 compatible (ohtaka).
+read -r PIN_1T PIN_8T < <(python3 - "${SYSFS_ROOT:-/sys/devices/system}" <<'PY'
+import os, sys
 
-out = subprocess.check_output(
-    ["lscpu", "-e=CPU,NODE,SOCKET,CORE,L3"], text=True
-)
-rows = []
-for line in out.splitlines()[1:]:
-    parts = line.split()
-    if len(parts) < 5:
+root = sys.argv[1]
+
+
+def read(path):
+    try:
+        with open(path) as fh:
+            return fh.read().strip()
+    except (IOError, OSError):
+        return None
+
+
+def cpu_list(spec):
+    cpus = []
+    for part in spec.split(","):
+        lo, _, hi = part.partition("-")
+        cpus.extend(range(int(lo), int(hi or lo) + 1))
+    return cpus
+
+
+node0 = read(os.path.join(root, "node", "node0", "cpulist"))
+if not node0:
+    sys.exit("ERROR: cannot read NUMA node 0 cpulist under " + root)
+
+groups = {}
+used = set()
+for cpu in cpu_list(node0):
+    base = os.path.join(root, "cpu", "cpu%d" % cpu)
+    if read(os.path.join(base, "topology", "physical_package_id")) != "0":
         continue
-    cpu, node, sock, core, l3 = map(int, parts[:5])
-    if node == 0 and sock == 0:
-        rows.append((cpu, l3))
+    for index in ("index3", "index2", "index1"):
+        shared = read(os.path.join(base, "cache", index, "shared_cpu_list"))
+        if shared:
+            used.add(index)
+            groups[tuple(cpu_list(shared))] = True
+            break
+    else:
+        sys.exit("ERROR: no cache shared_cpu_list for cpu%d" % cpu)
 
-by_l3 = {}
-for cpu, l3 in rows:
-    by_l3.setdefault(l3, []).append(cpu)
+ccx = sorted(g for g in groups if len(g) == 4)
+if len(ccx) < 2:
+    sys.exit("ERROR: expected >=2 4-CPU L3 CCXs in NUMA 0, got %s from %s"
+             % (sorted(groups), sorted(used)))
 
-l3_groups = [sorted(cpus) for _, cpus in sorted(by_l3.items()) if len(cpus) == 4]
-if len(l3_groups) < 2:
-    print(f"ERROR: expected >=2 4-core L3 CCXs in NUMA 0, got {by_l3}", file=sys.stderr)
-    sys.exit(2)
+ccd = sorted(ccx[0] + ccx[1])
+if len(set(ccd)) != 8:
+    sys.exit("ERROR: expected 8 CPUs in 1 Rome CCD, got %s" % ccd)
 
-ccd_cpus = sorted(l3_groups[0] + l3_groups[1])
-if len(ccd_cpus) != 8:
-    print(f"ERROR: expected 8 CPUs in 1 Rome CCD, got {ccd_cpus}", file=sys.stderr)
-    sys.exit(2)
-
-if ccd_cpus == list(range(ccd_cpus[0], ccd_cpus[-1] + 1)):
-    pin8 = f"{ccd_cpus[0]}-{ccd_cpus[-1]}"
+sys.stderr.write("select: cache=%s node0=%s ccx=%s\n" % (",".join(sorted(used)), node0, ccx[:2]))
+if ccd == list(range(ccd[0], ccd[-1] + 1)):
+    pin8 = "%d-%d" % (ccd[0], ccd[-1])
 else:
-    pin8 = ",".join(map(str, ccd_cpus))
-print(f"{ccd_cpus[0]} {pin8}")
+    pin8 = ",".join(map(str, ccd))
+print("%d %s" % (ccd[0], pin8))
 PY
 )
 echo "resolved_pin_1t=$PIN_1T resolved_pin_8t=$PIN_8T"
-for c in $(python3 -c "s='$PIN_8T'; lo,hi=map(int,s.split('-')) if '-' in s else (int(s),int(s)); print(' '.join(map(str,range(lo,hi+1))))"); do
-    echo "cpu${c}_l3_shared=$(cat /sys/devices/system/cpu/cpu${c}/cache/index3/shared_cpu_list 2>/dev/null || echo missing)"
+for c in $(python3 -c "import sys; print(' '.join(str(c) for p in sys.argv[1].split(',') for c in range(int(p.split('-')[0]), int(p.split('-')[-1]) + 1)))" "$PIN_8T"); do
+    echo "cpu${c}_l3_shared=$(cat "${SYSFS_ROOT:-/sys/devices/system}/cpu/cpu${c}/cache/index3/shared_cpu_list" 2>/dev/null || echo missing)"
 done
+
+if [[ "$SELECT_ONLY" == 1 ]]; then
+    echo "loadavg_select_end=$(cat /proc/loadavg)"
+    echo "=== SELECT_ONLY DONE (no build, no timing) job=${SLURM_JOB_ID:-none} ==="
+    exit 0
+fi
 
 build_arm() {
     local arm_label="$1"
@@ -185,15 +221,22 @@ build_arm() {
 build_arm "arm-a" "$ARM_A_SHA"
 build_arm "arm-b" "$ARM_B_SHA"
 
-echo "=== POST-BUILD LOAD SETTLE ==="
-for i in $(seq 1 12); do
+echo "=== POST-BUILD LOAD GATE (load1 < $LOAD_MAX) ==="
+load_ok=0
+for i in $(seq 1 "$LOAD_WAIT_ITERS"); do
     l1="$(awk '{print $1}' /proc/loadavg)"
     echo "settle_iter=$i load1=$l1 at $(date -Is)"
-    if awk -v l="$l1" 'BEGIN { exit !(l < 1.0) }'; then
+    if awk -v l="$l1" -v m="$LOAD_MAX" 'BEGIN { exit !(l < m) }'; then
+        load_ok=1
         break
     fi
     sleep 10
 done
+if [[ "$load_ok" != 1 ]]; then
+    echo "ERROR: load1=$l1 still >= $LOAD_MAX after $((LOAD_WAIT_ITERS * 10)) s; not timing" >&2
+    ps -eo pid,pcpu,stat,comm --sort=-pcpu | head -n 11 >&2 || true
+    exit 3
+fi
 
 BIN_A="$RUN_DIR/arm-a/target/release/bench_copy_cost_599"
 BIN_B="$RUN_DIR/arm-b/target/release/bench_copy_cost_599"

@@ -15,7 +15,7 @@
 
 All work builds offline and runs inside **one** `ohtaka` `F1cpu` allocation (`-N 1 -n 1 -c 128 --exclusive --time=00:40:00`, AMD EPYC 7702 Rome AVX2, `-C target-cpu=znver2`, boost as-is and recorded, zero compute on login node):
 
-1. **Stage 1 (`stage1_1t`, 1T calibration):** `Exec::serial()` (`exec_kind = serial`, `exec_budget = 1`), pinned to the first CPU of Rome CCD 0 (resolved dynamically from `lscpu -e=CPU,NODE,SOCKET,CORE,L3`). Measures all 18 `#69` cells on Arm A for constant calibration plus Arm B as a 1T invariance control.
+1. **Stage 1 (`stage1_1t`, 1T calibration):** `Exec::serial()` (`exec_kind = serial`, `exec_budget = 1`), pinned to the first CPU of Rome CCD 0 (resolved from sysfs: `node0/cpulist`, `physical_package_id` and `cache/index3/shared_cpu_list`). Measures all 18 `#69` cells on Arm A for constant calibration plus Arm B as a 1T invariance control.
 2. **Stage 2 (`stage2_8t`, 8T A/B comparison):** `DispatchKind::Team` (`exec_kind = team`, `exec_budget = 8` via `Pool::builder().threads(8).build().into_team(8)` and `team.exec_mut(8)` + `reborrow()`), pinned to **1 Rome CCD** (`8 CPUs = 2 CCXs × 4 cores` in NUMA node 0, Socket 0). Runs all 18 `#69` cells on Arm A immediately followed by Arm B back-to-back on the same node and CCD (36/36 A/B cells; no trimming needed).
 3. **`width_for()` recorded on every row:** Every row in `rows.tsv` records both `width_for_1t` (`Exec::serial().width_for(est, 1)`) and `width_for_8t` (`team_root.width_for(est, 1)`) directly from the linked `strided_perm` crate.
 
@@ -53,6 +53,17 @@ In `strided-perm/src/copy.rs` (`7cf0f8cc9c1135e7c350405c91f467d86039ec31`, lines
 - Host / queue: ISSP System B `ohtaka`, paid 1-node CPU partition `F1cpu` (`-N 1 -n 1 -c 128 --exclusive --time=00:40:00`, `nproc=128`). Note: `ohtaka` has no `F2cpu` partition; `F2fat` is FAT nodes and excluded.
 - Results directory on host: `~/work/strided-599-ohtaka-20261224/run-<jobid>/` (never in the worker slot directory).
 - Frequency observation note: On `ohtaka` `F1cpu`, `scaling_governor`, `cpufreq/boost`, and `scaling_cur_freq` sysfs entries are `missing`. The driver samples `/proc/cpuinfo` `cpu MHz` on the active pinned CPU set before timing and immediately after each of the 11 timed blocks.
+
+## Job history and status
+
+- `3279588` (`F1cpu`, `c18u02n1`): **FAILED** after 19 s, no rows. The CPU-pinning step stopped before either arm was built: ohtaka's `python3` is 3.6, which rejects `subprocess.check_output(..., text=True)`, and the node's `lscpu` does not give the cache columns the script parsed.
+- The attempt reported a load average of `25.96 / 29.90 / 14.66` despite `--exclusive`. The cause is not known.
+- The fixed script has **not yet been run on ohtaka**. Selection logic was only checked against a mock sysfs tree.
+
+## CPU selection check and load gate
+
+- `./submit.sh --select-only` does a `sbatch --test-only` dry run, then submits a job (≤ 5 min) that prints job facts, the selected CPU sets and the load average, without building or timing.
+- After both builds and before the first timed arm, the job waits up to 600 s for the 1-minute load to drop below `1.0`. If it does not, the job prints the busiest processes and exits with status 3 without timing. Later arms are not gated, because the load then includes the previous arm.
 
 ## Files
 
