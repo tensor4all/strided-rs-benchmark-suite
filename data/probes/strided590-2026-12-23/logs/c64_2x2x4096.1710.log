@@ -1,0 +1,9 @@
+=== strided590 cell=c64_2x2x4096 job=1710 host=EVO-X2 ===
+2026-12-23T22:31:42+09:00
+power_check(pre): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+idle_check(pre): worst_cpu=15 worst_busy_pct=0.33% limit=5.00%
+strided_rs_sha	host	measured_mhz_median	measured_mhz_min	measured_mhz_max	nproc_all	job_id	cell	dtype	n	batch	elements	zipT_ns	zip_ns	naiveZipT_ns	copyT_ns	copy_ns	naiveCopyT_ns	uninitT_ns	uninit_ns	zipT_over_zip	zipT_over_naiveZipT	copyT_over_copy	copyT_over_naiveCopyT	uninitT_over_copy	uninitT_over_uninit	uninitT_over_naiveCopyT
+7cf0f8cc9c1135e7c350405c91f467d86039ec31	EVO-X2	2981.934	2977.885	2993.468	16	1710	c64_2x2x4096	c64	2	4096	16384	0.742060	0.347414	1.117736	0.472433	0.172517	1.177297	0.470821	0.187426	2.1360	0.6639	2.7385	0.4013	2.7291	2.5120	0.3999
+idle_check(post): worst_cpu=14 worst_busy_pct=0.66% limit=5.00%
+power_check(post): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+CELL_OK cell=c64_2x2x4096 job=1710 sha=7cf0f8cc9c1135e7c350405c91f467d86039ec31 tsv=<home>/work/strided590/results/c64_2x2x4096.job1710.tsv json=<home>/work/strided590/results/c64_2x2x4096.job1710.json

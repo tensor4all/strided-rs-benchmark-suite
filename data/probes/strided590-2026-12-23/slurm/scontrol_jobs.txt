@@ -1,0 +1,543 @@
+JobId=1704 JobName=strided590-build
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294900058 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:40 TimeLimit=00:10:00 TimeMin=N/A
+   SubmitTime=2026-12-23T22:26:27 EligibleTime=2026-12-23T22:26:27
+   AccrueTime=2026-12-23T22:26:27
+   StartTime=2026-12-23T22:29:59 EndTime=2026-12-23T22:30:39 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-23T22:29:59 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:2014229
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=EVO-X2 CPU_IDs=0-15 Mem=29000 GRES=
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=<home>/work/strided590/build.sbatch
+   WorkDir=<home>
+   StdErr=<home>/work/strided590/logs/build.1704.log
+   StdIn=/dev/null
+   StdOut=<home>/work/strided590/logs/build.1704.log
+   Power=
+   TresPerTask=cpu:16
+
+JobId=1706 JobName=strided590-c64_3x3x4096
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294900056 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:15 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-23T22:27:05 EligibleTime=2026-12-23T22:30:39
+   AccrueTime=2026-12-23T22:30:39
+   StartTime=2026-12-23T22:30:39 EndTime=2026-12-23T22:30:54 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-23T22:30:39 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:2040775
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=EVO-X2 CPU_IDs=0-15 Mem=29000 GRES=
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=<home>/work/strided590/run_cell.sbatch
+   WorkDir=<home>
+   StdErr=<home>/work/strided590/logs/c64_3x3x4096.1706.log
+   StdIn=/dev/null
+   StdOut=<home>/work/strided590/logs/c64_3x3x4096.1706.log
+   Power=
+   TresPerTask=cpu:16
+
+JobId=1707 JobName=strided590-f64_3x3x16384
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294900055 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:15 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-23T22:27:05 EligibleTime=2026-12-23T22:30:39
+   AccrueTime=2026-12-23T22:30:39
+   StartTime=2026-12-23T22:30:55 EndTime=2026-12-23T22:31:10 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-23T22:30:55 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:2040774
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=EVO-X2 CPU_IDs=0-15 Mem=29000 GRES=
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=<home>/work/strided590/run_cell.sbatch
+   WorkDir=<home>
+   StdErr=<home>/work/strided590/logs/f64_3x3x16384.1707.log
+   StdIn=/dev/null
+   StdOut=<home>/work/strided590/logs/f64_3x3x16384.1707.log
+   Power=
+   TresPerTask=cpu:16
+
+JobId=1708 JobName=strided590-c64_2x2x16384
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294900054 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:15 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-23T22:27:05 EligibleTime=2026-12-23T22:30:39
+   AccrueTime=2026-12-23T22:30:39
+   StartTime=2026-12-23T22:31:10 EndTime=2026-12-23T22:31:25 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-23T22:31:10 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:2040778
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=EVO-X2 CPU_IDs=0-15 Mem=29000 GRES=
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=<home>/work/strided590/run_cell.sbatch
+   WorkDir=<home>
+   StdErr=<home>/work/strided590/logs/c64_2x2x16384.1708.log
+   StdIn=/dev/null
+   StdOut=<home>/work/strided590/logs/c64_2x2x16384.1708.log
+   Power=
+   TresPerTask=cpu:16
+
+JobId=1709 JobName=strided590-f64_2x2x4096
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294900053 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:16 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-23T22:27:05 EligibleTime=2026-12-23T22:30:39
+   AccrueTime=2026-12-23T22:30:39
+   StartTime=2026-12-23T22:31:25 EndTime=2026-12-23T22:31:41 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-23T22:31:25 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:2040783
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=EVO-X2 CPU_IDs=0-15 Mem=29000 GRES=
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=<home>/work/strided590/run_cell.sbatch
+   WorkDir=<home>
+   StdErr=<home>/work/strided590/logs/f64_2x2x4096.1709.log
+   StdIn=/dev/null
+   StdOut=<home>/work/strided590/logs/f64_2x2x4096.1709.log
+   Power=
+   TresPerTask=cpu:16
+
+JobId=1710 JobName=strided590-c64_2x2x4096
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294900052 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:14 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-23T22:27:05 EligibleTime=2026-12-23T22:30:39
+   AccrueTime=2026-12-23T22:30:39
+   StartTime=2026-12-23T22:31:42 EndTime=2026-12-23T22:31:56 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-23T22:31:42 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:2040781
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=EVO-X2 CPU_IDs=0-15 Mem=29000 GRES=
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=<home>/work/strided590/run_cell.sbatch
+   WorkDir=<home>
+   StdErr=<home>/work/strided590/logs/c64_2x2x4096.1710.log
+   StdIn=/dev/null
+   StdOut=<home>/work/strided590/logs/c64_2x2x4096.1710.log
+   Power=
+   TresPerTask=cpu:16
+
+JobId=1711 JobName=strided590-f64_2x2x16384
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294900051 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:15 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-23T22:27:05 EligibleTime=2026-12-23T22:30:39
+   AccrueTime=2026-12-23T22:30:39
+   StartTime=2026-12-23T22:31:56 EndTime=2026-12-23T22:32:11 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-23T22:31:56 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:2040780
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=EVO-X2 CPU_IDs=0-15 Mem=29000 GRES=
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=<home>/work/strided590/run_cell.sbatch
+   WorkDir=<home>
+   StdErr=<home>/work/strided590/logs/f64_2x2x16384.1711.log
+   StdIn=/dev/null
+   StdOut=<home>/work/strided590/logs/f64_2x2x16384.1711.log
+   Power=
+   TresPerTask=cpu:16
+
+JobId=1712 JobName=strided590-c64_3x3x16384
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294900050 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:16 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-23T22:27:05 EligibleTime=2026-12-23T22:30:39
+   AccrueTime=2026-12-23T22:30:39
+   StartTime=2026-12-23T22:32:11 EndTime=2026-12-23T22:32:27 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-23T22:32:11 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:2040785
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=EVO-X2 CPU_IDs=0-15 Mem=29000 GRES=
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=<home>/work/strided590/run_cell.sbatch
+   WorkDir=<home>
+   StdErr=<home>/work/strided590/logs/c64_3x3x16384.1712.log
+   StdIn=/dev/null
+   StdOut=<home>/work/strided590/logs/c64_3x3x16384.1712.log
+   Power=
+   TresPerTask=cpu:16
+
+JobId=1713 JobName=strided590-f64_3x3x4096
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294900049 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:16 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-23T22:27:05 EligibleTime=2026-12-23T22:30:39
+   AccrueTime=2026-12-23T22:30:39
+   StartTime=2026-12-23T22:32:27 EndTime=2026-12-23T22:32:43 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-23T22:32:27 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:2040782
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=EVO-X2 CPU_IDs=0-15 Mem=29000 GRES=
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=<home>/work/strided590/run_cell.sbatch
+   WorkDir=<home>
+   StdErr=<home>/work/strided590/logs/f64_3x3x4096.1713.log
+   StdIn=/dev/null
+   StdOut=<home>/work/strided590/logs/f64_3x3x4096.1713.log
+   Power=
+   TresPerTask=cpu:16
+
+JobId=1714 JobName=strided590-c64_8x8x16384
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294900048 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:14 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-23T22:27:37 EligibleTime=2026-12-23T22:30:39
+   AccrueTime=2026-12-23T22:30:39
+   StartTime=2026-12-23T22:32:44 EndTime=2026-12-23T22:32:58 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-23T22:32:44 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:2060660
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=EVO-X2 CPU_IDs=0-15 Mem=29000 GRES=
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=<home>/work/strided590/run_cell.sbatch
+   WorkDir=<home>
+   StdErr=<home>/work/strided590/logs/c64_8x8x16384.1714.log
+   StdIn=/dev/null
+   StdOut=<home>/work/strided590/logs/c64_8x8x16384.1714.log
+   Power=
+   TresPerTask=cpu:16
+
+JobId=1715 JobName=strided590-f64_8x8x16384
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294900047 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:14 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-23T22:27:37 EligibleTime=2026-12-23T22:30:39
+   AccrueTime=2026-12-23T22:30:39
+   StartTime=2026-12-23T22:32:59 EndTime=2026-12-23T22:33:13 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-23T22:32:59 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:2060661
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=EVO-X2 CPU_IDs=0-15 Mem=29000 GRES=
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=<home>/work/strided590/run_cell.sbatch
+   WorkDir=<home>
+   StdErr=<home>/work/strided590/logs/f64_8x8x16384.1715.log
+   StdIn=/dev/null
+   StdOut=<home>/work/strided590/logs/f64_8x8x16384.1715.log
+   Power=
+   TresPerTask=cpu:16
+
+JobId=1716 JobName=strided590-f64_4x4x16384
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294900046 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:16 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-23T22:27:37 EligibleTime=2026-12-23T22:30:39
+   AccrueTime=2026-12-23T22:30:39
+   StartTime=2026-12-23T22:33:13 EndTime=2026-12-23T22:33:29 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-23T22:33:13 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:2060716
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=EVO-X2 CPU_IDs=0-15 Mem=29000 GRES=
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=<home>/work/strided590/run_cell.sbatch
+   WorkDir=<home>
+   StdErr=<home>/work/strided590/logs/f64_4x4x16384.1716.log
+   StdIn=/dev/null
+   StdOut=<home>/work/strided590/logs/f64_4x4x16384.1716.log
+   Power=
+   TresPerTask=cpu:16
+
+JobId=1717 JobName=strided590-c64_8x8x4096
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294900045 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:14 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-23T22:27:37 EligibleTime=2026-12-23T22:30:39
+   AccrueTime=2026-12-23T22:30:39
+   StartTime=2026-12-23T22:33:30 EndTime=2026-12-23T22:33:44 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-23T22:33:30 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:2060740
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=EVO-X2 CPU_IDs=0-15 Mem=29000 GRES=
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=<home>/work/strided590/run_cell.sbatch
+   WorkDir=<home>
+   StdErr=<home>/work/strided590/logs/c64_8x8x4096.1717.log
+   StdIn=/dev/null
+   StdOut=<home>/work/strided590/logs/c64_8x8x4096.1717.log
+   Power=
+   TresPerTask=cpu:16
+
+JobId=1718 JobName=strided590-c64_4x4x16384
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294900044 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:14 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-23T22:27:37 EligibleTime=2026-12-23T22:30:39
+   AccrueTime=2026-12-23T22:30:39
+   StartTime=2026-12-23T22:33:45 EndTime=2026-12-23T22:33:59 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-23T22:33:45 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:2060742
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=EVO-X2 CPU_IDs=0-15 Mem=29000 GRES=
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=<home>/work/strided590/run_cell.sbatch
+   WorkDir=<home>
+   StdErr=<home>/work/strided590/logs/c64_4x4x16384.1718.log
+   StdIn=/dev/null
+   StdOut=<home>/work/strided590/logs/c64_4x4x16384.1718.log
+   Power=
+   TresPerTask=cpu:16
+
+JobId=1719 JobName=strided590-f64_8x8x4096
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294900043 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:16 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-23T22:27:37 EligibleTime=2026-12-23T22:30:39
+   AccrueTime=2026-12-23T22:30:39
+   StartTime=2026-12-23T22:33:59 EndTime=2026-12-23T22:34:15 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-23T22:33:59 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:2060743
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=EVO-X2 CPU_IDs=0-15 Mem=29000 GRES=
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=<home>/work/strided590/run_cell.sbatch
+   WorkDir=<home>
+   StdErr=<home>/work/strided590/logs/f64_8x8x4096.1719.log
+   StdIn=/dev/null
+   StdOut=<home>/work/strided590/logs/f64_8x8x4096.1719.log
+   Power=
+   TresPerTask=cpu:16
+
+JobId=1720 JobName=strided590-f64_4x4x4096
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294900042 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:15 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-23T22:27:37 EligibleTime=2026-12-23T22:30:39
+   AccrueTime=2026-12-23T22:30:39
+   StartTime=2026-12-23T22:34:15 EndTime=2026-12-23T22:34:30 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-23T22:34:15 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:2060751
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=EVO-X2 CPU_IDs=0-15 Mem=29000 GRES=
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=<home>/work/strided590/run_cell.sbatch
+   WorkDir=<home>
+   StdErr=<home>/work/strided590/logs/f64_4x4x4096.1720.log
+   StdIn=/dev/null
+   StdOut=<home>/work/strided590/logs/f64_4x4x4096.1720.log
+   Power=
+   TresPerTask=cpu:16
+
+JobId=1721 JobName=strided590-c64_4x4x4096
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294900041 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:15 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-23T22:27:37 EligibleTime=2026-12-23T22:30:39
+   AccrueTime=2026-12-23T22:30:39
+   StartTime=2026-12-23T22:34:31 EndTime=2026-12-23T22:34:46 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-23T22:34:31 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:2060755
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=EVO-X2 CPU_IDs=0-15 Mem=29000 GRES=
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=<home>/work/strided590/run_cell.sbatch
+   WorkDir=<home>
+   StdErr=<home>/work/strided590/logs/c64_4x4x4096.1721.log
+   StdIn=/dev/null
+   StdOut=<home>/work/strided590/logs/c64_4x4x4096.1721.log
+   Power=
+   TresPerTask=cpu:16
