@@ -44,8 +44,10 @@ if [[ -n "$(git -C "$WORK_ROOT/strided-rs" status --porcelain --untracked-files=
 fi
 echo "strided_rs_sha: $ACTUAL_SHA (clean)"
 
-export CARGO_TARGET_DIR="$WORK_ROOT/target"
-export RUSTFLAGS="-C target-cpu=native"
+export CARGO_TARGET_DIR="$WORK_ROOT/target-znver5"
+unset CARGO_ENCODED_RUSTFLAGS
+export RUSTFLAGS="-C target-cpu=znver5"
+printf 'RUSTFLAGS=%s\nCARGO_TARGET_DIR=%s\n' "$RUSTFLAGS" "$CARGO_TARGET_DIR"
 
 kache doctor --verify
 cargo build --release --manifest-path "$WORK_ROOT/harness/Cargo.toml"

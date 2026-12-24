@@ -13,7 +13,7 @@ set -euo pipefail
 CELL="${1:?usage: run_cell.sbatch <cell_name>}"
 WORK_ROOT="/home/shinaoka/work/p253.1-strided590"
 EXPECTED_SHA="ec043fe6cc17ddce0fa8602d9e9c7be314b372b6"
-BIN="$WORK_ROOT/target/release/small_tile_590"
+BIN="$WORK_ROOT/target-znver5/release/small_tile_590"
 PIN_CPU=8
 read -r domain < /sys/devices/system/cpu/cpu8/cache/index3/shared_cpu_list
 [[ "$domain" == 8-15 ]]
