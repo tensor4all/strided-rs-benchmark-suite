@@ -1,0 +1,33 @@
+sbatch: Job 2937 to start at 2026-12-25T09:58:47 using 16 processors on nodes EVO-X2 in partition perf
+c64_3x3x4096
+sbatch: Job 2938 to start at 2026-12-25T09:58:47 using 16 processors on nodes EVO-X2 in partition perf
+f64_3x3x16384
+sbatch: Job 2939 to start at 2026-12-25T09:58:47 using 16 processors on nodes EVO-X2 in partition perf
+c64_2x2x16384
+sbatch: Job 2940 to start at 2026-12-25T09:58:47 using 16 processors on nodes EVO-X2 in partition perf
+f64_2x2x4096
+sbatch: Job 2941 to start at 2026-12-25T09:58:47 using 16 processors on nodes EVO-X2 in partition perf
+c64_2x2x4096
+sbatch: Job 2942 to start at 2026-12-25T09:58:47 using 16 processors on nodes EVO-X2 in partition perf
+f64_2x2x16384
+sbatch: Job 2943 to start at 2026-12-25T09:58:47 using 16 processors on nodes EVO-X2 in partition perf
+c64_3x3x16384
+sbatch: Job 2944 to start at 2026-12-25T09:58:47 using 16 processors on nodes EVO-X2 in partition perf
+f64_3x3x4096
+sbatch: Job 2945 to start at 2026-12-25T09:58:47 using 16 processors on nodes EVO-X2 in partition perf
+c64_8x8x16384
+sbatch: Job 2946 to start at 2026-12-25T09:58:47 using 16 processors on nodes EVO-X2 in partition perf
+f64_8x8x16384
+sbatch: Job 2947 to start at 2026-12-25T09:58:47 using 16 processors on nodes EVO-X2 in partition perf
+f64_4x4x16384
+sbatch: Job 2948 to start at 2026-12-25T09:58:47 using 16 processors on nodes EVO-X2 in partition perf
+c64_8x8x4096
+sbatch: Job 2949 to start at 2026-12-25T09:58:47 using 16 processors on nodes EVO-X2 in partition perf
+c64_4x4x16384
+sbatch: Job 2950 to start at 2026-12-25T09:58:47 using 16 processors on nodes EVO-X2 in partition perf
+f64_8x8x4096
+sbatch: Job 2951 to start at 2026-12-25T09:58:47 using 16 processors on nodes EVO-X2 in partition perf
+f64_4x4x4096
+sbatch: Job 2952 to start at 2026-12-25T09:58:47 using 16 processors on nodes EVO-X2 in partition perf
+c64_4x4x4096
+sbatch: Job 2953 to start at 2026-12-25T09:58:47 using 16 processors on nodes EVO-X2 in partition perf
