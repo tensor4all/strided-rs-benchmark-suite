@@ -59,7 +59,8 @@ In `strided-perm/src/copy.rs` (`7cf0f8cc9c1135e7c350405c91f467d86039ec31`, lines
 - `3279588` (`F1cpu`, `c18u02n1`): **FAILED** after 19 s, no rows. The CPU-pinning step stopped before either arm was built: ohtaka's `python3` is 3.6, which rejects `subprocess.check_output(..., text=True)`, and the node's `lscpu` does not give the cache columns the script parsed.
 - The attempt reported a load average of `25.96 / 29.90 / 14.66` despite `--exclusive`. The cause is not known.
 - `3280482` (`F1cpu`, `c18u05n1`, `--select-only`, script at `d7a9db17`): COMPLETED, exit 0, 18 s. Chose CPU `0` (1T) and CPUs `0-7` (8T); `index3/shared_cpu_list` is `0-3` and `4-7`; `cpu_set_check=OK`. Load at job start was `41.29 / 49.40 / 37.53` with one runnable task.
-- `3280488` (`F1cpu`, measurement, script at `d7a9db17`): submitted 2026-12-24 after a passing dry run; first seen PENDING (Resources), then PENDING with `Reason=JobHeldUser`, `Priority=0` at 23:22 JST. It does not start until released. Who held it and why is not recorded. No rows yet.
+- `3280488` (`F1cpu`, measurement, script at `d7a9db17`): submitted 2026-12-24 after a passing dry run; first seen PENDING (Resources), then PENDING with `Reason=JobHeldUser`, `Priority=0` at 23:22 JST. It does not start until released. The hold is on the owner's instruction (23:15 JST, relayed by the lead): do not release or cancel it without the owner's go. Every `ohtaka` `sbatch`, including `./submit.sh --submit` and `--select-only`, needs its own fresh approval. No rows yet.
+- Collection path after a completed run: `~/work/strided-599-ohtaka-20261224/rows.tsv` on `ohtaka` (the per-job copy is `run-<jobid>/rows.tsv` in the same directory).
 
 ## CPU selection check and load gate
 
