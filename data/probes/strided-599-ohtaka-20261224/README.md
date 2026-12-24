@@ -2,23 +2,29 @@
 
 ## Revisions (full 40-hex)
 
-- `7cf0f8cc9c1135e7c350405c91f467d86039ec31` — `tensor4all/strided-rs` Arm A (`#609` base; provisional AVX2 constants: `0.61` ns/run in-L2 extra, `3.0` ns/element beyond-L2 total, `0.090` base).
-- `6737a84f939c3ebb25950bb80b55e5a5bed713ba` — `tensor4all/strided-rs` Arm B (PR `#609` head `p770-3-rome-avx2`, does not contain `main` tips after `7cf0f8cc9c11`; provisional Rome fit constants: `1.489` ns/run in-L2 extra, `4.057` ns/element beyond-L2 total, `0.090` base).
+- `7cf0f8cc9c1135e7c350405c91f467d86039ec31` — `tensor4all/strided-rs` Arm A (`#609` base; provisional AVX2 constants: `0.61` ns/run in-L2 extra, `3.0` ns/element beyond-L2 total, `0.090` base). Current `main` is `52b9bc0c36f55bd088f44e399478bdc856f62bde` (two commits ahead: `#611` in `strided-basic` and `#614` in `strided-nn`; `strided-perm` is unchanged).
+- `6737a84f939c3ebb25950bb80b55e5a5bed713ba` — `tensor4all/strided-rs` Arm B (PR `#609` head `p770-3-rome-avx2`, does not contain `main` commits after `7cf0f8cc9c1135e7c350405c91f467d86039ec31`; provisional Rome fit constants: `1.489` ns/run in-L2 extra, `4.057` ns/element beyond-L2 total, `0.090` base).
 - `65fcb75dd6e132481bbdf359bbf546cb3cc4d4bb` — `tensor4all/strided-rs-benchmark-suite` `main` base for this campaign record.
-- `f01d41d0308d17ca3b0f9f36d2ae3ee08a08ce8b` — `tensor4all/strided-rs-benchmark-suite` PR `#69` (`result/amd-cpu/strided-599-evo2-2026-12-20.md`), reference for the 18 cell configs (`contiguous`, `strided` 1-element run, `transpose` × combined spans `{8, 32, 128, 4096, 16384, 65536}` KiB).
+- `f01d41d0308d17ca3b0f9f36d2ae3ee08a08ce8b` — `tensor4all/strided-rs-benchmark-suite` PR `#69` (`result/amd-cpu/strided-599-evo2-2026-12-20.md`), reference for one 18-cell grid (`contiguous`, `strided` 1-element run, `transpose` × combined spans `{8, 32, 128, 4096, 16384, 65536}` KiB).
+- `5f2b0ebd771aebbffd59af156e3f38de88a87c78` — `tensor4all/strided-rs-benchmark-suite` PR `#71` (`data/probes/strided-perm-costs-20261221/`), archive of ohtaka job `3270263` (`colmat-benchmark` `4eaa3e6736ecc646631b6959579268ed9c26e924` standalone untiled `probe_perm_copy`, payload sizes `{64, 256, 512 KiB, 2, 8, 32 MiB}`).
 
 ## Current status: HOLD (dry-run only; 0 jobs submitted)
 
-Two holds prevent submission until resolved:
+Three verified mismatches/holds prevent submission until resolved:
 
-1. **Missing `#69` driver source on `evo2`.** The directory `~/work/strided-599-2026-12-20/` referenced by PR `#69` (confirmed as `WorkDir` of Slurm job `512` on `2026-12-20T09:57:36` in `evo2`'s `jobcomp.log`) is no longer present on `evo2`. No `copy_into` driver was committed in `tensor4all/strided-rs-benchmark-suite`. Copying the existing driver therefore requires either a backup path for `strided-599-2026-12-20` or authorization to reconstruct the `#69` timing loop (11 blocks >= 100 ms after warm-up, preallocated buffers, output verification before timing) against `strided_perm::copy_into`.
-2. **Owner decision pending on `Exec` budget (token kind, pool size, CPU pinning).** Under `Exec::serial()`, Arm A and Arm B execute the identical serial code path on all 18 cells, making the `#599` A/B path-change criterion void.
+1. **No existing `copy_into` campaign harness in this repository (and `#69` driver source is missing).** This repository has no `scripts/ohtaka/` directory and no committed `#599` `copy_into` driver. The existing `ohtaka` scripts (`~/work/strided-perm-costs-20261221/ops/real.sbatch`, `~/work/stride599-avx2/cell.bash`) invoke `colmat-benchmark@4eaa3e6736ecc646631b6959579268ed9c26e924`'s standalone untiled `probe_perm_copy` binary, which does not link `strided-rs` or call `strided_perm::copy_into` and therefore cannot compare Arm A vs Arm B constants. Meanwhile, `benchmarks/strided_benchmarks/permute/permute.rs` runs `patterns.json` (tensor permutation patterns, not `#599`'s 18 copy-cost cells), and `evo2:~/work/strided-599-2026-12-20/` referenced by PR `#69` is no longer present on `evo2`. Running the production A/B therefore requires either a backup path for the `#69` driver or explicit authorization to add the `bench_copy_cost_599` driver calling `strided_perm::copy_into`.
+2. **Cell-grid mismatch across `#599` references.** Three 18-cell size definitions appear across the issue and archive:
+   - PR `#69` (`result/amd-cpu/strided-599-evo2-2026-12-20.md`): combined src+dst spans `{8, 32, 128, 4096, 16384, 65536}` KiB.
+   - `#599` comments `8018980267` / `8019277021`: target combined src+dst spans `{64, 256, 512 KiB, 2, 8, 32 MiB}`.
+   - PR `#71` (`data/probes/strided-perm-costs-20261221/summary.tsv`, job `3270263`): one-way payload sizes `{64, 256, 512 KiB, 2, 8, 32 MiB}` (combined spans `{128 KiB, 512 KiB, 1 MiB, 4 MiB, 16 MiB, 64 MiB}` for contiguous/transpose, 1.5× larger for stride-2 `one-element-run`).
+   Please confirm which 18-cell grid is the canonical 36-cell (`18 × 2` arms) matrix.
+3. **Owner decision pending on `Exec` budget (token kind, pool size, CPU pinning).** Verified in `strided-perm/src/copy.rs` (`7cf0f8cc9c1135e7c350405c91f467d86039ec31`, lines 127–140): the AVX2 copy-cost constants affect `copy_into` **only** via `exec.width_for(estimate, 1)` (parallel thread width selection; there is no AVX2-vs-fallback SIMD branch gated by these constants). Under `Exec::serial()`, Arm A and Arm B execute the identical serial code path on all 18 cells, making the `#599` A/B path-change criterion void.
 
 ## Slurm allocation and dry-run verification
 
-- Host / queue: ISSP System B `ohtaka`, paid 1-node CPU partition `F1cpu` (AMD EPYC 7702 Rome, AVX2, `nproc=128`, 2×64 cores).
+- Host / queue: ISSP System B `ohtaka`, paid 1-node CPU partition `F1cpu` (AMD EPYC 7702 Rome, AVX2, `nproc=128`, 2×64 cores). Note: `#599` comments mention an "F2-class CPU node", but `ohtaka` has no `F2cpu` partition (`sbatch --partition=F2cpu` fails with `Invalid partition name specified`; only `F1cpu`, `F4cpu`, `F16cpu`, `F36cpu`, `F72cpu`, `F144cpu` exist on CPU nodes, while `F2fat` is FAT nodes and excluded).
 - Resource request: `sbatch -p F1cpu -N 1 -n 1 -c 128 --exclusive --time=00:40:00` (one job only; no `F2fat`; no compute on login node; boost left as-is and recorded).
-- Dry-run check: `submit.sh --dry-run` (`sbatch --test-only`) passed on `ohtaka` (`F1cpu`, 128 CPUs, `--exclusive`, `--time=00:40:00`, estimated immediate start on `c14u18n2`; **0 jobs submitted**).
+- Dry-run check: `sbatch --test-only` passed on `ohtaka` (`F1cpu`, 128 CPUs, `--exclusive`, `--time=00:40:00`, dry-run estimate `Job 3279561` on `c14u18n2`; **0 jobs submitted**). Note: six older Dec 21 jobs (`3271507`–`3271512`, `s599-*`, pinned to `c14u18n4`) remain `PENDING (ReqNodeNotAvail)` in `F1cpu` and were left untouched.
 - Frequency observation note: On `ohtaka` `F1cpu` (verified in PR `#71` job `3270263`), `scaling_governor`, `cpufreq/boost`, and `scaling_cur_freq` sysfs entries are unavailable (`missing`), while `/proc/cpuinfo` `cpu MHz` reports per-CPU frequencies (boosted active core ~3.19–3.34 GHz vs idle cores at 1.996 GHz base). Measuring MHz on the **active pinned CPU set** (in addition to node-wide summary) before and after each arm is therefore necessary to detect >2% per-arm clock drift.
 
 ## Proposed `Exec` budget: exact `width_for` analysis on Rome EPYC 7702
