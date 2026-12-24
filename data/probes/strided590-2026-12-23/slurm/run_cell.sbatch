@@ -7,11 +7,11 @@
 #SBATCH --exclusive
 #SBATCH --time=00:05:00
 #SBATCH --job-name=strided590-cell
-#SBATCH --output=/home/shinaoka/work/strided590/logs/cell.%j.log
+#SBATCH --output=<home>/work/strided590/logs/cell.%j.log
 set -euo pipefail
 
 CELL="${1:?usage: run_cell.sbatch <cell_name>}"
-WORK_ROOT="/home/shinaoka/work/strided590"
+WORK_ROOT="<home>/work/strided590"
 EXPECTED_SHA="7cf0f8cc9c1135e7c350405c91f467d86039ec31"
 BIN="$WORK_ROOT/target/release/small_tile_590"
 PIN_CPU=8

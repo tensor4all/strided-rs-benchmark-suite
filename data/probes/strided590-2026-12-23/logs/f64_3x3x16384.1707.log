@@ -6,4 +6,4 @@ strided_rs_sha	host	measured_mhz_median	measured_mhz_min	measured_mhz_max	nproc_
 7cf0f8cc9c1135e7c350405c91f467d86039ec31	EVO-X2	2984.211	2967.566	2989.077	16	1707	f64_3x3x16384	f64	3	16384	147456	0.682164	0.303185	0.668368	0.504112	0.191741	0.653134	0.505451	0.197910	2.2500	1.0206	2.6291	0.7718	2.6361	2.5539	0.7739
 idle_check(post): worst_cpu=15 worst_busy_pct=0.67% limit=5.00%
 power_check(post): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
-CELL_OK cell=f64_3x3x16384 job=1707 sha=7cf0f8cc9c1135e7c350405c91f467d86039ec31 tsv=/home/shinaoka/work/strided590/results/f64_3x3x16384.job1707.tsv json=/home/shinaoka/work/strided590/results/f64_3x3x16384.job1707.json
+CELL_OK cell=f64_3x3x16384 job=1707 sha=7cf0f8cc9c1135e7c350405c91f467d86039ec31 tsv=<home>/work/strided590/results/f64_3x3x16384.job1707.tsv json=<home>/work/strided590/results/f64_3x3x16384.job1707.json

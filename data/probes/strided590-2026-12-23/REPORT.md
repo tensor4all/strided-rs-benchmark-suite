@@ -8,31 +8,31 @@ governor `performance`, per-CPU `boost = 0`, `scaling_max_freq = 3000000`).
 - **Library revision**: `7cf0f8cc9c1135e7c350405c91f467d86039ec31` (`tensor4all/strided-rs` `main`, pre-fix, clean checkout verified inside every Slurm job)
 - **Suite HEAD**: `f01d41d0308d17ca3b0f9f36d2ae3ee08a08ce8b` (carried in every row of both tables below and in every per-cell JSON/TSV record)
 - **Compiler & build**: `rustc 1.100.0 (0ef1bc386 2026-11-09)`, `--release`, `RUSTFLAGS="-C target-cpu=znver5"`, built inside exclusive Slurm job `1704` (`perf`, 40s, `ExitCode=0:0`)
-- **Isolation & Slurm allocation evidence**: One exclusive Slurm `perf` job per cell (`1706`–`1721`, 14–16s each, non-overlapping sequential execution, all `JobState=COMPLETED ExitCode=0:0`). Archived verbatim under `slurm/`:
+- **Isolation & Slurm allocation evidence**: One exclusive Slurm `perf` job per cell (`1706`–`1721`, 14–16s each, non-overlapping sequential execution, all `JobState=COMPLETED ExitCode=0:0`). Archived under `slurm/` (private home-directory paths redacted; see [Path Redaction](#path-redaction)):
   - `slurm/scontrol_jobs.txt`: `scontrol show job -dd` for build job `1704` and all 16 cell jobs `1706`–`1721`, confirming `Partition=perf`, `NodeList=EVO-X2`, `NumNodes=1`, `NumCPUs=16`, `CPU_IDs=0-15`, `Mem=29000M`, `OverSubscribe=NO`, `JobState=COMPLETED`, `ExitCode=0:0`.
   - `slurm/scontrol_partition_perf.txt`: `scontrol show partition perf` confirming `OverSubscribe=EXCLUSIVE` on `Nodes=EVO-X2` (`TotalCPUs=16 TotalNodes=1`).
   - `slurm/jobcomp.log`: `/var/log/slurm/jobcomp.log` completion records for `1704` and `1706`–`1721`.
-  - `slurm/build.sbatch` and `slurm/run_cell.sbatch`: exact batch scripts executed on `evo2` (both specify `#SBATCH --exclusive` and `#SBATCH --partition=perf`).
-  - `logs/*.log`: unmodified raw Slurm stdout logs confirming pre/post `performance` governor, per-CPU `boost = 0`, `scaling_max_freq = 3000000` across CPUs `0..15`, and pre/post 3-second `< 5.0%` busy idle gates on CPUs `8..15`.
+  - `slurm/build.sbatch` and `slurm/run_cell.sbatch`: batch scripts executed on `evo2` (private home-directory paths redacted; both specify `#SBATCH --exclusive` and `#SBATCH --partition=perf`).
+  - `logs/*.log`: Slurm stdout logs (private home-directory paths redacted; all power/idle/timing lines unmodified) confirming pre/post `performance` governor, per-CPU `boost = 0`, `scaling_max_freq = 3000000` across CPUs `0..15`, and pre/post 3-second `< 5.0%` busy idle gates on CPUs `8..15`.
 - **Affinity evidence & honest gap**: `slurm/run_cell.sbatch` launches the worker under `taskset -c 8` and the idle observer under `taskset -c 0` (and `slurm/build.sbatch` launches `--verify-all` under `taskset -c 8`) inside the exclusive `CPU_IDs=0-15` allocation. **However, runtime effective affinity readback (`taskset -pc`, `numactl --show`, or `/proc/<pid>/status` `Cpus_allowed_list`) was NOT captured during execution for build job `1704` or any of the 16 cell jobs (`1706`–`1721`, i.e., all 16 cells `f64_2x2x4096` through `c64_8x8x16384`).** Capturing runtime effective affinity readback for the worker and observer would require a rerun; no readback values were synthesized retroactively.
 - **Harness & calibration target vs observed block durations**: Single-cell selector derived from upstream `strided-basic/benches/small_tile_526.rs`, adding `naiveCopyT` alongside `naiveZipT`, contiguous `uninit` control, bitwise (`to_bits`) verification of all 6 strided arms before timing, and 11 timed blocks per arm with `Exec::serial()`.
   - Each arm performs a one-shot post-warmup calibration (`calibration_target_block_ms = 100`, minimum `calls = ceil(2^21 / elements)` probed once after 2 warmup calls and linearly scaled to 100 ms). **100 ms is a calibration target, not an enforced lower bound on observed block duration.**
   - Because the short initial probe ran slower than steady state on fast arms (notably contiguous `copy`), observed steady-state block durations (`calls * elements * sample_ns / 1e6`) across all 16 cells (128 cell-arms, 1408 timed blocks) span **`24.88–128.92 ms`** (`68/128` cell-arms had at least one block `< 100 ms`). The shortest median blocks are `f64_2x2x16384` `copy` (`25.14 ms`, range `24.88–48.82 ms`), `f64_4x4x4096` `copy` (`26.45 ms`, range `26.35–27.43 ms`), `c64_3x3x4096` `copy` (`62.08 ms`, range `61.92–62.15 ms`), and `c64_8x8x16384` `naiveZipT` (`72.09 ms`, range `70.88–97.36 ms`). Per-cell observed ranges are stored in `observed_block_ms` in each JSON and reproduced by `summarize.py`. Because `100 ms` is not a hard validity minimum (every block executed `>= 24.88 ms` and `>= 2.5e7` elements with tight steady-state repeatability), no cells were invalidated or re-run.
-- **Frequency sampling & corrected median aggregation**: `scaling_cur_freq` was read on CPU 8 immediately after each timed block (88 active samples per cell across 8 arms × 11 reps, archived verbatim in `samples_khz`). The raw harness binary emitted the upper median (`sorted[88/2] = sorted[44]`, 0-based) into its stdout TSV line preserved verbatim in `logs/*.log`. In `results/*.json`, `results/*.tsv`, this report, and `summarize.py`, `measured_mhz.median` is corrected to the standard even-sample median `(sorted[43] + sorted[44]) / 2 / 1000.0` (e.g. `2980.5565 MHz` for `f64_4x4x4096` job `1720`, vs `2980.695 MHz` upper median in raw `logs/f64_4x4x4096.1720.log`). `summarize.py` verifies both the corrected median in `results/` and the original upper median in untouched `logs/`. No raw timing samples, frequency samples, arm medians, or ratios were modified.
-- **Archive**: Raw per-cell JSON/TSV records (`results/`), unmodified Slurm stdout logs (`logs/`), Slurm allocation records and batch scripts (`slurm/`), and validator (`summarize.py`) are stored in this directory; the original run tree is retained on `evo2` under `~/work/strided590/`.
+- **Frequency sampling & corrected median aggregation**: `scaling_cur_freq` was read on CPU 8 immediately after each timed block (88 active samples per cell across 8 arms × 11 reps, archived verbatim in `samples_khz`). The raw harness binary emitted the upper median (`sorted[88/2] = sorted[44]`, 0-based) into its stdout TSV line preserved verbatim in `logs/*.log`. In `results/*.json`, `results/*.tsv`, this report, and `summarize.py`, `measured_mhz.median` is corrected to the standard even-sample median `(sorted[43] + sorted[44]) / 2 / 1000.0` (e.g. `2980.5565 MHz` for `f64_4x4x4096` job `1720`, vs `2980.695 MHz` upper median in raw `logs/f64_4x4x4096.1720.log`). `summarize.py` verifies both the corrected median in `results/` and the original upper median in `logs/` (whose measurement lines are unmodified). No raw timing samples, frequency samples, arm medians, or ratios were modified.
+- **Archive**: Raw per-cell JSON/TSV records (`results/`), Slurm stdout logs (`logs/`, home-directory paths redacted), Slurm allocation records and batch scripts (`slurm/`, home-directory paths redacted), and validator (`summarize.py`) are stored in this directory; the original run tree is retained on `evo2` under `<home>/work/strided590/`.
 
 ## Slurm Submission Lines
 
 ```bash
 # Exclusive build job (submitted as job 1704):
 sbatch --parsable --partition=perf --nodes=1 --ntasks=1 --cpus-per-task=16 --mem=29000M --exclusive --time=00:10:00 \
-  --job-name=strided590-build --output=/home/shinaoka/work/strided590/logs/build.%j.log \
-  /home/shinaoka/work/strided590/build.sbatch
+  --job-name=strided590-build --output=<home>/work/strided590/logs/build.%j.log \
+  <home>/work/strided590/build.sbatch
 
 # Exclusive single-cell measurement jobs (submitted as jobs 1706..1721):
 sbatch --parsable --dependency=afterok:1704 --partition=perf --nodes=1 --ntasks=1 --cpus-per-task=16 --mem=29000M --exclusive --time=00:05:00 \
-  --job-name=strided590-<CELL> --output=/home/shinaoka/work/strided590/logs/<CELL>.%j.log \
-  /home/shinaoka/work/strided590/run_cell.sbatch <CELL>
+  --job-name=strided590-<CELL> --output=<home>/work/strided590/logs/<CELL>.%j.log \
+  <home>/work/strided590/run_cell.sbatch <CELL>
 ```
 
 ## Measured Values (ns/element, median of 11 timed blocks; 100 ms calibration target, observed 24.9–128.9 ms, `Exec::serial()`)
@@ -82,3 +82,13 @@ sbatch --parsable --dependency=afterok:1704 --partition=perf --nodes=1 --ntasks=
 - **vs contiguous (~2x target on `n = 2..4`, `B >= 4096`)**: `f64` exceeds 2x on every `n = 2..4` row (`zipT/zip` `2.09x–3.58x`, `copyT/copy` `2.63x–4.83x`). `c64` `zipT/zip` is within ~2x (`1.46x–2.14x`), while `copyT/copy` exceeds 2x at `B = 4096` for `n = 2` (`2.74x`) and `n = 3` (`2.57x`).
 - **vs naive pointer loop (`< 1.00x` beats naive)**: `zipT` is slower than `naiveZipT` on `c64` `n = 3, 4` (`1.19x–1.63x`), `f64` `n = 4` (`1.34x–1.40x`), and `f64_3x3x16384` (`1.02x`). `copyT`/`uninitT` beat `naiveCopyT` on `n = 2, 3` (`0.40x–0.77x`), tie on `c64 n = 4` (`0.98x–1.01x`), and slightly beat naive on `f64 n = 4` (`0.83x–0.92x`).
 - **`n = 8`**: `zipT` is `1.39x–2.66x` slower than `naiveZipT` on `[8,8,4096]` and `f64 [8,8,16384]`; `copyT`/`uninitT` are `1.69x–2.15x` slower than `naiveCopyT` across all `n = 8` cells.
+
+## Path Redaction
+
+To avoid publishing private home-directory paths, every private home-directory prefix (both absolute and tilde forms) in the archived text files was replaced consistently with the single placeholder `<home>` across the following 22 files:
+
+- `REPORT.md`
+- `logs/build.1704.log` and all 16 cell logs (`logs/*.log`)
+- `slurm/build.sbatch`, `slurm/run_cell.sbatch`, `slurm/scontrol_jobs.txt`, and `slurm/jobcomp.log`
+
+No measurement data changed: all `results/*.json` and `results/*.tsv` files, the Values and Ratios tables above, embedded stdout statistics in `logs/*.log`, sample arrays, medians, ratios, Slurm job IDs, timestamps, and durations are untouched.

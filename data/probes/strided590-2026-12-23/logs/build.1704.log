@@ -3,11 +3,11 @@
 rustc 1.100.0 (0ef1bc386 2026-11-09)
 cargo 1.100.0 (3acc79c0c 2026-11-05)
 nproc --all: 16
-Cloning into '/home/shinaoka/work/strided590/strided-rs'...
+Cloning into '<home>/work/strided590/strided-rs'...
 HEAD is now at 7cf0f8c perf(perm): calibrate AVX-512 copy-cost constants from EVO-X2 fit (#606)
 strided_rs_sha: 7cf0f8cc9c1135e7c350405c91f467d86039ec31 (clean)
 warning: `package.homepage` is redundant with `package.repository`
-  --> /home/shinaoka/work/strided590/strided-rs/strided-basic/Cargo.toml:10:12
+  --> <home>/work/strided590/strided-rs/strided-basic/Cargo.toml:10:12
    |
  7 | repository.workspace = true
    | ----------
@@ -38,13 +38,13 @@ warning: `strided-basic` (manifest) generated 1 warning
    Compiling raw-cpuid v11.6.0
    Compiling num-complex v0.4.6
    Compiling syn v2.0.119
-   Compiling strided-traits v0.19.2 (/home/shinaoka/work/strided590/strided-rs/strided-traits)
+   Compiling strided-traits v0.19.2 (<home>/work/strided590/strided-rs/strided-traits)
    Compiling thiserror-impl v1.0.69
    Compiling threadteam v0.7.4
-   Compiling strided-view v0.19.2 (/home/shinaoka/work/strided590/strided-rs/strided-view)
-   Compiling strided-perm v0.19.2 (/home/shinaoka/work/strided590/strided-rs/strided-perm)
-   Compiling strided-basic v0.19.2 (/home/shinaoka/work/strided590/strided-rs/strided-basic)
-   Compiling small_tile_590 v0.1.0 (/home/shinaoka/work/strided590/harness)
+   Compiling strided-view v0.19.2 (<home>/work/strided590/strided-rs/strided-view)
+   Compiling strided-perm v0.19.2 (<home>/work/strided590/strided-rs/strided-perm)
+   Compiling strided-basic v0.19.2 (<home>/work/strided590/strided-rs/strided-basic)
+   Compiling small_tile_590 v0.1.0 (<home>/work/strided590/harness)
     Finished `release` profile [optimized + debuginfo] target(s) in 40.45s
 === verify all cells ===
 VERIFY_OK cell=f64_2x2x4096 dtype=f64 shape=[2,2,4096] elements=16384
@@ -80,4 +80,4 @@ f64_8x8x4096
 c64_8x8x4096
 f64_8x8x16384
 c64_8x8x16384
-BUILD_OK sha=7cf0f8cc9c1135e7c350405c91f467d86039ec31 job=1704 bin=/home/shinaoka/work/strided590/target/release/small_tile_590
+BUILD_OK sha=7cf0f8cc9c1135e7c350405c91f467d86039ec31 job=1704 bin=<home>/work/strided590/target/release/small_tile_590

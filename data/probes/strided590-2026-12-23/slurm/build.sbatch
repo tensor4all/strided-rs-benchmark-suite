@@ -7,13 +7,13 @@
 #SBATCH --exclusive
 #SBATCH --time=00:10:00
 #SBATCH --job-name=strided590-build
-#SBATCH --output=/home/shinaoka/work/strided590/logs/build.%j.log
+#SBATCH --output=<home>/work/strided590/logs/build.%j.log
 set -euo pipefail
 
-export PATH="/home/shinaoka/.cargo/bin:$PATH"
-WORK_ROOT="/home/shinaoka/work/strided590"
+export PATH="<home>/.cargo/bin:$PATH"
+WORK_ROOT="<home>/work/strided590"
 EXPECTED_SHA="7cf0f8cc9c1135e7c350405c91f467d86039ec31"
-SRC_CACHE="/home/shinaoka/work/p225.1-strided-590/strided-rs"
+SRC_CACHE="<home>/work/p225.1-strided-590/strided-rs"
 
 mkdir -p "$WORK_ROOT/logs" "$WORK_ROOT/results"
 
