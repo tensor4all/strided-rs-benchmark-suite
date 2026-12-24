@@ -3,12 +3,14 @@
 #
 # Usage:
 #   ./submit.sh --dry-run
-#   DRIVER_DIR=... EXEC_KIND=team EXEC_BUDGET=4 PIN_CPUS=0-3 ./submit.sh --submit
+#   ./submit.sh --submit
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SBATCH_SCRIPT="$HERE/run_ab.sbatch"
+DRIVER_DIR="${DRIVER_DIR:-$HERE/driver}"
 CAMPAIGN_ROOT="${CAMPAIGN_ROOT:-$HOME/work/strided-599-ohtaka-20261224}"
+STRIDED_REPO="${STRIDED_REPO:-$CAMPAIGN_ROOT/strided-rs}"
 MODE="dry-run"
 
 case "${1:-}" in
@@ -19,6 +21,11 @@ case "${1:-}" in
         exit 2
         ;;
 esac
+
+if [[ ! -f "$DRIVER_DIR/Cargo.toml" ]]; then
+    echo "Refusing to proceed: DRIVER_DIR missing Cargo.toml: $DRIVER_DIR" >&2
+    exit 2
+fi
 
 mkdir -p "$CAMPAIGN_ROOT/logs"
 
@@ -39,17 +46,12 @@ echo "=== DRY RUN (sbatch --test-only) ==="
 sbatch --test-only "${COMMON_ARGS[@]}" "$SBATCH_SCRIPT"
 
 if [[ "$MODE" == "dry-run" ]]; then
-    echo "Dry run passed. Not submitting (pass --submit only after holds are cleared)."
+    echo "Dry run passed. Pass --submit to submit the single F1cpu job."
     exit 0
-fi
-
-if [[ -z "${DRIVER_DIR:-}" || -z "${EXEC_KIND:-}" || -z "${EXEC_BUDGET:-}" || -z "${PIN_CPUS:-}" ]]; then
-    echo "Refusing to submit: set DRIVER_DIR, EXEC_KIND, EXEC_BUDGET, and PIN_CPUS first." >&2
-    exit 2
 fi
 
 echo "=== SUBMIT (one exclusive F1cpu job, <= 40 min) ==="
 sbatch --parsable \
-    --export="ALL,CAMPAIGN_ROOT=$CAMPAIGN_ROOT,DRIVER_DIR=$DRIVER_DIR,EXEC_KIND=$EXEC_KIND,EXEC_BUDGET=$EXEC_BUDGET,PIN_CPUS=$PIN_CPUS" \
+    --export="ALL,CAMPAIGN_ROOT=$CAMPAIGN_ROOT,DRIVER_DIR=$DRIVER_DIR,STRIDED_REPO=$STRIDED_REPO" \
     "${COMMON_ARGS[@]}" \
     "$SBATCH_SCRIPT"

@@ -1,1 +1,1 @@
-strided_rs_sha	arm	copy_layout	target_kib	span_bytes	elements	exec_kind	exec_budget	selected_width	median_ns	ns_per_element	host	partition	nproc	active_mhz_before	active_mhz_after	boost_state	governor	branch_note
+strided_rs_sha	stage	arm	copy_layout	target_kib	span_bytes	elements	exec_kind	exec_budget	width_for_1t	width_for_8t	iters_per_block	median_ns	ns_per_element	host	partition	nproc	pin_cpus	active_mhz_before	active_mhz_after	block_mhz_samples	boost_state	governor	branch_note
