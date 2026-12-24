@@ -5,7 +5,7 @@ transposed `[n, n, B]` zip and copy acceptance rows from closed `#526`) on
 `evo2` (`EVO-X2`, AMD Ryzen AI MAX+ 395, Zen 5, `nproc --all = 16`, SMT off,
 governor `performance`, per-CPU `boost = 0`, `scaling_max_freq = 3000000`).
 
-- **Library revision**: `7cf0f8cc9c1135e7c350405c91f467d86039ec31` (`tensor4all/strided-rs` `main`, pre-fix, clean checkout verified inside every Slurm job)
+- **Library revision**: `7cf0f8cc9c1135e7c350405c91f467d86039ec31` (`tensor4all/strided-rs` `main`, pre-fix; build job `1704` verified the pinned revision and a clean tracked checkout via `git status --porcelain --untracked-files=no`, and each cell job `1706`–`1721` verified the pinned revision via `git rev-parse HEAD`)
 - **Suite HEAD**: `f01d41d0308d17ca3b0f9f36d2ae3ee08a08ce8b` (carried in every row of both tables below and in every per-cell JSON/TSV record)
 - **Compiler & build**: `rustc 1.100.0 (0ef1bc386 2026-11-09)`, `--release`, `RUSTFLAGS="-C target-cpu=znver5"`, built inside exclusive Slurm job `1704` (`perf`, 40s, `ExitCode=0:0`)
 - **Isolation & Slurm allocation evidence**: One exclusive Slurm `perf` job per cell (`1706`–`1721`, 14–16s each, non-overlapping sequential execution, all `JobState=COMPLETED ExitCode=0:0`). Archived under `slurm/` (private home-directory paths redacted; see [Path Redaction](#path-redaction)):
