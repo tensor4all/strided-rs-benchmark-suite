@@ -91,6 +91,8 @@ In `strided-perm/src/copy.rs` (`7cf0f8cc9c1135e7c350405c91f467d86039ec31`, lines
 | `strided-65536` | `8→8` | 1.001928 | 0.990863 | 0.9890 | 3337.6/3341.7/3341.3 | 3341.3/3341.4/3341.4 |
 | `transpose-65536` | `8→8` | 0.983329 | 0.975389 | 0.9919 | 3338.6/3340.2/3340.6 | 3337.1/3342.8/3342.3 |
 
+These are **not verified boost-off measurements** and must not be compared with verified boost-off rows. Boost and governor are both recorded as `missing` because ohtaka does not expose their sysfs entries. On the two regression cells, the median sampled frequency was about 3342 MHz for Arm B versus 1996 MHz for Arm A.
+
 ## CPU selection check and load gate
 
 - `./submit.sh --select-only` does a `sbatch --test-only` dry run, then submits a job (≤ 5 min) that prints job facts, the selected CPU sets and the load average, without building or timing.
