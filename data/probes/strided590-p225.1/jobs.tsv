@@ -1,0 +1,3 @@
+role	rev_tag	strided_rs_sha	cell	job_id	dependency	time_limit
+build	both	63af0618df326cd4f215a024ed56a14503056d89,432135cab1c1132f2e8e77591a12de5094880a89	all	3787	-	00:05:00
+pilot	main-63af0618	63af0618df326cd4f215a024ed56a14503056d89	c64_8x8x4096	3788	afterok:3787	00:02:00
