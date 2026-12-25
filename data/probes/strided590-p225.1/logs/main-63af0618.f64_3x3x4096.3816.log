@@ -1,0 +1,11 @@
+pid 2278021's current affinity list: 0-15
+pid 2278021's new affinity list: 0-7
+=== strided590 p225.1b rev=main-63af0618 cell=f64_3x3x4096 job=3816 host=EVO-X2 ===
+2026-12-26T00:45:03+09:00
+power_check(pre): OK host=EVO-X2 nproc=16 smt=off governor=performance boost=0 max_freq=3000000
+idle_check(pre): worst_cpu=15 worst_busy_pct=0.67% limit=5.00%
+pid 2278132's current affinity list: 8
+strided_rs_sha	host	measured_mhz_median	measured_mhz_min	measured_mhz_max	nproc_all	job_id	cell	dtype	n	batch	elements	zipT_ns	zip_ns	naiveZipT_ns	copyT_ns	copy_ns	naiveCopyT_ns	uninitT_ns	uninit_ns	zipT_over_zip	zipT_over_naiveZipT	copyT_over_copy	copyT_over_naiveCopyT	uninitT_over_copy	uninitT_over_uninit	uninitT_over_naiveCopyT
+63af0618df326cd4f215a024ed56a14503056d89	EVO-X2	2979.525	2967.875	2983.096	16	3816	f64_3x3x4096	f64	3	4096	36864	0.203313	0.198240	0.616209	0.102460	0.086069	0.539847	0.109781	0.093365	1.0256	0.3299	1.1904	0.1898	1.2755	1.1758	0.2034
+idle_check(post): worst_cpu=15 worst_busy_pct=8.67% limit=5.00%
+ERROR: idle_check(post) exceeded 5.0% busy ceiling
