@@ -77,8 +77,8 @@ Each cell ran as a separate `sbatch --exclusive` job on partition `perf` pinned 
 
 All refused jobs passed `power_check(pre)` and `idle_check(pre)`, completed all 11 reps × 8 arms (88 MHz samples) pinned to CPU 8, and then tripped `idle_check(post)` on CPU 15 (`> 5.00%` busy over 3 s) after the benchmark binary had exited.
 
-| Revision | Host | nproc | Measured MHz median [min, max] | Samples | Pre-idle (worst CPU, busy%) | Post-idle (worst CPU, busy%) | Job | Cell | zipT | zip | naiveZipT | copyT | copy | naiveCopyT | uninitT | uninit |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 2980.128 [2975.819, 2984.856] | 88 | cpu15 0.34% | cpu15 5.33% | 3814 | `f64_2x2x16384` | 0.283806 | 0.281793 | 0.905690 | 0.151154 | 0.202436 | 0.780657 | 0.151941 | 0.146135 |
-| `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 2979.525 [2967.875, 2983.096] | 88 | cpu15 0.67% | cpu15 8.67% | 3816 | `f64_3x3x4096` | 0.203313 | 0.198240 | 0.616209 | 0.102460 | 0.086069 | 0.539847 | 0.109781 | 0.093365 |
-| `432135cab1c1132f2e8e77591a12de5094880a89` | EVO-X2 | 16 | 2978.528 [2966.242, 2993.947] | 88 | cpu8 0.00% | cpu15 6.08% | 3836 | `c64_4x4x16384` | 0.619176 | 0.526647 | 0.694999 | 0.479824 | 0.355852 | 0.715492 | 0.490033 | 0.367398 |
+| Revision | Host | nproc | Measured MHz median [min, max] | Samples | Pre-idle (worst CPU, busy%) | Post-idle (worst CPU, busy%) | Status | Job | Cell | zipT | zip | naiveZipT | copyT | copy | naiveCopyT | uninitT | uninit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 2980.128 [2975.819, 2984.856] | 88 | cpu15 0.34% | cpu15 5.33% | idle_check(post) refused; repeated once as job 3907 | 3814 | `f64_2x2x16384` | 0.283806 | 0.281793 | 0.905690 | 0.151154 | 0.202436 | 0.780657 | 0.151941 | 0.146135 |
+| `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 2979.525 [2967.875, 2983.096] | 88 | cpu15 0.67% | cpu15 8.67% | idle_check(post) refused, not retried | 3816 | `f64_3x3x4096` | 0.203313 | 0.198240 | 0.616209 | 0.102460 | 0.086069 | 0.539847 | 0.109781 | 0.093365 |
+| `432135cab1c1132f2e8e77591a12de5094880a89` | EVO-X2 | 16 | 2978.528 [2966.242, 2993.947] | 88 | cpu8 0.00% | cpu15 6.08% | idle_check(post) refused, not retried | 3836 | `c64_4x4x16384` | 0.619176 | 0.526647 | 0.694999 | 0.479824 | 0.355852 | 0.715492 | 0.490033 | 0.367398 |
