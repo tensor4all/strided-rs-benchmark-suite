@@ -58,9 +58,38 @@ In `strided-perm/src/copy.rs` (`7cf0f8cc9c1135e7c350405c91f467d86039ec31`, lines
 
 - `3279588` (`F1cpu`, `c18u02n1`): **FAILED** after 19 s, no rows. The CPU-pinning step stopped before either arm was built: ohtaka's `python3` is 3.6, which rejects `subprocess.check_output(..., text=True)`, and the node's `lscpu` does not give the cache columns the script parsed.
 - The attempt reported a load average of `25.96 / 29.90 / 14.66` despite `--exclusive`. The cause is not known.
-- `3280482` (`F1cpu`, `c18u05n1`, `--select-only`, script at `d7a9db17`): COMPLETED, exit 0, 18 s. Chose CPU `0` (1T) and CPUs `0-7` (8T); `index3/shared_cpu_list` is `0-3` and `4-7`; `cpu_set_check=OK`. Load at job start was `41.29 / 49.40 / 37.53` with one runnable task.
-- `3280488` (`F1cpu`, measurement, script at `d7a9db17`): submitted 2026-12-24 after a passing dry run; **held by the owner** (`JobHeldUser`, priority 0; hold instruction written 23:15 JST, relayed by the lead). It is released only on the owner's word; do not release or cancel it otherwise. Every `ohtaka` `sbatch`, including `./submit.sh --submit` and `--select-only`, needs its own fresh approval. No rows yet.
-- Collection path after a completed run: `~/work/strided-599-ohtaka-20261224/rows.tsv` on `ohtaka` (the per-job copy is `run-<jobid>/rows.tsv` in the same directory).
+- `3280482` (`F1cpu`, `c18u05n1`, `--select-only`, script at `d7a9db1f1dec0986de1c1e4b9341982c070fe972`): COMPLETED, exit 0, 18 s. Chose CPU `0` (1T) and CPUs `0-7` (8T); `index3/shared_cpu_list` is `0-3` and `4-7`; `cpu_set_check=OK`. Load at job start was `41.29 / 49.40 / 37.53` with one runnable task.
+- `3280488` (`F1cpu`, `c18u04n3`, measurement, script at `d7a9db1f1dec0986de1c1e4b9341982c070fe972`): **COMPLETED**, exit `0:0`, elapsed `00:06:22` (`2026-12-25T11:13:38`–`11:20:00` JST). **72/72 rows** recorded (36 `stage1_1t` + 36 `stage2_8t`, 0 missing). Copied verbatim from `ohtaka:~/work/strided-599-ohtaka-20261224/run-3280488/rows.tsv` (SHA-256 `1e05539d2172e0dcac9fa0c0684636d8d379540e0cb0c9101a4f82bd9f9a30ff`).
+
+## Job 3280488 results
+
+- **Hardware / environment**: `c18u04n3` (`F1cpu`, exclusive), 2× AMD EPYC 7702 64-Core Processor, SMT off, `nproc=128`, `-C target-cpu=znver2`, `rustc 1.99.1 (58cf8f9c3 2026-10-13)`, `boost_state=missing` / `governor=missing` (not exposed on `ohtaka`). Post-build load gate settled from `load1=22.15` to `0.93` before Stage 1 timing.
+- **Arms**:
+  - `arm-a` (base `0.61` / `3.0`): `7cf0f8cc9c1135e7c350405c91f467d86039ec31` (`strided-perm` identical to `main` `52b9bc0c36f55bd088f44e399478bdc856f62bde`)
+  - `arm-b` (PR `#609` head `p770-3-rome-avx2`, `1.489` / `4.057`): `6737a84f939c3ebb25950bb80b55e5a5bed713ba`
+- **Stage 1 (`stage1_1t`, 1T serial, CPU `0`) Arm A fit** (fixed AVX2 base `0.090` ns/elem): `shared` `in_l2_extra=0.667207`, `beyond_l2_total=1.680772` (`strided`: `0.717870`/`0.932572`; `transpose`: `0.616544`/`2.428972`).
+- **Stage 2 (`stage2_8t`, 8T `Team(8)`, CPUs `0-7`) outcome**: `arm-b` widens dispatch on exactly two cells — **`strided-128`** (`w8` `1→7`, `B/A = 1.2619`) and **`transpose-128`** (`w8` `3→8`, `B/A = 1.3081`) — **both regressions**.
+
+| Cell (`layout-KiB`) | `w8` (A→B) | A `ns/elem` | B `ns/elem` | `B/A` | A MHz (`bef/aft/med`) | B MHz (`bef/aft/med`) |
+| --- | --- | ---: | ---: | ---: | --- | --- |
+| `contiguous-8` | `1→1` | 0.356684 | 0.347391 | 0.9739 | 1996.3/1996.3/1996.3 | 1996.3/1996.3/1996.3 |
+| `strided-8` | `1→1` | 1.387970 | 1.410111 | 1.0160 | 1996.3/1996.3/1996.3 | 1996.3/1996.3/1996.3 |
+| `transpose-8` | `1→1` | 1.078927 | 1.117051 | 1.0353 | 1996.3/1996.3/1996.3 | 1996.3/1996.3/1996.3 |
+| `contiguous-32` | `1→1` | 0.200266 | 0.191429 | 0.9559 | 1996.3/1996.3/1996.3 | 1996.3/1996.3/1996.3 |
+| `strided-32` | `1→1` | 0.639093 | 0.639037 | 0.9999 | 1996.3/1996.3/1996.3 | 1996.3/1996.3/1996.3 |
+| `transpose-32` | `1→1` | 0.585457 | 0.591640 | 1.0106 | 1996.3/1996.3/1996.3 | 1996.3/1996.3/1996.3 |
+| `contiguous-128` | `1→1` | 0.175373 | 0.171455 | 0.9777 | 1996.3/1996.3/1996.3 | 1996.3/1996.3/1996.3 |
+| **`strided-128`** | **`1→7`** | 0.429346 | 0.541780 | **1.2619** | 1996.3/1996.3/1996.3 | 1996.3/3342.2/3342.3 |
+| **`transpose-128`** | **`3→8`** | 0.402960 | 0.527094 | **1.3081** | 1996.3/1996.3/1996.3 | 1996.3/3341.2/3341.0 |
+| `contiguous-4096` | `8→8` | 0.030512 | 0.031417 | 1.0297 | 1996.3/3333.1/3327.0 | 3340.0/3332.2/3332.5 |
+| `strided-4096` | `8→8` | 0.094818 | 0.093667 | 0.9879 | 3330.0/3337.4/3337.3 | 3332.9/3335.7/3336.0 |
+| `transpose-4096` | `8→8` | 0.264407 | 0.254621 | 0.9630 | 3340.4/3340.7/3339.9 | 3335.8/3337.6/3337.6 |
+| `contiguous-16384` | `8→8` | 0.035532 | 0.034313 | 0.9657 | 3337.9/3337.3/3336.4 | 3340.7/3337.0/3338.4 |
+| `strided-16384` | `8→8` | 0.083609 | 0.082457 | 0.9862 | 3333.2/3332.7/3332.9 | 3339.2/3340.3/3339.5 |
+| `transpose-16384` | `8→8` | 0.344312 | 0.345423 | 1.0032 | 3340.5/3340.3/3340.3 | 3340.7/3342.7/3342.3 |
+| `contiguous-65536` | `8→8` | 0.726602 | 0.724787 | 0.9975 | 3337.5/3339.9/3339.7 | 3342.4/3342.4/3341.6 |
+| `strided-65536` | `8→8` | 1.001928 | 0.990863 | 0.9890 | 3337.6/3341.7/3341.3 | 3341.3/3341.4/3341.4 |
+| `transpose-65536` | `8→8` | 0.983329 | 0.975389 | 0.9919 | 3338.6/3340.2/3340.6 | 3337.1/3342.8/3342.3 |
 
 ## CPU selection check and load gate
 
@@ -73,4 +102,4 @@ In `strided-perm/src/copy.rs` (`7cf0f8cc9c1135e7c350405c91f467d86039ec31`, lines
 - `driver/Cargo.toml`, `driver/src/main.rs` — reconstructed `#69` `bench_copy_cost_599` driver (`strided_perm::copy_into`, `parallel` feature enabled).
 - `run_ab.sbatch` — single exclusive `F1cpu` two-stage job script (`1T` calibration + `8T` 1-CCD `Team(8)` A/B comparison).
 - `submit.sh` — dry-run-first submit wrapper (`sbatch --test-only` before `sbatch --parsable`).
-- `rows.tsv` — schema-checked row file (populated with measured rows after the submitted job completes).
+- `rows.tsv` — 72 measured rows from job `3280488` (1 header + 36 `stage1_1t` + 36 `stage2_8t`, including per-row `active_mhz_before`, `active_mhz_after`, and 11 `block_mhz_samples`).
