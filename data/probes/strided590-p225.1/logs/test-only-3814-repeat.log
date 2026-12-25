@@ -1,0 +1,2 @@
+$ sbatch --test-only --partition=perf --exclusive --time=00:03:00 --job-name=strided590-f64_2x2x16384 --output=/home/shinaoka/work/strided590/p225.1b/logs/main-63af0618.f64_2x2x16384.%j.log /home/shinaoka/work/strided590/p225.1b/run_cell.sbatch main-63af0618 63af0618df326cd4f215a024ed56a14503056d89 f64_2x2x16384
+sbatch: Job 3906 to start at 2026-12-26T02:53:21 using 16 processors on nodes EVO-X2 in partition perf
