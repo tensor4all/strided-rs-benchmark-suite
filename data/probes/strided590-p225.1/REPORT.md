@@ -12,9 +12,9 @@ Each cell ran as a separate `sbatch --exclusive` job on partition `perf` pinned 
 
 ## Campaign status & idle-check outcomes
 
-- Clean passing cells (`CELL_OK`, pre/post power and idle checks passed): **14/16** for `main-63af0618`, **15/16** for `postfix-432135ca` (**29/32** total).
-- Single repeat of job `3814` (`main-63af0618`, `f64_2x2x16384`): **job `3907` submitted** after dry run ([`test-only-3814-repeat.log`](logs/test-only-3814-repeat.log)) and currently **PENDING** in `perf` queue on `EVO-X2` behind running `bench` job `3777` and queued `perf` job `3904`. Its result will be added once it completes.
-- Two other cells in the initial `p225.1b` chain (`3816` and `3836`) also failed `idle_check(post)` (exit 75, `worst_cpu=15`) and were **not** retried because the owner instructed repeating only job `3814` once. All refused jobs are excluded from the clean tables and recorded separately below.
+- Clean passing cells (`CELL_OK`, pre/post power and idle checks passed): **15/16** for `main-63af0618`, **15/16** for `postfix-432135ca` (**30/32** total).
+- Single repeat of job `3814` (`main-63af0618`, `f64_2x2x16384`): job **`3907`** ran after the dry run ([`test-only-3814-repeat.log`](logs/test-only-3814-repeat.log)) and **COMPLETED** (`ExitCode=0:0`) with `CELL_OK` (`power_check` pre/post OK, `idle_check(pre)` worst cpu15 1.33%, `idle_check(post)` worst cpu15 0.67%). Its log and result files are archived at [`logs/main-63af0618.f64_2x2x16384.3907.log`](logs/main-63af0618.f64_2x2x16384.3907.log) and [`results/main-63af0618/f64_2x2x16384.job3907.tsv`](results/main-63af0618/f64_2x2x16384.job3907.tsv); its clean row is included in the main and ratio tables below.
+- Two other cells in the initial `p225.1b` chain (`3816` and `3836`) also failed `idle_check(post)` (exit 75, `worst_cpu=15`) and were **not** retried because the owner instructed repeating only job `3814` once. All three refused runs are excluded from the clean tables and recorded separately below.
 
 ## Median ns/element — `main-63af0618` (`63af0618df326cd4f215a024ed56a14503056d89`, clean `CELL_OK` rows)
 
@@ -25,6 +25,7 @@ Each cell ran as a separate `sbatch --exclusive` job on partition `perf` pinned 
 | `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 2980.520 [2974.720, 2992.099] | 3811 | `c64_2x2x16384` | 0.623668 | 0.610225 | 1.075575 | 0.392325 | 0.377530 | 1.155281 | 0.391693 | 0.386084 |
 | `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 2980.119 [2976.939, 2983.079] | 3812 | `f64_2x2x4096` | 0.175562 | 0.160080 | 0.896820 | 0.122504 | 0.088036 | 0.782134 | 0.124803 | 0.125975 |
 | `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 2980.063 [2969.925, 2982.537] | 3813 | `c64_2x2x4096` | 0.411339 | 0.408719 | 1.012489 | 0.192881 | 0.172504 | 1.147912 | 0.193769 | 0.188770 |
+| `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 2979.687 [2976.964, 2983.210] | 3907 | `f64_2x2x16384` | 0.284009 | 0.278915 | 0.902493 | 0.151230 | 0.111978 | 0.773555 | 0.154773 | 0.146739 |
 | `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 2977.452 [2964.714, 2989.134] | 3815 | `c64_3x3x16384` | 0.540165 | 0.557093 | 0.754872 | 0.366021 | 0.396154 | 0.810950 | 0.367620 | 0.394584 |
 | `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 2979.651 [2965.928, 2990.118] | 3817 | `c64_8x8x16384` | 1.284937 | 0.779751 | 2.970088 | 0.605412 | 0.432187 | 0.636947 | 0.607464 | 0.434220 |
 | `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 2978.572 [2974.006, 2990.020] | 3818 | `f64_8x8x16384` | 0.398284 | 0.280709 | 0.713515 | 0.220099 | 0.176531 | 0.518416 | 0.222923 | 0.176594 |
@@ -64,6 +65,7 @@ Each cell ran as a separate `sbatch --exclusive` job on partition `perf` pinned 
 | `432135cab1c1132f2e8e77591a12de5094880a89` | `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 3826/3811 | `c64_2x2x16384` | 0.994 | 1.008 | 1.139 | 0.998 | 1.001 | 1.023 | 1.004 | 0.999 |
 | `432135cab1c1132f2e8e77591a12de5094880a89` | `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 3827/3812 | `f64_2x2x4096` | 0.996 | 0.994 | 1.009 | 1.000 | 0.997 | 1.098 | 1.012 | 1.009 |
 | `432135cab1c1132f2e8e77591a12de5094880a89` | `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 3828/3813 | `c64_2x2x4096` | 0.720 | 0.713 | 1.114 | 1.000 | 1.001 | 1.025 | 1.011 | 1.007 |
+| `432135cab1c1132f2e8e77591a12de5094880a89` | `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 3829/3907 | `f64_2x2x16384` | 0.994 | 0.994 | 1.004 | 0.963 | 0.931 | 1.110 | 0.966 | 0.950 |
 | `432135cab1c1132f2e8e77591a12de5094880a89` | `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 3830/3815 | `c64_3x3x16384` | 1.102 | 0.946 | 1.067 | 1.001 | 0.949 | 1.071 | 1.187 | 1.011 |
 | `432135cab1c1132f2e8e77591a12de5094880a89` | `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 3832/3817 | `c64_8x8x16384` | 0.963 | 0.984 | 0.966 | 1.024 | 1.007 | 1.004 | 1.012 | 0.986 |
 | `432135cab1c1132f2e8e77591a12de5094880a89` | `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 3833/3818 | `f64_8x8x16384` | 0.989 | 0.991 | 1.000 | 1.015 | 0.990 | 1.069 | 1.002 | 0.987 |
@@ -79,6 +81,6 @@ All refused jobs passed `power_check(pre)` and `idle_check(pre)`, completed all 
 
 | Revision | Host | nproc | Measured MHz median [min, max] | Samples | Pre-idle (worst CPU, busy%) | Post-idle (worst CPU, busy%) | Status | Job | Cell | zipT | zip | naiveZipT | copyT | copy | naiveCopyT | uninitT | uninit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 2980.128 [2975.819, 2984.856] | 88 | cpu15 0.34% | cpu15 5.33% | idle_check(post) refused; repeated once as job 3907 | 3814 | `f64_2x2x16384` | 0.283806 | 0.281793 | 0.905690 | 0.151154 | 0.202436 | 0.780657 | 0.151941 | 0.146135 |
+| `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 2980.128 [2975.819, 2984.856] | 88 | cpu15 0.34% | cpu15 5.33% | idle_check(post) refused; repeated once as job 3907 (CELL_OK) | 3814 | `f64_2x2x16384` | 0.283806 | 0.281793 | 0.905690 | 0.151154 | 0.202436 | 0.780657 | 0.151941 | 0.146135 |
 | `63af0618df326cd4f215a024ed56a14503056d89` | EVO-X2 | 16 | 2979.525 [2967.875, 2983.096] | 88 | cpu15 0.67% | cpu15 8.67% | idle_check(post) refused, not retried | 3816 | `f64_3x3x4096` | 0.203313 | 0.198240 | 0.616209 | 0.102460 | 0.086069 | 0.539847 | 0.109781 | 0.093365 |
 | `432135cab1c1132f2e8e77591a12de5094880a89` | EVO-X2 | 16 | 2978.528 [2966.242, 2993.947] | 88 | cpu8 0.00% | cpu15 6.08% | idle_check(post) refused, not retried | 3836 | `c64_4x4x16384` | 0.619176 | 0.526647 | 0.694999 | 0.479824 | 0.355852 | 0.715492 | 0.490033 | 0.367398 |
