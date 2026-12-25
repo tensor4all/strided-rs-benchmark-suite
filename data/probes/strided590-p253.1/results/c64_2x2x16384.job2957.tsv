@@ -1,0 +1,2 @@
+strided_rs_sha	host	measured_mhz_median	measured_mhz_min	measured_mhz_max	nproc_all	job_id	cell	dtype	n	batch	elements	zipT_ns	zip_ns	naiveZipT_ns	copyT_ns	copy_ns	naiveCopyT_ns	uninitT_ns	uninit_ns	zipT_over_zip	zipT_over_naiveZipT	copyT_over_copy	copyT_over_naiveCopyT	uninitT_over_copy	uninitT_over_uninit	uninitT_over_naiveCopyT
+ec043fe6cc17ddce0fa8602d9e9c7be314b372b6	EVO-X2	2978.192	2965.987	2989.118	16	2957	c64_2x2x16384	c64	2	16384	65536	0.620197	0.616587	1.188043	0.392792	0.377186	1.179723	0.398701	0.386369	1.0059	0.5220	1.0414	0.3330	1.0570	1.0319	0.3380

@@ -1,0 +1,160 @@
+#!/usr/bin/env bash
+#SBATCH --partition=perf
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=29000M
+#SBATCH --exclusive
+#SBATCH --time=00:05:00
+#SBATCH --job-name=strided590-cell
+#SBATCH --output=/home/shinaoka/work/p253.1-strided590/logs/cell.%j.log
+set -euo pipefail
+
+CELL="${1:?usage: run_cell.sbatch <cell_name>}"
+WORK_ROOT="/home/shinaoka/work/p253.1-strided590"
+EXPECTED_SHA="ec043fe6cc17ddce0fa8602d9e9c7be314b372b6"
+BIN="$WORK_ROOT/target-znver5/release/small_tile_590"
+PIN_CPU=8
+read -r domain < /sys/devices/system/cpu/cpu8/cache/index3/shared_cpu_list
+[[ "$domain" == 8-15 ]]
+WATCH_CPUS="$(seq "${domain%-*}" "${domain#*-}")"
+read -r observer < /sys/devices/system/cpu/cpu0/cache/index3/shared_cpu_list
+[[ "$observer" == 0-7 ]]
+taskset -pc "$observer" "$$"
+IDLE_SECS=3
+MAX_BUSY_PCT=5.0
+
+mkdir -p "$WORK_ROOT/logs" "$WORK_ROOT/results"
+
+check_host_and_power() {
+    local phase="$1"
+    local host
+    host="$(hostname)"
+    if [[ "$host" != "EVO-X2" ]]; then
+        echo "ERROR($phase): unexpected hostname '$host' (expected EVO-X2)" >&2
+        exit 2
+    fi
+    local nproc_all
+    nproc_all="$(nproc --all)"
+    if [[ "$nproc_all" != "16" ]]; then
+        echo "ERROR($phase): unexpected nproc --all '$nproc_all' (expected 16)" >&2
+        exit 2
+    fi
+    local cpu gov boost maxf
+    for cpu in $(seq 0 15); do
+        gov="$(tr -d '[:space:]' < "/sys/devices/system/cpu/cpu${cpu}/cpufreq/scaling_governor")"
+        boost="$(tr -d '[:space:]' < "/sys/devices/system/cpu/cpu${cpu}/cpufreq/boost")"
+        maxf="$(tr -d '[:space:]' < "/sys/devices/system/cpu/cpu${cpu}/cpufreq/scaling_max_freq")"
+        if [[ "$gov" != "performance" ]]; then
+            echo "ERROR($phase): cpu${cpu} governor='$gov', expected performance" >&2
+            exit 2
+        fi
+        if [[ "$boost" != "0" ]]; then
+            echo "ERROR($phase): cpu${cpu} boost='$boost', expected 0" >&2
+            exit 2
+        fi
+        if [[ "$maxf" != "3000000" ]]; then
+            echo "ERROR($phase): cpu${cpu} scaling_max_freq='$maxf', expected 3000000" >&2
+            exit 2
+        fi
+    done
+    echo "power_check($phase): OK host=$host nproc=$nproc_all governor=performance boost=0 max_freq=3000000"
+}
+
+check_idle_domain() {
+    local phase="$1"
+    local max_retries="${2:-1}"
+    local attempt=1
+    while (( attempt <= max_retries )); do
+        if taskset -c 0 python3 - "$phase" "$IDLE_SECS" "$MAX_BUSY_PCT" $WATCH_CPUS <<'PY'
+import sys, time
+
+phase = sys.argv[1]
+secs = float(sys.argv[2])
+max_busy = float(sys.argv[3])
+cpus = [int(x) for x in sys.argv[4:]]
+
+def read_stat():
+    res = {}
+    with open("/proc/stat") as f:
+        for line in f:
+            if line.startswith("cpu") and len(line) > 3 and line[3].isdigit():
+                parts = line.split()
+                cid = int(parts[0][3:])
+                vals = [int(x) for x in parts[1:]]
+                idle = vals[3] + (vals[4] if len(vals) > 4 else 0)
+                total = sum(vals)
+                res[cid] = (idle, total)
+    return res
+
+s1 = read_stat()
+time.sleep(secs)
+s2 = read_stat()
+
+worst_cpu = None
+worst_busy = -1.0
+for c in cpus:
+    di = s2[c][0] - s1[c][0]
+    dt = s2[c][1] - s1[c][1]
+    busy = 0.0 if dt <= 0 else (1.0 - di / dt) * 100.0
+    if busy > worst_busy:
+        worst_busy = busy
+        worst_cpu = c
+
+print(f"idle_check({phase}): worst_cpu={worst_cpu} worst_busy_pct={worst_busy:.2f}% limit={max_busy:.2f}%")
+if worst_busy > max_busy:
+    sys.exit(75)
+PY
+        then
+            return 0
+        fi
+        if (( attempt < max_retries )); then
+            echo "idle_check($phase): busy on attempt $attempt/$max_retries, waiting 10s" >&2
+            sleep 10
+        fi
+        attempt=$((attempt + 1))
+    done
+    echo "ERROR: idle_check($phase) exceeded ${MAX_BUSY_PCT}% busy ceiling" >&2
+    exit 75
+}
+
+echo "=== strided590 cell=$CELL job=$SLURM_JOB_ID host=$(hostname) ==="
+date -Is
+
+ACTUAL_SHA="$(git -C "$WORK_ROOT/strided-rs" rev-parse HEAD)"
+if [[ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]]; then
+    echo "ERROR: strided-rs SHA mismatch: got $ACTUAL_SHA expected $EXPECTED_SHA" >&2
+    exit 1
+fi
+if [[ ! -x "$BIN" ]]; then
+    echo "ERROR: missing harness binary $BIN" >&2
+    exit 1
+fi
+
+check_host_and_power pre
+check_idle_domain pre 3
+
+TSV_OUT="$WORK_ROOT/results/${CELL}.job${SLURM_JOB_ID}.tsv"
+JSON_OUT="$WORK_ROOT/results/${CELL}.job${SLURM_JOB_ID}.json"
+
+# Pin benchmark worker to CPU 8 (L3 domain 1, CPUs 8-15)
+taskset -c "$PIN_CPU" bash -c 'taskset -pc $$; exec "$@"' _ "$BIN" \
+    --cell "$CELL" \
+    --reps 11 \
+    --min-block-ms 100 \
+    --cpu "$PIN_CPU" \
+    --strided-sha "$ACTUAL_SHA" \
+    --host "$(hostname)" \
+    --nproc-all "$(nproc --all)" \
+    --job-id "$SLURM_JOB_ID" \
+    --tsv-out "$TSV_OUT" \
+    --json-out "$JSON_OUT"
+
+check_idle_domain post 1
+check_host_and_power post
+
+# Also symlink/copy latest validated result to canonical cell path
+cp -f "$TSV_OUT" "$WORK_ROOT/results/${CELL}.tsv"
+cp -f "$JSON_OUT" "$WORK_ROOT/results/${CELL}.json"
+
+echo "CELL_OK cell=$CELL job=$SLURM_JOB_ID sha=$ACTUAL_SHA tsv=$TSV_OUT json=$JSON_OUT"
