@@ -17,6 +17,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PROBES = HERE.parent
 CELLS_FILE = HERE / "cells.txt"
+sys.path.insert(0, str(PROBES / "_common"))
+import idle_domain  # noqa: E402
 
 REVISIONS = [
     {
@@ -85,6 +87,11 @@ def read_jobs():
                         }
                     )
     return rows
+
+
+def log_token(tail, key):
+    m = re.search(rf"\b{re.escape(key)}=(\S+)", tail)
+    return m.group(1) if m else None
 
 
 def validate_row(rev, cell, job_id):
@@ -162,18 +169,23 @@ def validate_row(rev, cell, job_id):
         assert re.search(r"\bown_pid_tree_cpu_pct=[0-9.]+%", post_tail), (
             f"{cell}: post=excluded missing own_pid_tree_cpu_pct"
         )
+        log_record = {
+            "post": "excluded",
+            "neighbour_job_id": log_token(post_tail, "neighbour_job_id"),
+            "own_pid_tree_cpu_pct": log_token(post_tail, "own_pid_tree_cpu_pct"),
+            "last_sample_at": log_token(post_tail, "last_sample_at"),
+            "own_end_at": log_token(post_tail, "own_end_at"),
+            "neighbour_start_at": log_token(post_tail, "neighbour_start_at"),
+        }
+        ok, reason = idle_domain.validate_record(log_record)
+        assert ok, f"{cell}: log post=excluded refused: {reason}"
     else:
         assert float(post.group(2)) <= 5.0, f"{cell}: post idle failed"
     if "post_window" in d:
         pw = d["post_window"]
         assert pw["post"] in ("ok", "excluded"), f"{cell}: invalid post verdict"
-        if pw["post"] == "excluded":
-            assert str(pw.get("neighbour_job_id") or "").strip(), (
-                f"{cell}: post_window excluded missing neighbour_job_id"
-            )
-            assert "own_pid_tree_cpu_pct" in pw, (
-                f"{cell}: post_window excluded missing own_pid_tree_cpu_pct"
-            )
+        ok, reason = idle_domain.validate_record(d)
+        assert ok, f"{cell}: post_window refused: {reason}"
     assert re.search(r"affinity list: 8\b", log_txt)
 
     d["_pre_idle"] = float(pre_matches[-1][1])
@@ -230,6 +242,46 @@ def values_table(rows):
     return lines
 
 
+def spread_table(clean):
+    cells = read_cells()
+    order = {r["name"]: i for i, r in enumerate(REVISIONS)}
+    groups = {}
+    for d in clean:
+        groups.setdefault((d["_rev"], d["cell"]), []).append(d)
+    rows = []
+    for (rev, cell), items in groups.items():
+        if len(items) < 2:
+            continue
+        items.sort(key=lambda d: (d["_run"], int(d["job_id"])))
+        rows.append((order[rev], cells.index(cell), rev, cell, items[0], items[1]))
+    rows.sort(key=lambda x: (x[0], x[1]))
+    lines = [
+        "| Revision | Cell | Arm | Run 1 (job) | Run 2 (job) | Spread % |",
+        "| --- | --- | --- | ---: | ---: | ---: |",
+    ]
+    largest = None
+    for _, _, _rev, cell, r1, r2 in rows:
+        for arm in ARMS:
+            v1 = r1["arms"][arm]["median_ns"]
+            v2 = r2["arms"][arm]["median_ns"]
+            lo, hi = min(v1, v2), max(v1, v2)
+            spread = 0.0 if lo == 0 else (hi - lo) / lo * 100.0
+            lines.append(
+                f"| `{r1['strided_rs_sha']}` | `{cell}` | {arm} | "
+                f"{v1:.6f} ({r1['job_id']}) | {v2:.6f} ({r2['job_id']}) | {spread:.1f} |"
+            )
+            if largest is None or spread > largest[0]:
+                largest = (spread, r1["strided_rs_sha"], cell, arm, v1, v2)
+    summary = ""
+    if largest is not None:
+        spread, sha, cell, arm, v1, v2 = largest
+        summary = (
+            f"Largest run-to-run spread: {spread:.1f}% "
+            f"({sha} {cell} {arm}: {v1:.6f} vs {v2:.6f})."
+        )
+    return lines, summary
+
+
 def main():
     clean, refused, missing = collect_rows()
     order = {r["name"]: i for i, r in enumerate(REVISIONS)}
@@ -250,6 +302,11 @@ def main():
         print(f"MISSING clean row: {rev_name} {cell}")
     print("\n=== VALUES (ns/element, one row per clean run) ===")
     print("\n".join(values_table(clean)))
+    spread_lines, spread_summary = spread_table(clean)
+    print("\n=== RUN-TO-RUN SPREAD (cells with two clean runs) ===")
+    print("\n".join(spread_lines))
+    if spread_summary:
+        print("\n" + spread_summary)
     if missing:
         print(f"\nMISSING {len(missing)} clean revision/cell combinations", file=sys.stderr)
         return 1

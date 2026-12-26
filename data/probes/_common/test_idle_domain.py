@@ -3,6 +3,8 @@
 
 Uses a fake /proc/stat, a fake PID tree under a temporary /proc, and fake
 sacct/squeue commands.  No measurement or sbatch runs here.
+
+Requires Python 3.11+ (uses unittest.TestCase.enterContext).
 """
 
 import contextlib
@@ -56,6 +58,12 @@ def make_fixture(root, name, text):
     return path
 
 
+def iso_at(offset_seconds):
+    return datetime.fromtimestamp(time.time() + offset_seconds).strftime(
+        "%Y-%m-%dT%H:%M:%S"
+    )
+
+
 class IdleDomainPostWindowTests(unittest.TestCase):
     def run_case(
         self,
@@ -67,6 +75,8 @@ class IdleDomainPostWindowTests(unittest.TestCase):
         slurm_job_id="4309",
         phase="post",
         seconds=1.0,
+        last_sample_at=None,
+        own_end_at=None,
     ):
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
         proc_root = tmp / "fake_root"
@@ -120,54 +130,131 @@ class IdleDomainPostWindowTests(unittest.TestCase):
             "--sacct-cmd",
             str(sacct_cmd),
         ]
+        if last_sample_at is not None:
+            argv += ["--last-sample-at", last_sample_at]
+        if own_end_at is not None:
+            argv += ["--own-end-at", own_end_at]
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             rc = idle_domain.main(argv, sleep_fn=sleeper)
         record = json.loads(record_path.read_text(encoding="utf-8"))
         return rc, out.getvalue(), record, tmp
 
-    def time_window(self, start_offset=-60, end_offset=60):
-        now = time.time()
-        fmt = "%Y-%m-%dT%H:%M:%S"
-        start = datetime.fromtimestamp(now + start_offset).strftime(fmt)
-        end = datetime.fromtimestamp(now + end_offset).strftime(fmt)
-        return start, end
-
     def test_quiet_post_is_ok(self):
+        last_sample = iso_at(-10)
+        own_end = iso_at(-5)
         rc, out, record, _ = self.run_case(
             busy_pct=0,
             squeue_lines=[],
             sacct_lines=[],
+            last_sample_at=last_sample,
+            own_end_at=own_end,
         )
         self.assertEqual(rc, 0)
         self.assertIn("idle_check(post):", out)
         self.assertEqual(record["post"], "ok")
         self.assertEqual(record["post_window"]["post"], "ok")
+        self.assertEqual(record["post_window"]["last_sample_at"], last_sample)
+        self.assertEqual(record["post_window"]["own_end_at"], own_end)
         self.assertTrue(record["existing"])
 
     def test_neighbour_overlap_is_excluded_with_job_id(self):
-        start, end = self.time_window()
+        start = iso_at(-4)
+        last_sample = iso_at(-10)
+        own_end = iso_at(-5)
+        rc, out, record, _ = self.run_case(
+            busy_pct=20,
+            squeue_lines=[
+                f"4309|me|RUNNING|{last_sample}|N/A",
+                f"999|other|RUNNING|{start}|N/A",
+            ],
+            sacct_lines=[
+                f"4309.batch|me|RUNNING|{last_sample}|Unknown",
+                f"999|other|RUNNING|{start}|Unknown",
+            ],
+            own_cpu_jiffies=0,
+            last_sample_at=last_sample,
+            own_end_at=own_end,
+        )
+        self.assertEqual(rc, 0)
+        self.assertIn("post=excluded", out)
+        self.assertIn("neighbour_job_id=999", out)
+        self.assertIn(f"last_sample_at={last_sample}", out)
+        self.assertIn(f"own_end_at={own_end}", out)
+        self.assertIn(f"neighbour_start_at={start}", out)
+        self.assertEqual(record["post"], "excluded")
+        pw = record["post_window"]
+        self.assertEqual(pw["neighbour_job_id"], "999")
+        self.assertEqual(pw["neighbour_user"], "other")
+        self.assertEqual(pw["neighbour_state"], "RUNNING")
+        self.assertEqual(pw["last_sample_at"], last_sample)
+        self.assertEqual(pw["own_end_at"], own_end)
+        self.assertEqual(pw["neighbour_start_at"], start)
+        self.assertIn("own_pid_tree_cpu_pct", pw)
+
+    def test_neighbour_started_before_last_sample_is_refused(self):
+        start = iso_at(-60)
+        last_sample = iso_at(-30)
+        own_end = iso_at(-10)
         rc, out, record, _ = self.run_case(
             busy_pct=20,
             squeue_lines=[
                 f"4309|me|RUNNING|{start}|N/A",
                 f"999|other|RUNNING|{start}|N/A",
             ],
-            sacct_lines=[
-                f"4309.batch|me|RUNNING|{start}|Unknown",
-                f"999|other|RUNNING|{start}|Unknown",
+            sacct_lines=[],
+            own_cpu_jiffies=0,
+            last_sample_at=last_sample,
+            own_end_at=own_end,
+        )
+        self.assertEqual(rc, 75)
+        self.assertIn("post=failed", out)
+        self.assertNotIn("post=excluded", out)
+        self.assertEqual(record["post"], "failed")
+        self.assertEqual(
+            record["post_window"]["reason"], "neighbour_started_before_own_end"
+        )
+
+    def test_neighbour_started_before_own_end_is_refused(self):
+        start = iso_at(-7)
+        last_sample = iso_at(-10)
+        own_end = iso_at(-5)
+        rc, out, record, _ = self.run_case(
+            busy_pct=20,
+            squeue_lines=[
+                f"4309|me|RUNNING|{start}|N/A",
+                f"999|other|RUNNING|{start}|N/A",
             ],
+            sacct_lines=[],
+            own_cpu_jiffies=0,
+            last_sample_at=last_sample,
+            own_end_at=own_end,
+        )
+        self.assertEqual(rc, 75)
+        self.assertIn("post=failed", out)
+        self.assertNotIn("post=excluded", out)
+        self.assertEqual(record["post"], "failed")
+        self.assertEqual(
+            record["post_window"]["reason"], "neighbour_started_before_own_end"
+        )
+
+    def test_missing_timestamps_are_refused(self):
+        start = iso_at(-4)
+        rc, out, record, _ = self.run_case(
+            busy_pct=20,
+            squeue_lines=[
+                f"4309|me|RUNNING|{start}|N/A",
+                f"999|other|RUNNING|{start}|N/A",
+            ],
+            sacct_lines=[],
             own_cpu_jiffies=0,
         )
-        self.assertEqual(rc, 0)
-        self.assertIn("post=excluded", out)
-        self.assertIn("neighbour_job_id=999", out)
-        self.assertEqual(record["post"], "excluded")
-        pw = record["post_window"]
-        self.assertEqual(pw["neighbour_job_id"], "999")
-        self.assertEqual(pw["neighbour_user"], "other")
-        self.assertEqual(pw["neighbour_state"], "RUNNING")
-        self.assertIn("own_pid_tree_cpu_pct", pw)
+        self.assertEqual(rc, 75)
+        self.assertIn("post=failed", out)
+        self.assertIn("reason=missing_timestamps", out)
+        self.assertNotIn("post=excluded", out)
+        self.assertEqual(record["post"], "failed")
+        self.assertEqual(record["post_window"]["reason"], "missing_timestamps")
 
     def test_bare_excluded_record_is_refused(self):
         tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -179,8 +266,34 @@ class IdleDomainPostWindowTests(unittest.TestCase):
         self.assertEqual(rc, 75)
         self.assertIn("POST_RECORD_REFUSED", err.getvalue())
 
+    def test_excluded_record_with_bad_timestamps_is_refused(self):
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        bad = tmp / "bad.json"
+        last_sample = iso_at(-10)
+        own_end = iso_at(-5)
+        start = iso_at(-60)
+        bad.write_text(
+            json.dumps(
+                {
+                    "post": "excluded",
+                    "neighbour_job_id": "999",
+                    "own_pid_tree_cpu_pct": 0.67,
+                    "last_sample_at": last_sample,
+                    "own_end_at": own_end,
+                    "neighbour_start_at": start,
+                }
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            rc = idle_domain.main(["validate-record", str(bad)])
+        self.assertEqual(rc, 75)
+        self.assertIn("POST_RECORD_REFUSED", err.getvalue())
+
     def test_own_cell_overlap_is_failed(self):
-        start, _end = self.time_window()
+        start = iso_at(-60)
         rc, out, record, _ = self.run_case(
             busy_pct=20,
             squeue_lines=[f"4309|me|RUNNING|{start}|N/A"],
@@ -189,9 +302,9 @@ class IdleDomainPostWindowTests(unittest.TestCase):
         )
         self.assertEqual(rc, 75)
         self.assertIn("post=failed", out)
-        self.assertIn("reason=own_cell_overlap", out)
+        self.assertIn("reason=no_other_job_identified", out)
         self.assertEqual(record["post"], "failed")
-        self.assertEqual(record["post_window"]["reason"], "own_cell_overlap")
+        self.assertEqual(record["post_window"]["reason"], "no_other_job_identified")
 
         # Our own PID tree using CPU over the window also fails even when a
         # neighbour job is present.
@@ -209,7 +322,7 @@ class IdleDomainPostWindowTests(unittest.TestCase):
         self.assertEqual(record2["post_window"]["reason"], "own_cell_overlap")
 
     def test_queued_pending_job_does_not_excuse_busy_window(self):
-        start, _end = self.time_window()
+        start = iso_at(-60)
         rc, out, record, _ = self.run_case(
             busy_pct=20,
             squeue_lines=[
@@ -223,10 +336,10 @@ class IdleDomainPostWindowTests(unittest.TestCase):
         self.assertIn("post=failed", out)
         self.assertNotIn("post=excluded", out)
         self.assertEqual(record["post"], "failed")
-        self.assertEqual(record["post_window"]["reason"], "own_cell_overlap")
+        self.assertEqual(record["post_window"]["reason"], "no_other_job_identified")
 
     def test_unidentified_neighbour_is_failed(self):
-        start, _end = self.time_window()
+        start = iso_at(-60)
         rc, out, record, _ = self.run_case(
             busy_pct=20,
             squeue_lines=[f"999||RUNNING|{start}|N/A"],

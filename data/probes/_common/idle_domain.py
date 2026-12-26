@@ -8,9 +8,13 @@ above the configured ceiling.
 The post-window check distinguishes a genuinely busy machine from the normal
 gap after our cell's job has exited and before the next queued submission:
   * quiet post window -> post=ok (exit 0)
-  * busy post window overlapping an identified neighbour Slurm job -> record
-    post=excluded with the neighbour job id/user/state and our own PID-tree
-    CPU over the window (exit 0)
+  * busy post window overlapping an identified neighbour Slurm job that started
+    after our last timed sample and our own process ended -> record
+    post=excluded with the neighbour job id/user/state/start time, our own
+    last-sample and process-end timestamps, and our own PID-tree CPU over the
+    window (exit 0)
+  * a neighbour that was already running before our last sample, or missing /
+    out-of-order timing evidence -> post=failed and exit 75 (refused)
   * own cell's job/PID tree, or no identifiable neighbour -> post=failed and
     exit 75 (the cell is re-run)
   * a bare excluded record with no neighbour job id is refused (exit 75)
@@ -182,7 +186,9 @@ def parse_jobs(text, source):
             "user": user,
             "state": state,
             "start": parse_timestamp(start),
+            "start_text": start,
             "end": parse_timestamp(end),
+            "end_text": end,
             "source": source,
         }
     return jobs
@@ -234,6 +240,20 @@ def find_overlap(jobs, own_job_id, window_start, window_end):
     return own, neighbours
 
 
+def excluded_timestamps_ordered(record):
+    """Return (ok, reason) for the last_sample <= own_end <= neighbour_start rule."""
+    last_sample = parse_timestamp(record.get("last_sample_at"))
+    own_end = parse_timestamp(record.get("own_end_at"))
+    neighbour_start = parse_timestamp(record.get("neighbour_start_at"))
+    if last_sample is None or own_end is None or neighbour_start is None:
+        return False, "excluded missing timestamps"
+    if last_sample > own_end:
+        return False, "last_sample_at after own_end_at"
+    if own_end > neighbour_start:
+        return False, "neighbour_start_at before own_end_at"
+    return True, None
+
+
 def validate_record(record):
     """Return (ok, reason) for a post-window record, refusing bare excluded."""
     rec = record
@@ -246,6 +266,9 @@ def validate_record(record):
             return False, "bare excluded without neighbour_job_id"
         if "own_pid_tree_cpu_pct" not in rec:
             return False, "excluded record missing own_pid_tree_cpu_pct"
+        ok, reason = excluded_timestamps_ordered(rec)
+        if not ok:
+            return False, reason
     return True, None
 
 
@@ -288,6 +311,9 @@ def _check_line(phase, worst_cpu, worst_busy, max_busy, record=None):
             line += f" reason={record['reason']}"
         else:
             line += f" own_pid_tree_cpu_pct={record['own_pid_tree_cpu_pct']:.2f}%"
+        for key in ("last_sample_at", "own_end_at", "neighbour_start_at"):
+            if record.get(key):
+                line += f" {key}={record[key]}"
     print(line)
 
 
@@ -323,6 +349,9 @@ def run_check(args, sleep_fn=time.sleep, clock_fn=time.time):
         "limit_pct": args.max_busy,
         "window_seconds": args.seconds,
         "own_pid_tree_cpu_pct": round(own_cpu_pct, 4),
+        "last_sample_at": args.last_sample_at or None,
+        "own_end_at": args.own_end_at or None,
+        "neighbour_start_at": None,
         "neighbour_job_id": None,
         "neighbour_user": None,
         "neighbour_state": None,
@@ -337,18 +366,42 @@ def run_check(args, sleep_fn=time.sleep, clock_fn=time.time):
     jobs = read_slurm_jobs(args.squeue_cmd, args.sacct_cmd)
     own_jobs, neighbours = find_overlap(jobs, args.slurm_job_id, t0, t1)
 
+    last_sample = parse_timestamp(args.last_sample_at)
+    own_end = parse_timestamp(args.own_end_at)
+    timing_ok = last_sample is not None and own_end is not None and last_sample <= own_end
+
+    if neighbours:
+        record["neighbour_job_id"] = neighbours[0]["job_id"]
+        record["neighbour_user"] = neighbours[0]["user"]
+        record["neighbour_state"] = neighbours[0]["state"]
+        record["neighbour_start_at"] = neighbours[0].get("start_text")
+
     if own_cpu_pct > args.max_busy:
         record["post"] = "failed"
         record["reason"] = "own_cell_overlap"
     elif neighbours:
-        neighbour = neighbours[0]
-        record["post"] = "excluded"
-        record["neighbour_job_id"] = neighbour["job_id"]
-        record["neighbour_user"] = neighbour["user"]
-        record["neighbour_state"] = neighbour["state"]
+        eligible = [
+            n for n in neighbours
+            if timing_ok and n.get("start") is not None and own_end <= n["start"]
+        ]
+        if eligible:
+            neighbour = eligible[0]
+            record["post"] = "excluded"
+            record["neighbour_job_id"] = neighbour["job_id"]
+            record["neighbour_user"] = neighbour["user"]
+            record["neighbour_state"] = neighbour["state"]
+            record["neighbour_start_at"] = neighbour.get("start_text")
+        else:
+            record["post"] = "failed"
+            if last_sample is None or own_end is None:
+                record["reason"] = "missing_timestamps"
+            elif last_sample > own_end:
+                record["reason"] = "timestamps_out_of_order"
+            else:
+                record["reason"] = "neighbour_started_before_own_end"
     elif own_jobs:
         record["post"] = "failed"
-        record["reason"] = "own_cell_overlap"
+        record["reason"] = "no_other_job_identified"
     else:
         record["post"] = "failed"
         record["reason"] = "neighbour_unidentified"
@@ -381,6 +434,8 @@ def main(argv=None, sleep_fn=time.sleep, clock_fn=time.time):
     check.add_argument("--slurm-job-id", default=os.environ.get("SLURM_JOB_ID", ""))
     check.add_argument("--pid-tree-root", type=int, default=0)
     check.add_argument("--record-json", default="")
+    check.add_argument("--last-sample-at", default="")
+    check.add_argument("--own-end-at", default="")
     check.add_argument(
         "--squeue-cmd", default=os.environ.get("IDLE_SQUEUE_CMD", "squeue")
     )

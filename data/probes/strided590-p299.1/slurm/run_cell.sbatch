@@ -92,6 +92,13 @@ check_idle_domain() {
     local max_retries="${2:-1}"
     local attempt=1
     local rc
+    local timing_args=()
+    if [[ "$phase" == "post" ]]; then
+        timing_args=(
+            --last-sample-at "${LAST_SAMPLE_AT:-}"
+            --own-end-at "${OWN_END_AT:-}"
+        )
+    fi
     while (( attempt <= max_retries )); do
         rc=0
         taskset -c 0 python3 "$IDLE_HELPER" check \
@@ -101,7 +108,8 @@ check_idle_domain() {
             --cpus $WATCH_CPUS \
             --slurm-job-id "${SLURM_JOB_ID:-}" \
             --pid-tree-root "$$" \
-            --record-json "${JSON_OUT:-}" || rc=$?
+            --record-json "${JSON_OUT:-}" \
+            "${timing_args[@]}" || rc=$?
         if (( rc == 0 )); then
             return 0
         fi
@@ -149,6 +157,15 @@ taskset -c "$PIN_CPU" bash -c 'taskset -pc $$; exec "$@"' _ "$BIN" \
     --job-id "$SLURM_JOB_ID" \
     --tsv-out "$TSV_OUT" \
     --json-out "$JSON_OUT"
+
+# The harness writes JSON after the last timed sample; the process exits after
+# that write.  Both timestamps are real observations inside the job: the JSON
+# mtime bounds the last timed sample, and OWN_END_AT is the benchmark process
+# end.  post=excluded is only accepted when
+# LAST_SAMPLE_AT <= OWN_END_AT <= neighbour job start.
+OWN_END_AT="$(date +%Y-%m-%dT%H:%M:%S.%N%:z)"
+LAST_SAMPLE_AT="$(date -r "$JSON_OUT" +%Y-%m-%dT%H:%M:%S.%N%:z)"
+echo "benchmark_timing(last_sample_at=$LAST_SAMPLE_AT own_end_at=$OWN_END_AT)"
 
 check_idle_domain post 1
 check_host_and_power post
