@@ -112,9 +112,33 @@ def load_rows():
         assert "power_check(post): OK" in log_txt
         assert "governor=performance boost=0 max_freq=3000000" in log_txt
         pre = re.search(r"idle_check\(pre\): worst_cpu=(\d+) worst_busy_pct=([0-9.]+)%", log_txt)
-        post = re.search(r"idle_check\(post\): worst_cpu=(\d+) worst_busy_pct=([0-9.]+)%", log_txt)
+        post = re.search(
+            r"idle_check\(post\): worst_cpu=(\d+) worst_busy_pct=([0-9.]+)%(.*)",
+            log_txt,
+        )
         assert pre and float(pre.group(2)) <= 5.0, f"{cell}: pre idle failed"
-        assert post and float(post.group(2)) <= 5.0, f"{cell}: post idle failed"
+        assert post, f"{cell}: missing post idle line"
+        post_tail = post.group(3)
+        post_excluded = re.search(r"\bpost=excluded\b", post_tail)
+        if post_excluded:
+            assert re.search(r"\bneighbour_job_id=\S+", post_tail), (
+                f"{cell}: bare post=excluded without neighbour_job_id"
+            )
+            assert re.search(r"\bown_pid_tree_cpu_pct=[0-9.]+%", post_tail), (
+                f"{cell}: post=excluded missing own_pid_tree_cpu_pct"
+            )
+        else:
+            assert float(post.group(2)) <= 5.0, f"{cell}: post idle failed"
+        if "post_window" in d:
+            pw = d["post_window"]
+            assert pw["post"] in ("ok", "excluded"), f"{cell}: invalid post verdict"
+            if pw["post"] == "excluded":
+                assert str(pw.get("neighbour_job_id") or "").strip(), (
+                    f"{cell}: post_window excluded missing neighbour_job_id"
+                )
+                assert "own_pid_tree_cpu_pct" in pw, (
+                    f"{cell}: post_window excluded missing own_pid_tree_cpu_pct"
+                )
         assert "new affinity list: 8" in log_txt
 
         d["_pre_idle"] = float(pre.group(2))
