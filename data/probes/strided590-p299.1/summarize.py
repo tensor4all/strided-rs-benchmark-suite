@@ -282,6 +282,41 @@ def spread_table(clean):
     return lines, summary
 
 
+def cell_spread_table(clean):
+    cells = read_cells()
+    order = {r["name"]: i for i, r in enumerate(REVISIONS)}
+    groups = {}
+    for d in clean:
+        groups.setdefault((d["_rev"], d["cell"]), []).append(d)
+    lines = [
+        "| Revision | Cell | Runs | Arm spread % [min, max] | Largest arm spread % |",
+        "| --- | --- | --- | ---: | ---: |",
+    ]
+    for rev in REVISIONS:
+        for cell in cells:
+            items = groups.get((rev["name"], cell), [])
+            if not items:
+                continue
+            if len(items) < 2:
+                lines.append(
+                    f"| `{rev['sha']}` | `{cell}` | one run | — | — |"
+                )
+                continue
+            spreads = []
+            for arm in ARMS:
+                vals = [d["arms"][arm]["median_ns"] for d in items]
+                lo, hi = min(vals), max(vals)
+                spread = 0.0 if lo == 0 else (hi - lo) / lo * 100.0
+                spreads.append((spread, arm))
+            lo_s = min(x[0] for x in spreads)
+            hi_s, hi_arm = max(spreads, key=lambda x: x[0])
+            lines.append(
+                f"| `{rev['sha']}` | `{cell}` | {len(items)} | "
+                f"{lo_s:.1f}–{hi_s:.1f} | {hi_s:.1f} ({hi_arm}) |"
+            )
+    return lines
+
+
 def main():
     clean, refused, missing = collect_rows()
     order = {r["name"]: i for i, r in enumerate(REVISIONS)}
@@ -305,6 +340,8 @@ def main():
     spread_lines, spread_summary = spread_table(clean)
     print("\n=== RUN-TO-RUN SPREAD (cells with two clean runs) ===")
     print("\n".join(spread_lines))
+    print("\n=== RUN-TO-RUN SPREAD SUMMARY (one row per revision/cell) ===")
+    print("\n".join(cell_spread_table(clean)))
     if spread_summary:
         print("\n" + spread_summary)
     if missing:
