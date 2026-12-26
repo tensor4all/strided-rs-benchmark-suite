@@ -13,7 +13,7 @@ REV_TAG="${1:?usage: run_cell.sbatch <rev_tag> <expected_sha> <cell_name>}"
 EXPECTED_SHA="${2:?usage: run_cell.sbatch <rev_tag> <expected_sha> <cell_name>}"
 CELL="${3:?usage: run_cell.sbatch <rev_tag> <expected_sha> <cell_name>}"
 
-WORK_ROOT="$HOME/work/strided590-p299.1"
+WORK_ROOT="$HOME/work/strided590/p299.1"
 REV_ROOT="$WORK_ROOT/$REV_TAG"
 BIN="$REV_ROOT/target-znver5/release/small_tile_590"
 PIN_CPU=8

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$HOME/work/strided590-p299.1"
+cd "$HOME/work/strided590/p299.1"
 SHA="026c43ff45cdbd164227b5f9ed72948842a8363f"
 REV_TAG="main-026c43ff"
 NICE=100000

@@ -10,7 +10,7 @@
 set -euo pipefail
 
 export PATH="$HOME/.cargo/bin:$PATH"
-WORK_ROOT="$HOME/work/strided590-p299.1"
+WORK_ROOT="$HOME/work/strided590/p299.1"
 SRC_CACHE="$HOME/work/strided590/strided-rs"
 MAIN_SHA="026c43ff45cdbd164227b5f9ed72948842a8363f"
 
@@ -55,9 +55,11 @@ if [[ -n "$(git -C "$rev_root/strided-rs" status --porcelain --untracked-files=n
 fi
 echo "strided_rs_sha($rev_tag): $actual_sha (clean)"
 
+rm -rf "$rev_root/harness"
+cp -a "$WORK_ROOT/harness" "$rev_root/harness"
 export CARGO_TARGET_DIR="$rev_root/target-znver5"
 printf 'CARGO_TARGET_DIR=%s\n' "$CARGO_TARGET_DIR"
-cargo build --release --manifest-path "$WORK_ROOT/harness/Cargo.toml"
+cargo build --release --manifest-path "$rev_root/harness/Cargo.toml"
 
 bin="$CARGO_TARGET_DIR/release/small_tile_590"
 echo "=== verify all 16 cells ($rev_tag) ==="
