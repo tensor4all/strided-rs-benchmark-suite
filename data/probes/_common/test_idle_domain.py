@@ -238,6 +238,31 @@ class IdleDomainPostWindowTests(unittest.TestCase):
             record["post_window"]["reason"], "neighbour_started_before_own_end"
         )
 
+    def test_any_overlapping_neighbour_before_own_end_is_refused(self):
+        last_sample = iso_at(-10)
+        own_end = iso_at(-5)
+        old_start = iso_at(-3600)
+        later_start = iso_at(-2)
+        rc, out, record, _ = self.run_case(
+            busy_pct=20,
+            squeue_lines=[
+                f"4309|me|RUNNING|{last_sample}|N/A",
+                f"888|other|RUNNING|{old_start}|N/A",
+                f"999|other|RUNNING|{later_start}|N/A",
+            ],
+            sacct_lines=[],
+            own_cpu_jiffies=0,
+            last_sample_at=last_sample,
+            own_end_at=own_end,
+        )
+        self.assertEqual(rc, 75)
+        self.assertIn("post=failed", out)
+        self.assertNotIn("post=excluded", out)
+        self.assertEqual(record["post"], "failed")
+        self.assertEqual(
+            record["post_window"]["reason"], "neighbour_started_before_own_end"
+        )
+
     def test_missing_timestamps_are_refused(self):
         start = iso_at(-4)
         rc, out, record, _ = self.run_case(

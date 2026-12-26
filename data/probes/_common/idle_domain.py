@@ -380,12 +380,12 @@ def run_check(args, sleep_fn=time.sleep, clock_fn=time.time):
         record["post"] = "failed"
         record["reason"] = "own_cell_overlap"
     elif neighbours:
-        eligible = [
-            n for n in neighbours
-            if timing_ok and n.get("start") is not None and own_end <= n["start"]
-        ]
-        if eligible:
-            neighbour = eligible[0]
+        all_after = timing_ok and all(
+            n.get("start") is not None and own_end <= n["start"]
+            for n in neighbours
+        )
+        if all_after:
+            neighbour = neighbours[0]
             record["post"] = "excluded"
             record["neighbour_job_id"] = neighbour["job_id"]
             record["neighbour_user"] = neighbour["user"]
