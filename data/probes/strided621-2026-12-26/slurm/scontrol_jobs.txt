@@ -1,0 +1,682 @@
+JobId=4353 JobName=strided621-build
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897399 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:03:42 TimeLimit=00:10:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:21:13 EligibleTime=2026-12-26T22:21:13
+   AccrueTime=2026-12-26T22:21:13
+   StartTime=2026-12-26T22:32:02 EndTime=2026-12-26T22:35:44 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T22:32:02 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1147172
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/build.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/build.4353.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/build.4353.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4357 JobName=strided621-ec043fe6-f64_512x512_T
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897395 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:11 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T22:36:48
+   AccrueTime=2026-12-26T22:36:48
+   StartTime=2026-12-26T23:14:41 EndTime=2026-12-26T23:14:52 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:14:41 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_512x512_T.4357.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_512x512_T.4357.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4358 JobName=strided621-7cf0f8c-f64_512x512_T
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897394 Nice=0 Account=(null) QOS=(null)
+   JobState=FAILED Reason=NonZeroExitCode Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=75:0
+   RunTime=00:00:10 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:14:52
+   AccrueTime=2026-12-26T23:14:52
+   StartTime=2026-12-26T23:14:52 EndTime=2026-12-26T23:15:02 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:14:52 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_512x512_T.4358.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_512x512_T.4358.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4359 JobName=strided621-ec043fe6-c64_512x512_T
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897393 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:09 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:15:03
+   AccrueTime=2026-12-26T23:15:03
+   StartTime=2026-12-26T23:15:03 EndTime=2026-12-26T23:15:12 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:15:03 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.c64_512x512_T.4359.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.c64_512x512_T.4359.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4360 JobName=strided621-7cf0f8c-c64_512x512_T
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897392 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:09 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:15:13
+   AccrueTime=2026-12-26T23:15:13
+   StartTime=2026-12-26T23:15:13 EndTime=2026-12-26T23:15:22 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:15:13 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.c64_512x512_T.4360.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.c64_512x512_T.4360.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4361 JobName=strided621-ec043fe6-f64_1024x1024_T
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897391 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:09 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:15:23
+   AccrueTime=2026-12-26T23:15:23
+   StartTime=2026-12-26T23:15:23 EndTime=2026-12-26T23:15:32 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:15:23 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_1024x1024_T.4361.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_1024x1024_T.4361.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4362 JobName=strided621-7cf0f8c-f64_1024x1024_T
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897390 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:10 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:15:32
+   AccrueTime=2026-12-26T23:15:32
+   StartTime=2026-12-26T23:15:32 EndTime=2026-12-26T23:15:42 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:15:32 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_1024x1024_T.4362.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_1024x1024_T.4362.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4363 JobName=strided621-ec043fe6-f64_2048x2048_T
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897389 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:10 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:15:42
+   AccrueTime=2026-12-26T23:15:42
+   StartTime=2026-12-26T23:15:42 EndTime=2026-12-26T23:15:52 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:15:42 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_2048x2048_T.4363.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_2048x2048_T.4363.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4364 JobName=strided621-7cf0f8c-f64_2048x2048_T
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897388 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:10 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:15:52
+   AccrueTime=2026-12-26T23:15:52
+   StartTime=2026-12-26T23:15:52 EndTime=2026-12-26T23:16:02 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:15:52 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_2048x2048_T.4364.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_2048x2048_T.4364.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4365 JobName=strided621-ec043fe6-f64_3d_256_201
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897387 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:10 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:16:03
+   AccrueTime=2026-12-26T23:16:03
+   StartTime=2026-12-26T23:16:03 EndTime=2026-12-26T23:16:13 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:16:03 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_3d_256_201.4365.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_3d_256_201.4365.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4366 JobName=strided621-7cf0f8c-f64_3d_256_201
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897386 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:10 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:16:14
+   AccrueTime=2026-12-26T23:16:14
+   StartTime=2026-12-26T23:16:14 EndTime=2026-12-26T23:16:24 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:16:14 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_3d_256_201.4366.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_3d_256_201.4366.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4367 JobName=strided621-ec043fe6-f64_3d_256_102
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897385 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:11 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:16:24
+   AccrueTime=2026-12-26T23:16:24
+   StartTime=2026-12-26T23:16:24 EndTime=2026-12-26T23:16:35 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:16:24 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_3d_256_102.4367.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_3d_256_102.4367.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4368 JobName=strided621-7cf0f8c-f64_3d_256_102
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897384 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:11 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:16:35
+   AccrueTime=2026-12-26T23:16:35
+   StartTime=2026-12-26T23:16:35 EndTime=2026-12-26T23:16:46 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:16:35 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_3d_256_102.4368.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_3d_256_102.4368.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4369 JobName=strided621-ec043fe6-f64_6d_rotation
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897383 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:29 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:16:46
+   AccrueTime=2026-12-26T23:16:46
+   StartTime=2026-12-26T23:16:46 EndTime=2026-12-26T23:17:15 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:16:46 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_6d_rotation.4369.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_6d_rotation.4369.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4370 JobName=strided621-7cf0f8c-f64_6d_rotation
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897382 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:25 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:17:15
+   AccrueTime=2026-12-26T23:17:15
+   StartTime=2026-12-26T23:17:15 EndTime=2026-12-26T23:17:40 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:17:15 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_6d_rotation.4370.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_6d_rotation.4370.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4371 JobName=strided621-ec043fe6-f64_20d_reverse
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897381 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:10 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:17:40
+   AccrueTime=2026-12-26T23:17:40
+   StartTime=2026-12-26T23:17:40 EndTime=2026-12-26T23:17:50 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:17:40 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_20d_reverse.4371.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_20d_reverse.4371.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4372 JobName=strided621-7cf0f8c-f64_20d_reverse
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897380 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:09 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:17:51
+   AccrueTime=2026-12-26T23:17:51
+   StartTime=2026-12-26T23:17:51 EndTime=2026-12-26T23:18:00 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:17:51 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_20d_reverse.4372.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_20d_reverse.4372.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4373 JobName=strided621-ec043fe6-f64_24d_scattered
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897379 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:10 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:18:02
+   AccrueTime=2026-12-26T23:18:02
+   StartTime=2026-12-26T23:18:02 EndTime=2026-12-26T23:18:12 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:18:02 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_24d_scattered.4373.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_24d_scattered.4373.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4374 JobName=strided621-7cf0f8c-f64_24d_scattered
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897378 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:11 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:18:12
+   AccrueTime=2026-12-26T23:18:12
+   StartTime=2026-12-26T23:18:12 EndTime=2026-12-26T23:18:23 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:18:12 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_24d_scattered.4374.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_24d_scattered.4374.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4375 JobName=strided621-ec043fe6-f64_24d_contiguous
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897377 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:11 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:18:23
+   AccrueTime=2026-12-26T23:18:23
+   StartTime=2026-12-26T23:18:23 EndTime=2026-12-26T23:18:34 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:18:23 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_24d_contiguous.4375.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/ec043fe6.f64_24d_contiguous.4375.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4376 JobName=strided621-7cf0f8c-f64_24d_contiguous
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897376 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:11 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T22:36:48 EligibleTime=2026-12-26T23:18:34
+   AccrueTime=2026-12-26T23:18:34
+   StartTime=2026-12-26T23:18:34 EndTime=2026-12-26T23:18:45 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:18:34 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1153449
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_24d_contiguous.4376.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_24d_contiguous.4376.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
+JobId=4429 JobName=strided621-7cf0f8c-f64_512x512_T-repeat
+   UserId=shinaoka(1000) GroupId=shinaoka(1000) MCS_label=N/A
+   Priority=4294897324 Nice=0 Account=(null) QOS=(null)
+   JobState=COMPLETED Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:10 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-12-26T23:17:21 EligibleTime=2026-12-26T23:18:46
+   AccrueTime=2026-12-26T23:18:46
+   StartTime=2026-12-26T23:57:12 EndTime=2026-12-26T23:57:22 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-26T23:57:12 Scheduler=Main
+   Partition=perf AllocNode:Sid=localhost:1167467
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=EVO-X2
+   BatchHost=EVO-X2
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=29000M,node=1,billing=16
+   AllocTRES=cpu=16,mem=29000M,node=1,billing=16
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=29000M MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=NO Contiguous=0 Licenses=(null) Network=(null)
+   Command=/home/shinaoka/work/p302.1-strided621/run_cell.sbatch
+   WorkDir=/home/shinaoka/work/p302.1-strided621
+   StdErr=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_512x512_T.4429.log
+   StdIn=/dev/null
+   StdOut=/home/shinaoka/work/p302.1-strided621/logs/7cf0f8c.f64_512x512_T.4429.log
+   Power=
+   TresPerTask=cpu:16
+   
+
+
