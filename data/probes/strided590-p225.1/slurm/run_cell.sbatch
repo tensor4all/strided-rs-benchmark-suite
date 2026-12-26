@@ -25,9 +25,20 @@ read -r observer < /sys/devices/system/cpu/cpu0/cache/index3/shared_cpu_list
 taskset -pc "$observer" "$$"
 IDLE_SECS=3
 MAX_BUSY_PCT=5.0
-IDLE_HELPER="${IDLE_DOMAIN_HELPER:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/_common/idle_domain.py}"
-if [[ ! -r "$IDLE_HELPER" ]]; then
-    echo "ERROR: missing shared idle helper '$IDLE_HELPER' (set IDLE_DOMAIN_HELPER)" >&2
+IDLE_HELPER="${IDLE_DOMAIN_HELPER:-}"
+if [[ -z "$IDLE_HELPER" ]]; then
+    for candidate in \
+        "$HOME/work/strided590/_common/idle_domain.py" \
+        "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/_common/idle_domain.py" \
+        "$PWD/../_common/idle_domain.py"; do
+        if [[ -r "$candidate" ]]; then
+            IDLE_HELPER="$candidate"
+            break
+        fi
+    done
+fi
+if [[ -z "$IDLE_HELPER" || ! -r "$IDLE_HELPER" ]]; then
+    echo "ERROR: missing shared idle helper '${IDLE_HELPER:-<unset>}' (set IDLE_DOMAIN_HELPER)" >&2
     exit 2
 fi
 

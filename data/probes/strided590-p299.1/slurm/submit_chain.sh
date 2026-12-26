@@ -43,8 +43,12 @@ if (( DRY_RUN )); then
     exit "$rc"
 fi
 
-build_id="$(sbatch --parsable --nice="$NICE" --job-name="strided590-p299.1-build-$REV_TAG_99" build.sbatch "$REV_TAG_99" "$SHA_99")"
-build_id="${build_id%%;*}"
+if [[ -n "${BUILD_JOB_ID:-}" ]]; then
+    build_id="$BUILD_JOB_ID"
+else
+    build_id="$(sbatch --parsable --nice="$NICE" --job-name="strided590-p299.1-build-$REV_TAG_99" build.sbatch "$REV_TAG_99" "$SHA_99")"
+    build_id="${build_id%%;*}"
+fi
 printf 'role\trev_tag\tstrided_rs_sha\tcell\trun\tjob_id\tdependency\ttime_limit\tnice\n' > "$JOBS_FILE"
 printf 'build\t%s\t%s\tall\t-\t%s\t-\t00:05:00\t%s\n' "$REV_TAG_99" "$SHA_99" "$build_id" "$NICE" >> "$JOBS_FILE"
 
