@@ -25,6 +25,22 @@ read -r observer < /sys/devices/system/cpu/cpu0/cache/index3/shared_cpu_list
 taskset -pc "$observer" "$$"
 IDLE_SECS=3
 MAX_BUSY_PCT=5.0
+IDLE_HELPER="${IDLE_DOMAIN_HELPER:-}"
+if [[ -z "$IDLE_HELPER" ]]; then
+    for candidate in \
+        "$HOME/work/strided590/_common/idle_domain.py" \
+        "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/_common/idle_domain.py" \
+        "$PWD/../_common/idle_domain.py"; do
+        if [[ -r "$candidate" ]]; then
+            IDLE_HELPER="$candidate"
+            break
+        fi
+    done
+fi
+if [[ -z "$IDLE_HELPER" || ! -r "$IDLE_HELPER" ]]; then
+    echo "ERROR: missing shared idle helper '${IDLE_HELPER:-<unset>}' (set IDLE_DOMAIN_HELPER)" >&2
+    exit 2
+fi
 
 mkdir -p "$WORK_ROOT/logs" "$REV_ROOT/results"
 
@@ -75,48 +91,22 @@ check_idle_domain() {
     local phase="$1"
     local max_retries="${2:-1}"
     local attempt=1
+    local rc
     while (( attempt <= max_retries )); do
-        if taskset -c 0 python3 - "$phase" "$IDLE_SECS" "$MAX_BUSY_PCT" $WATCH_CPUS <<'PY'
-import sys, time
-
-phase = sys.argv[1]
-secs = float(sys.argv[2])
-max_busy = float(sys.argv[3])
-cpus = [int(x) for x in sys.argv[4:]]
-
-def read_stat():
-    res = {}
-    with open("/proc/stat") as f:
-        for line in f:
-            if line.startswith("cpu") and len(line) > 3 and line[3].isdigit():
-                parts = line.split()
-                cid = int(parts[0][3:])
-                vals = [int(x) for x in parts[1:]]
-                idle = vals[3] + (vals[4] if len(vals) > 4 else 0)
-                total = sum(vals)
-                res[cid] = (idle, total)
-    return res
-
-s1 = read_stat()
-time.sleep(secs)
-s2 = read_stat()
-
-worst_cpu = None
-worst_busy = -1.0
-for c in cpus:
-    di = s2[c][0] - s1[c][0]
-    dt = s2[c][1] - s1[c][1]
-    busy = 0.0 if dt <= 0 else (1.0 - di / dt) * 100.0
-    if busy > worst_busy:
-        worst_busy = busy
-        worst_cpu = c
-
-print(f"idle_check({phase}): worst_cpu={worst_cpu} worst_busy_pct={worst_busy:.2f}% limit={max_busy:.2f}%")
-if worst_busy > max_busy:
-    sys.exit(75)
-PY
-        then
+        rc=0
+        taskset -c 0 python3 "$IDLE_HELPER" check \
+            --phase "$phase" \
+            --seconds "$IDLE_SECS" \
+            --max-busy "$MAX_BUSY_PCT" \
+            --cpus $WATCH_CPUS \
+            --slurm-job-id "${SLURM_JOB_ID:-}" \
+            --pid-tree-root "$$" \
+            --record-json "${JSON_OUT:-}" || rc=$?
+        if (( rc == 0 )); then
             return 0
+        fi
+        if [[ "$phase" == "post" ]]; then
+            exit "$rc"
         fi
         if (( attempt < max_retries )); then
             echo "idle_check($phase): busy on attempt $attempt/$max_retries, waiting 10s" >&2

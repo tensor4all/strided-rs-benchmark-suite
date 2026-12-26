@@ -1,0 +1,23 @@
+kind	tag	cell	job_id	dependency	status
+build	-	-	4353	-	COMPLETED
+cell	ec043fe6	f64_512x512_T	4357	afterany:4353	CELL_OK
+cell	7cf0f8c	f64_512x512_T	4358	afterany:4357	REFUSED
+cell	ec043fe6	c64_512x512_T	4359	afterany:4358	CELL_OK
+cell	7cf0f8c	c64_512x512_T	4360	afterany:4359	CELL_OK
+cell	ec043fe6	f64_1024x1024_T	4361	afterany:4360	CELL_OK
+cell	7cf0f8c	f64_1024x1024_T	4362	afterany:4361	CELL_OK
+cell	ec043fe6	f64_2048x2048_T	4363	afterany:4362	CELL_OK
+cell	7cf0f8c	f64_2048x2048_T	4364	afterany:4363	CELL_OK
+cell	ec043fe6	f64_3d_256_201	4365	afterany:4364	CELL_OK
+cell	7cf0f8c	f64_3d_256_201	4366	afterany:4365	CELL_OK
+cell	ec043fe6	f64_3d_256_102	4367	afterany:4366	CELL_OK
+cell	7cf0f8c	f64_3d_256_102	4368	afterany:4367	CELL_OK
+cell	ec043fe6	f64_6d_rotation	4369	afterany:4368	CELL_OK
+cell	7cf0f8c	f64_6d_rotation	4370	afterany:4369	CELL_OK
+cell	ec043fe6	f64_20d_reverse	4371	afterany:4370	CELL_OK
+cell	7cf0f8c	f64_20d_reverse	4372	afterany:4371	CELL_OK
+cell	ec043fe6	f64_24d_scattered	4373	afterany:4372	CELL_OK
+cell	7cf0f8c	f64_24d_scattered	4374	afterany:4373	CELL_OK
+cell	ec043fe6	f64_24d_contiguous	4375	afterany:4374	CELL_OK
+cell	7cf0f8c	f64_24d_contiguous	4376	afterany:4375	CELL_OK
+cell	7cf0f8c	f64_512x512_T	4429	afterany:4376 (repeat of refused 4358)	CELL_OK

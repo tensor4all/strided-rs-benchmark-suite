@@ -1,0 +1,2 @@
+strided_rs_sha	host	nproc_all	measured_mhz_median	measured_mhz_min	measured_mhz_max	threads	job_id	cell	dtype	shape	perm	src_layout	elements	contig_ns	naive_ns	strided_ns	strided_over_naive	strided_over_contig	naive_over_contig
+7cf0f8cc9c1135e7c350405c91f467d86039ec31	EVO-X2	16	2982.371	2980.094	2987.467	1	4429	f64_512x512_T	f64	512,512	1,0	col_major	262144	0.195258	6.109868	0.799363	0.1308	4.0939	31.2913

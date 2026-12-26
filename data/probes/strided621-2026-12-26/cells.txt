@@ -1,0 +1,10 @@
+f64_512x512_T
+c64_512x512_T
+f64_1024x1024_T
+f64_2048x2048_T
+f64_3d_256_201
+f64_3d_256_102
+f64_6d_rotation
+f64_20d_reverse
+f64_24d_scattered
+f64_24d_contiguous
