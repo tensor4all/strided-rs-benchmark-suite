@@ -12,7 +12,8 @@ set -euo pipefail
 export PATH="$HOME/.cargo/bin:$PATH"
 WORK_ROOT="$HOME/work/strided590/p299.1"
 SRC_CACHE="$HOME/work/strided590/strided-rs"
-MAIN_SHA="026c43ff45cdbd164227b5f9ed72948842a8363f"
+REV_TAG="${1:-main-026c43ff}"
+MAIN_SHA="${2:-026c43ff45cdbd164227b5f9ed72948842a8363f}"
 
 mkdir -p "$WORK_ROOT/logs"
 
@@ -28,7 +29,7 @@ printf 'RUSTFLAGS=%s\n' "$RUSTFLAGS"
 
 kache doctor --verify
 
-rev_tag="main-026c43ff"
+rev_tag="$REV_TAG"
 rev_root="$WORK_ROOT/$rev_tag"
 
 echo "=== building $rev_tag ($MAIN_SHA) ==="
@@ -42,7 +43,7 @@ if [[ ! -d "$rev_root/strided-rs/.git" ]]; then
     fi
 fi
 
-git -C "$rev_root/strided-rs" fetch https://github.com/tensor4all/strided-rs.git refs/heads/main:refs/remotes/upstream/main "$MAIN_SHA"
+git -C "$rev_root/strided-rs" fetch https://github.com/tensor4all/strided-rs.git refs/heads/main:refs/remotes/upstream/main
 git -C "$rev_root/strided-rs" checkout --detach "$MAIN_SHA"
 actual_sha="$(git -C "$rev_root/strided-rs" rev-parse HEAD)"
 if [[ "$actual_sha" != "$MAIN_SHA" ]]; then
