@@ -197,7 +197,7 @@ def read_slurm_jobs(squeue_cmd, sacct_cmd):
     jobs.update(parse_jobs(sacct_text, "sacct"))
     squeue_text = _run_command(
         squeue_cmd,
-        ["-h", "-o", "%i|%u|%T|%S|%E"],
+        ["-h", "-o", "%i|%u|%T|%S|%e"],
     )
     jobs.update(parse_jobs(squeue_text, "squeue"))
     return jobs
@@ -207,10 +207,13 @@ def job_overlaps(job, window_start, window_end):
     state = job["state"].upper()
     start = job["start"]
     end = job["end"]
+    # A queued/not-yet-started job does not consume CPU during the window and
+    # must not be used to excuse a busy post window.
+    if state in ("PENDING", "CONFIGURING") or state.startswith("PENDING"):
+        return False
     if start is None:
-        if state in TERMINAL_STATES or state.startswith("CANCELLED"):
-            return False
-        start = float("-inf")
+        # No start evidence means we cannot attribute the window to this job.
+        return False
     if end is None:
         if state in TERMINAL_STATES or state.startswith("CANCELLED"):
             return False

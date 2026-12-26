@@ -208,6 +208,23 @@ class IdleDomainPostWindowTests(unittest.TestCase):
         self.assertIn("reason=own_cell_overlap", out2)
         self.assertEqual(record2["post_window"]["reason"], "own_cell_overlap")
 
+    def test_queued_pending_job_does_not_excuse_busy_window(self):
+        start, _end = self.time_window()
+        rc, out, record, _ = self.run_case(
+            busy_pct=20,
+            squeue_lines=[
+                f"4309|me|RUNNING|{start}|N/A",
+                "4310|me|PENDING|N/A|N/A",
+            ],
+            sacct_lines=[f"4309.batch|me|RUNNING|{start}|Unknown"],
+            own_cpu_jiffies=0,
+        )
+        self.assertEqual(rc, 75)
+        self.assertIn("post=failed", out)
+        self.assertNotIn("post=excluded", out)
+        self.assertEqual(record["post"], "failed")
+        self.assertEqual(record["post_window"]["reason"], "own_cell_overlap")
+
     def test_unidentified_neighbour_is_failed(self):
         start, _end = self.time_window()
         rc, out, record, _ = self.run_case(
