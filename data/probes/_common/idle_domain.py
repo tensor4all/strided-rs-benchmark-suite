@@ -218,8 +218,9 @@ def job_overlaps(job, window_start, window_end):
     if state in ("PENDING", "CONFIGURING") or state.startswith("PENDING"):
         return False
     if start is None:
-        # No start evidence means we cannot attribute the window to this job.
-        return False
+        if state in TERMINAL_STATES or state.startswith("CANCELLED"):
+            return False
+        start = float("-inf")
     if end is None:
         if state in TERMINAL_STATES or state.startswith("CANCELLED"):
             return False
