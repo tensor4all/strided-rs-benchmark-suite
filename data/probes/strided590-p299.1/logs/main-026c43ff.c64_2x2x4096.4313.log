@@ -1,0 +1,12 @@
+pid 1217584's current affinity list: 0-15
+pid 1217584's new affinity list: 0-7
+=== strided590 p299.1 rev=main-026c43ff cell=c64_2x2x4096 job=4313 host=EVO-X2 ===
+2026-12-27T00:40:59+09:00
+power_check(pre): OK host=EVO-X2 nproc=16 smt=off governor=performance boost=0 max_freq=3000000
+idle_check(pre): worst_cpu=15 worst_busy_pct=0.67% limit=5.00%
+pid 1217695's current affinity list: 8
+strided_rs_sha	host	measured_mhz_median	measured_mhz_min	measured_mhz_max	nproc_all	job_id	cell	dtype	n	batch	elements	zipT_ns	zip_ns	naiveZipT_ns	copyT_ns	copy_ns	naiveCopyT_ns	uninitT_ns	uninit_ns	zipT_over_zip	zipT_over_naiveZipT	copyT_over_copy	copyT_over_naiveCopyT	uninitT_over_copy	uninitT_over_uninit	uninitT_over_naiveCopyT
+026c43ff45cdbd164227b5f9ed72948842a8363f	EVO-X2	2988.297	2976.874	2995.792	16	4313	c64_2x2x4096	c64	2	4096	16384	0.498700	0.310440	0.989158	0.191682	0.172292	1.157032	0.192916	0.189906	1.6064	0.5042	1.1125	0.1657	1.1197	1.0159	0.1667
+idle_check(post): worst_cpu=15 worst_busy_pct=3.69% limit=5.00%
+power_check(post): OK host=EVO-X2 nproc=16 smt=off governor=performance boost=0 max_freq=3000000
+CELL_OK rev=main-026c43ff cell=c64_2x2x4096 job=4313 sha=026c43ff45cdbd164227b5f9ed72948842a8363f tsv=/home/shinaoka/work/strided590/p299.1/main-026c43ff/results/c64_2x2x4096.job4313.tsv json=/home/shinaoka/work/strided590/p299.1/main-026c43ff/results/c64_2x2x4096.job4313.json

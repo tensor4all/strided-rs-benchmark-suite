@@ -1,0 +1,10 @@
+pid 1924742's current affinity list: 0-15
+pid 1924742's new affinity list: 0-7
+=== strided590 p299.1 rev=release-99f1e38b cell=c64_3x3x16384 job=4821 host=EVO-X2 ===
+2026-12-27T03:38:06+09:00
+power_check(pre): OK host=EVO-X2 nproc=16 smt=off governor=performance boost=0 max_freq=3000000
+idle_check(pre): worst_cpu=14 worst_busy_pct=0.33% limit=5.00%
+pid 1924855's current affinity list: 8
+strided_rs_sha	host	measured_mhz_median	measured_mhz_min	measured_mhz_max	nproc_all	job_id	cell	dtype	n	batch	elements	zipT_ns	zip_ns	naiveZipT_ns	copyT_ns	copy_ns	naiveCopyT_ns	uninitT_ns	uninit_ns	zipT_over_zip	zipT_over_naiveZipT	copyT_over_copy	copyT_over_naiveCopyT	uninitT_over_copy	uninitT_over_uninit	uninitT_over_naiveCopyT
+99f1e38b79128a92cc38331c614c8111e26059cd	EVO-X2	2983.446	2978.599	2987.121	16	4821	c64_3x3x16384	c64	3	16384	147456	0.537010	0.554452	0.779836	0.428351	0.412646	0.803843	0.362396	0.399345	0.9685	0.6886	1.0381	0.5329	0.8782	0.9075	0.4508
+idle_check(post): worst_cpu=15 worst_busy_pct=28.90% limit=5.00% post=failed reason=own_cell_overlap
