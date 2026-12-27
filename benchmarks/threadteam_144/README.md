@@ -23,6 +23,24 @@ while d9fea5f and PR #146 have `Places`/`ProcBind` and no `PinStrategy`.
 `old_order` placement exists only on `new_api` (the old build's default is the
 old node-round-robin order).
 
+### Contains main
+
+Current `tensor4all/threadteam-rs` main is
+`fdc57b07825ba66746c43b9c9e85a3dfff460d2c` (PR #146 squash merge).  None of
+the three pinned arms contains that main commit:
+
+- `a-218dfad` (`218dfad62f7d3758676693671eb28cc51f7e215c`) is a historical
+  ancestor of main (25 commits behind) and does **not** contain main
+  `fdc57b07825ba66746c43b9c9e85a3dfff460d2c`.
+- `b-d9fea5f` (`d9fea5f5b85ddc39d7e75e971362355ba97ed5df`) is a historical
+  ancestor of main (1 commit behind) and does **not** contain main
+  `fdc57b07825ba66746c43b9c9e85a3dfff460d2c`.
+- `c-pr146` (`6c4536de491e157fd7cb5affed2857d124ed52ec`) contains pre-merge
+  main `d9fea5f5b85ddc39d7e75e971362355ba97ed5df`, was squash-merged as
+  `fdc57b07825ba66746c43b9c9e85a3dfff460d2c` with identical tree
+  `7e9a402ccefacdc5849b3775c2dac567672b1635`, and does **not** contain that
+  main commit or later main commits.
+
 ## Workload and timing boundary
 
 - One contiguous block of `24^4 = 331,776` `f64` values (2,654,208 bytes,
@@ -31,7 +49,9 @@ old node-round-robin order).
   source (and the warm destination) is first-touched on the leader's home CPU
   `S[0]` by a helper thread pinned there, so every arm/placement process starts
   from the same page placement while the main thread keeps the whole affinity
-  mask; fresh destinations are first-touched by their lane writers.
+  mask; the warm destination is allocated and initialized to `-1.0` element by
+  element on `S[0]` so every page is faulted there, not by the copy lanes, and
+  fresh destinations are first-touched by their lane writers.
 - `P` is the pool/team budget; `q` copy lanes are forked with
   `Exec::fork_sized(&shares, ...)` using the same split as the downstream
   `split_leaves`: `q` shares `P/q + (l < P%q)`.  Child `l` runs on the first
@@ -156,24 +176,43 @@ rehearsal.
 
 Dry run first: `./submit.sh --dry-run` stages `~/work/threadteam-144/` on
 ohtaka, clones/fetches `threadteam-rs` (all three commits), and runs
-`sbatch --test-only` on all four lines.  `./submit.sh --submit` runs the dry
-run and then submits the four jobs.  The four lines verbatim (also printed by
-`./submit.sh --print`):
+`sbatch --test-only` on the smoke lines (and on the full lines with their
+recorded `afterany` dependency once `--submit-smoke` has recorded job IDs).
+`./submit.sh --submit-smoke` dry-runs and submits only the two smoke jobs,
+records their job IDs in `~/work/threadteam-144/smoke-jobids`, and clears stale
+PASS markers.  After both smokes finish, `./submit.sh --submit-full` reads those
+IDs, dry-runs and submits the two full jobs with
+`--dependency=afterany:<smoke_cpu_jobid>:<smoke_fat_jobid>` (afterany, never
+afterok).  In addition, `run.sbatch` in full mode exits early (exit 3) unless
+both `~/work/threadteam-144/smoke-cpu.PASS` and
+`~/work/threadteam-144/smoke-fat.PASS` contain `PASS`; a smoke job writes its
+PASS marker only after its whole pipeline succeeds.  The four lines (also
+printed by `./submit.sh --print`, with the recorded IDs substituted when
+available; `<smoke_cpu_jobid>` / `<smoke_fat_jobid>` are the IDs printed by
+`--submit-smoke`):
 
 ```bash
 sbatch -p i8cpu -N 1 -n 1 -c 128 --exclusive --time=00:15:00 -J tt144-smoke-cpu -D $HOME/work/threadteam-144 -o $HOME/work/threadteam-144/logs/%x.%j.out -e $HOME/work/threadteam-144/logs/%x.%j.err $HOME/work/threadteam-144/run.sbatch smoke cpu
 sbatch -p i1fat -N 1 -n 1 -c 112 --exclusive --time=00:15:00 -J tt144-smoke-fat -D $HOME/work/threadteam-144 -o $HOME/work/threadteam-144/logs/%x.%j.out -e $HOME/work/threadteam-144/logs/%x.%j.err $HOME/work/threadteam-144/run.sbatch smoke fat
-sbatch -p F1cpu -N 1 -n 1 -c 128 --exclusive --time=00:30:00 -J tt144-cpu-1 -D $HOME/work/threadteam-144 -o $HOME/work/threadteam-144/logs/%x.%j.out -e $HOME/work/threadteam-144/logs/%x.%j.err $HOME/work/threadteam-144/run.sbatch full cpu
-sbatch -p F2fat -N 1 -n 1 -c 112 --exclusive --time=00:30:00 -J tt144-fat-1 -D $HOME/work/threadteam-144 -o $HOME/work/threadteam-144/logs/%x.%j.out -e $HOME/work/threadteam-144/logs/%x.%j.err $HOME/work/threadteam-144/run.sbatch full fat
+sbatch -p F1cpu -N 1 -n 1 -c 128 --exclusive --time=00:30:00 -J tt144-cpu-1 --dependency=afterany:<smoke_cpu_jobid>:<smoke_fat_jobid> -D $HOME/work/threadteam-144 -o $HOME/work/threadteam-144/logs/%x.%j.out -e $HOME/work/threadteam-144/logs/%x.%j.err $HOME/work/threadteam-144/run.sbatch full cpu
+sbatch -p F2fat -N 1 -n 1 -c 112 --exclusive --time=00:30:00 -J tt144-fat-1 --dependency=afterany:<smoke_cpu_jobid>:<smoke_fat_jobid> -D $HOME/work/threadteam-144 -o $HOME/work/threadteam-144/logs/%x.%j.out -e $HOME/work/threadteam-144/logs/%x.%j.err $HOME/work/threadteam-144/run.sbatch full fat
 ```
+
+Compute-node builds try `cargo build --release --offline` first and fall back
+only if network is available, so `~/.cargo` on ohtaka must contain the Rust
+toolchain (`~/.cargo/bin/rustc`, `~/.cargo/bin/cargo`) and cached crate sources
+for the harness (`cargo fetch` in the staged harness on the login node before
+submitting).
 
 Hard walltime cap: `0:15 + 0:15 + 0:30 + 0:30 = 1.5 node-hours` (billing is
 actual run time).  Each job is one `--exclusive` node:
 
 - `tt144-smoke-cpu` / `tt144-smoke-fat`: build all three arms; full grid
   mapping + correctness + paired empty fork + short timing (20 ms x 3 blocks,
-  one pass) on `cpu` / `fat`, validating the full pipeline inside 15 min.
-- `tt144-cpu-1` / `tt144-fat-1`: build all three arms; full grid timing
+  one pass) on `cpu` / `fat`, validating the full pipeline inside 15 min, then
+  write the corresponding smoke PASS marker.
+- `tt144-cpu-1` / `tt144-fat-1`: gated on both smoke PASS markers and both
+  smoke jobs via `afterany`; build all three arms; full grid timing
   (50 ms x 11 blocks, two alternating passes, full + one-node scopes) on the
   normal / fat node type.
 

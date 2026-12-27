@@ -25,6 +25,26 @@ if [[ ! -d "$HARNESS_SRC/src" ]]; then
     exit 2
 fi
 
+check_smoke_pass() {
+    local kind pass_file
+    for kind in cpu fat; do
+        pass_file="$CAMPAIGN_ROOT/smoke-${kind}.PASS"
+        if [[ ! -f "$pass_file" ]]; then
+            echo "ERROR: full job requires smoke PASS for $kind ($pass_file missing); both smoke jobs must pass first" >&2
+            exit 3
+        fi
+        if ! grep -q '^PASS ' "$pass_file"; then
+            echo "ERROR: full job requires smoke PASS for $kind ($pass_file lacks PASS line)" >&2
+            exit 3
+        fi
+    done
+    echo "smoke_gate=PASS cpu=$(tr '\n' ' ' < "$CAMPAIGN_ROOT/smoke-cpu.PASS") fat=$(tr '\n' ' ' < "$CAMPAIGN_ROOT/smoke-fat.PASS")"
+}
+
+if [[ "$MODE" == "full" ]]; then
+    check_smoke_pass
+fi
+
 ARM_A_LABEL="a-218dfad"
 ARM_A_SHA="218dfad62f7d3758676693671eb28cc51f7e215c"
 ARM_B_LABEL="b-d9fea5f"
@@ -63,7 +83,7 @@ case "$NODE_TYPE" in
         TARGET_CPU="znver2"
         ;;
     fat)
-        if ! echo "$CPU_MODEL" | grep -q 'Xeon Platinum 8280'; then
+        if ! echo "$CPU_MODEL" | grep -Eq 'Xeon(\(R\))? Platinum 8280'; then
             echo "ERROR: expected Intel Xeon Platinum 8280 on fat node, got: $CPU_MODEL" >&2
             exit 2
         fi
@@ -115,40 +135,40 @@ echo "node0_cpulist=$NODE0_CPUS"
 python3 - "$NODE_TYPE" <<'PY'
 import glob, sys
 
-kind = sys.argv[1]
-want_nodes, want_cpus = (8, 16) if kind == "cpu" else (4, 28)
-nodes = []
-for path in sorted(glob.glob("/sys/devices/system/node/node[0-9]*/cpulist")):
-    text = open(path).read().strip()
+def parse_cpus(text):
     cpus = []
-    for piece in text.split(","):
+    for piece in text.strip().split(","):
         if not piece:
             continue
         lo, _, hi = piece.partition("-")
         cpus.extend(range(int(lo), int(hi or lo) + 1))
-    nodes.append(cpus)
+    return cpus
+
+kind = sys.argv[1]
+want_nodes, want_cpus = (8, 16) if kind == "cpu" else (4, 28)
+nodes = []
+for path in sorted(glob.glob("/sys/devices/system/node/node[0-9]*/cpulist")):
+    nodes.append(parse_cpus(open(path).read()))
 if len(nodes) != want_nodes or any(len(c) != want_cpus for c in nodes):
     sys.exit("ERROR: expected %d NUMA nodes of %d CPUs, got %s" % (
         want_nodes, want_cpus, [len(c) for c in nodes]))
-sibs = open("/sys/devices/system/cpu/cpu0/topology/thread_siblings_list").read().strip()
-sib_count = 0
-for piece in sibs.split(","):
-    if not piece:
-        continue
-    lo, _, hi = piece.partition("-")
-    sib_count += int(hi or lo) - int(lo) + 1
-if sib_count != 1:
-    sys.exit("ERROR: expected SMT off (1 sibling), got thread_siblings_list=%s" % sibs)
-print("topology_check=OK nodes=%d cpus_per_node=%d smt_siblings=%d" % (
-    len(nodes), want_cpus, sib_count))
+online = parse_cpus(open("/sys/devices/system/cpu/online").read())
+if not online:
+    sys.exit("ERROR: /sys/devices/system/cpu/online is empty")
+bad_siblings = []
+for cpu in online:
+    path = "/sys/devices/system/cpu/cpu%d/topology/thread_siblings_list" % cpu
+    try:
+        sibs = parse_cpus(open(path).read())
+    except OSError as exc:
+        sys.exit("ERROR: cannot read %s: %s" % (path, exc))
+    if len(sibs) != 1:
+        bad_siblings.append((cpu, sibs))
+if bad_siblings:
+    sys.exit("ERROR: expected SMT off (1 sibling) on all online CPUs, bad=%s" % bad_siblings[:4])
+print("topology_check=OK nodes=%d cpus_per_node=%d smt_siblings=1 checked_online_cpus=%d" % (
+    len(nodes), want_cpus, len(online)))
 PY
-
-cleanup_worktrees() {
-    for label in "$ARM_A_LABEL" "$ARM_B_LABEL" "$ARM_C_LABEL"; do
-        git -C "$TT_REPO" worktree remove --force "$RUN_DIR/build/$label/threadteam" 2>/dev/null || true
-    done
-}
-trap cleanup_worktrees EXIT
 
 build_arm() {
     local label="$1" sha="$2" feature="$3"
@@ -157,7 +177,8 @@ build_arm() {
     rm -rf "$dir/harness" "$dir/threadteam"
     cp -a "$HARNESS_SRC" "$dir/harness"
     rm -rf "$dir/harness/target"
-    git -C "$TT_REPO" worktree add --detach "$dir/threadteam" "$sha"
+    mkdir -p "$dir/threadteam"
+    git -C "$TT_REPO" archive "$sha" | tar -x -C "$dir/threadteam"
     echo "=== BUILD $label $sha ($feature) ==="
     if ! ( cd "$dir/harness" && CARGO_TARGET_DIR="$dir/target" RUSTFLAGS="-C target-cpu=$TARGET_CPU" \
         cargo build --release --offline --features "$feature" ); then
@@ -223,3 +244,11 @@ fi
 echo "loadavg_end=$(cat /proc/loadavg)"
 echo "rows=$(($(wc -l < "$RUN_DIR/rows.tsv") - 1))"
 echo "=== DONE job=$JOB_ID mode=$MODE node_type=$NODE_TYPE end=$(date -Is) ==="
+
+if [[ "$MODE" == "smoke" ]]; then
+    pass_file="$CAMPAIGN_ROOT/smoke-${NODE_TYPE}.PASS"
+    printf 'PASS job_id=%s host=%s mode=%s node_type=%s end=%s\n' \
+        "$JOB_ID" "$HOST_NAME" "$MODE" "$NODE_TYPE" "$(date -Is)" > "${pass_file}.tmp.$$"
+    mv "${pass_file}.tmp.$$" "$pass_file"
+    echo "smoke_pass=$pass_file"
+fi

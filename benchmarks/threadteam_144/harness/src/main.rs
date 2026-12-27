@@ -2,6 +2,11 @@
 // Small Rust program, threadteam only.  Build with --features old_api for
 // 218dfad (0.6.1 API) and --features new_api for d9fea5f / PR #146.
 
+#[cfg(all(not(feature = "old_api"), not(feature = "new_api")))]
+compile_error!("enable exactly one of the `old_api` or `new_api` features");
+#[cfg(all(feature = "old_api", feature = "new_api"))]
+compile_error!("features `old_api` and `new_api` are mutually exclusive");
+
 use std::ffi::c_void;
 use std::fs::{self, OpenOptions};
 use std::hint::black_box;
@@ -491,7 +496,14 @@ fn measure(
 ) -> MeasureResult {
     let sp = SyncPtr(src.as_ptr() as *mut f64);
     let mut warm_dst = if !empty && !fresh {
-        run_on_cpu(home_cpu, || vec![0.0f64; N])
+        run_on_cpu(home_cpu, || {
+            // Non-zero initialization writes every element (and faults every
+            // page) on home_cpu; zeroed vec! could be served by lazy zero
+            // pages and first-touched later by the copy lanes.
+            let v = vec![-1.0f64; N];
+            black_box(v.as_ptr());
+            v
+        })
     } else {
         Vec::new()
     };
