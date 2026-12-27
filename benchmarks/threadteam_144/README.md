@@ -13,7 +13,7 @@ Every row and report starts with the full 40-hex revision sha.
 |---|---|---|
 | `a-218dfad` | `218dfad62f7d3758676693671eb28cc51f7e215c` (0.6.1 line) | `old_api` (`PinStrategy::Spread` default, no `Places`) |
 | `b-d9fea5f` | `d9fea5f5b85ddc39d7e75e971362355ba97ed5df` (0.7.5) | `new_api` (`Places::Threads` + `[Auto, Close]` default) |
-| `c-pr146` | `6c4536de491e157fd7cb5affed2857d124ed52ec` (PR #146 head `borrow-parent-placement` by Ryo-wtnb11, **not merged**; pinned PR head sha) | `new_api` |
+| `c-pr146` | `6c4536de491e157fd7cb5affed2857d124ed52ec` (PR #146 head `borrow-parent-placement` by Ryo-wtnb11; merged 2026-12-27T13:51:21Z as `fdc57b07825ba66746c43b9c9e85a3dfff460d2c` with the same tree; pinned PR head sha) | `new_api` |
 
 All three arms use the same compiler, `--release`, and the same
 `RUSTFLAGS="-C target-cpu=..."` per node type (`znver2` on Rome, `cascadelake`
