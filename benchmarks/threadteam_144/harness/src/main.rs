@@ -17,12 +17,34 @@ const BYTES: usize = N * 8;
 
 extern "C" {
     fn sched_getcpu() -> i32;
+    fn sched_setaffinity(pid: i32, cpusetsize: usize, mask: *const u64) -> i32;
     fn mmap(addr: *mut c_void, len: usize, prot: i32, flags: i32, fd: i32, off: i64) -> *mut c_void;
     fn munmap(addr: *mut c_void, len: usize) -> i32;
 }
 
 fn current_cpu() -> usize {
     unsafe { sched_getcpu() as usize }
+}
+
+fn pin_current_thread(cpu: usize) {
+    let mut bits = [0u64; 16]; // 1024 CPUs
+    bits[cpu / 64] |= 1u64 << (cpu % 64);
+    let rc = unsafe { sched_setaffinity(0, bits.len() * 8, bits.as_ptr()) };
+    if rc != 0 {
+        panic!("sched_setaffinity to cpu {} failed", cpu);
+    }
+}
+
+/// Runs `f` on a fresh thread pinned to `cpu`; used to give the source and the
+/// warm destination one fixed first-touch NUMA node without narrowing the main
+/// thread's affinity mask.
+fn run_on_cpu<T: Send + 'static>(cpu: usize, f: impl FnOnce() -> T + Send + 'static) -> T {
+    std::thread::spawn(move || {
+        pin_current_thread(cpu);
+        f()
+    })
+    .join()
+    .expect("home-cpu helper thread")
 }
 
 const PROT_READ: i32 = 1;
@@ -248,17 +270,19 @@ fn grid(node_type: &str, scope: &str, rehearsal: bool, mask_len: usize) -> Vec<C
     }
     if scope == "one-node" {
         return if node_type == "fat" {
-            vec![Cell {
-                p: 28,
-                q_req: Some(28),
-                reason: "one-node control on node0 (capacity 28, same q as cross-node q=28): both 1 node",
-            }]
+            vec![
+                Cell { p: 28, q_req: Some(7), reason: "one-node control P=28 q=7 (P/4): both 1 node" },
+                Cell { p: 28, q_req: Some(14), reason: "one-node control P=28 q=14 (P/2): both 1 node" },
+                Cell { p: 28, q_req: Some(28), reason: "one-node control P=28 q=28 (local capacity/full width, same q as cross-node q=28): both 1 node" },
+                Cell { p: 28, q_req: None, reason: "one-node control P=28 automatic width" },
+            ]
         } else {
-            vec![Cell {
-                p: 16,
-                q_req: Some(16),
-                reason: "one-node control on node0 (capacity 16, same q as cross-node q=16): both 1 node",
-            }]
+            vec![
+                Cell { p: 16, q_req: Some(4), reason: "one-node control P=16 q=4 (P/4): both 1 node" },
+                Cell { p: 16, q_req: Some(8), reason: "one-node control P=16 q=8 (P/2): both 1 node" },
+                Cell { p: 16, q_req: Some(16), reason: "one-node control P=16 q=16 (local capacity/full width, same q as cross-node q=16): both 1 node" },
+                Cell { p: 16, q_req: None, reason: "one-node control P=16 automatic width" },
+            ]
         };
     }
     if node_type == "fat" {
@@ -269,7 +293,9 @@ fn grid(node_type: &str, scope: &str, rehearsal: bool, mask_len: usize) -> Vec<C
             Cell { p: 112, q_req: Some(112), reason: "full width P: both 4 nodes, participant-to-CPU mapping differs" },
             Cell { p: 112, q_req: None, reason: "automatic width at P=112" },
             Cell { p: 96, q_req: Some(24), reason: "reporter cell P=96 q=24: old leaders 1 node, new 4 nodes" },
+            Cell { p: 96, q_req: Some(28), reason: "local node capacity (28) at P=96: old 4 nodes (uneven shares), new 4 nodes, mapping differs" },
             Cell { p: 96, q_req: Some(48), reason: "P/2 at P=96: old leaders 2 nodes, new 4 nodes" },
+            Cell { p: 96, q_req: Some(96), reason: "full width q=96 at P=96: both 4 nodes, mapping differs" },
             Cell { p: 96, q_req: None, reason: "automatic width at reporter P=96" },
         ]
     } else {
@@ -281,7 +307,9 @@ fn grid(node_type: &str, scope: &str, rehearsal: bool, mask_len: usize) -> Vec<C
             Cell { p: 128, q_req: Some(128), reason: "full width P: both 8 nodes, participant-to-CPU mapping differs" },
             Cell { p: 128, q_req: None, reason: "automatic width at P=128" },
             Cell { p: 96, q_req: Some(24), reason: "reporter cell P=96 q=24 (P/4): old leaders 2 nodes (0,4), new 8 nodes" },
+            Cell { p: 96, q_req: Some(16), reason: "local node capacity (16) at P=96: old 4 nodes, new 8 nodes" },
             Cell { p: 96, q_req: Some(48), reason: "P/2 at P=96: old leaders 4 nodes, new 8 nodes" },
+            Cell { p: 96, q_req: Some(96), reason: "full width q=96 at P=96: both 8 nodes, mapping differs" },
             Cell { p: 96, q_req: None, reason: "automatic width at reporter P=96" },
         ]
     }
@@ -459,10 +487,11 @@ fn measure(
     fresh: bool,
     block_ms: u64,
     blocks: usize,
+    home_cpu: usize,
 ) -> MeasureResult {
     let sp = SyncPtr(src.as_ptr() as *mut f64);
     let mut warm_dst = if !empty && !fresh {
-        vec![0.0f64; N]
+        run_on_cpu(home_cpu, || vec![0.0f64; N])
     } else {
         Vec::new()
     };
@@ -679,9 +708,15 @@ fn main() {
         }
     }
 
-    // Source is written once by the leader before timing.
-    let src: Vec<f64> = (0..N).map(|i| ((i % 997) as f64) * 0.5 + 1.0).collect();
-    let serial_ns = serial_copy_ns(&src);
+    // Source is initialized and first-touched on the leader's home CPU (mask[0])
+    // by a helper thread, so every arm/placement process starts with the same
+    // source page placement while the main thread keeps the whole mask.
+    let home_cpu = mask[0];
+    let (src, serial_ns): (Vec<f64>, f64) = run_on_cpu(home_cpu, || {
+        let src: Vec<f64> = (0..N).map(|i| ((i % 997) as f64) * 0.5 + 1.0).collect();
+        let ns = serial_copy_ns(&src);
+        (src, ns)
+    });
 
     let rows_header = [
         "threadteam_sha", "arm", "placement", "node_type", "scope", "pass", "host", "job_id", "partition",
@@ -701,18 +736,26 @@ fn main() {
         "reason", "old_leaders_cpus", "old_leaders_nodes", "old_nodes_used", "new_leaders_cpus",
         "new_leaders_nodes", "new_nodes_used",
     ].join("\t");
+    let meta_header = [
+        "threadteam_sha", "arm", "placement", "node_type", "scope", "pass", "host", "job_id",
+        "partition", "nproc", "nproc_all", "allowed_cpus", "numa_nodes", "cpu_model", "governor",
+        "boost", "serial_copy_ns", "mhz_before_min", "mhz_before_med", "mhz_before_max",
+    ].join("\t");
     if !args.mapping_only {
         ensure_header(&args.out_rows, &rows_header);
     }
     ensure_header(&args.out_map, &map_header);
     ensure_header(&args.out_pred, &pred_header);
+    ensure_header(&args.out_meta, &meta_header);
 
+    let (mbmin, mbmed, mbmax) = mhz_stats(&mask);
     let meta = format!(
-        "threadteam_sha={}\narm={}\nplacement={}\nnode_type={}\nscope={}\nhost={}\njob_id={}\npartition={}\nnproc={}\nnproc_all={}\nallowed_cpus={}\nnuma_nodes={}\ncpu_model={}\ngovernor={}\nboost={}\nserial_copy_ns={:.3}\n",
-        args.sha, args.arm, args.placement, args.node_type, args.scope, host, job_id, partition,
-        nproc, nproc_all, allowed, nodes_text, cpu_model, gov, boost, serial_ns
+        "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{:.3}\t{}\t{}\t{}",
+        args.sha, args.arm, args.placement, args.node_type, args.scope, args.pass, host, job_id,
+        partition, nproc, nproc_all, allowed, nodes_text, cpu_model, gov, boost, serial_ns,
+        mbmin, mbmed, mbmax
     );
-    append_line(&args.out_meta, &meta.replace('\n', "\t").trim_end());
+    append_line(&args.out_meta, &meta);
 
     let cells = grid(&args.node_type, &args.scope, args.rehearsal, mask.len());
     let mut seen_cells: Vec<(usize, usize)> = Vec::new();
@@ -881,7 +924,7 @@ fn main() {
         ];
         for (workload, mode, empty, fresh) in modes {
             let (bmin, bmed, bmax) = mhz_stats(&mask);
-            let res = measure(&mut root, &shares, &src, &bands, empty, fresh, args.block_ms, args.blocks);
+            let res = measure(&mut root, &shares, &src, &bands, empty, fresh, args.block_ms, args.blocks, home_cpu);
             let (amin, amed, amax) = mhz_stats(&mask);
             let mut sorted = res.samples.clone();
             sorted.sort_by(|a, b| a.partial_cmp(b).unwrap());

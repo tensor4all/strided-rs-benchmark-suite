@@ -26,8 +26,12 @@ old node-round-robin order).
 ## Workload and timing boundary
 
 - One contiguous block of `24^4 = 331,776` `f64` values (2,654,208 bytes,
-  ~2.53 MiB) copied from a source initialized once by the leader before timing
-  to a destination split into `q` contiguous bands, one band per copy lane.
+  ~2.53 MiB) copied from a source initialized once before timing to a
+  destination split into `q` contiguous bands, one band per copy lane.  The
+  source (and the warm destination) is first-touched on the leader's home CPU
+  `S[0]` by a helper thread pinned there, so every arm/placement process starts
+  from the same page placement while the main thread keeps the whole affinity
+  mask; fresh destinations are first-touched by their lane writers.
 - `P` is the pool/team budget; `q` copy lanes are forked with
   `Exec::fork_sized(&shares, ...)` using the same split as the downstream
   `split_leaves`: `q` shares `P/q + (l < P%q)`.  Child `l` runs on the first
@@ -105,9 +109,14 @@ fixed cell if equal).
 | 128 | 128 | `{0..7}` (8) | `{0..7}` (8) | full width P (issue step 3): same node count, mapping differs |
 | 128 | auto | chosen at run time | chosen at run time | automatic width (issue step 3) |
 | 96 | 24 | `{0,4}` (2) | `{0..7}` (8) | reporter cell P=96 q=24 = P/4 (owner grid; 128-CPU mask) |
+| 96 | 16 | `{0,2,4,6}` (4) | `{0..7}` (8) | local node capacity (16) at P=96 |
 | 96 | 48 | `{0,2,4,6}` (4) | `{0..7}` (8) | P/2 at reporter P=96 (owner grid) |
+| 96 | 96 | `{0..7}` (8) | `{0..7}` (8) | full width q=96 at P=96 (same node count, mapping differs) |
 | 96 | auto | chosen at run time | chosen at run time | automatic width at reporter P=96 |
-| 16 | 16 | `{0}` (1) | `{0}` (1) | one-node control, process pinned to node0 (mask 16 CPUs), same q as cross-node q=16 |
+| 16 | 4 | `{0}` (1) | `{0}` (1) | one-node control P=16 q=4 (P/4), mask 16 CPUs |
+| 16 | 8 | `{0}` (1) | `{0}` (1) | one-node control P=16 q=8 (P/2), mask 16 CPUs |
+| 16 | 16 | `{0}` (1) | `{0}` (1) | one-node control P=16 q=16 (local capacity/full width, same q as cross-node q=16) |
+| 16 | auto | chosen at run time | chosen at run time | one-node control automatic width |
 
 ### Fat node (P up to 112; 4 NUMA nodes x 28 CPUs)
 
@@ -119,9 +128,14 @@ fixed cell if equal).
 | 112 | 112 | `{0..3}` (4) | `{0..3}` (4) | full width P (issue step 3): same node count, mapping differs |
 | 112 | auto | chosen at run time | chosen at run time | automatic width (issue step 3) |
 | 96 | 24 | `{0}` (1) | `{0..3}` (4) | reporter cell P=96 q=24 on 112-CPU mask (owner grid) |
+| 96 | 28 | `{0,1,2,3}` (4) | `{0..3}` (4) | local node capacity (28) at P=96: uneven shares, mapping differs |
 | 96 | 48 | `{0,2}` (2) | `{0..3}` (4) | P/2 at reporter P=96 (owner grid) |
+| 96 | 96 | `{0..3}` (4) | `{0..3}` (4) | full width q=96 at P=96 (same node count, mapping differs) |
 | 96 | auto | chosen at run time | chosen at run time | automatic width at reporter P=96 |
-| 28 | 28 | `{0}` (1) | `{0}` (1) | one-node control, process pinned to node0 (mask 28 CPUs), same q as cross-node q=28 |
+| 28 | 7 | `{0}` (1) | `{0}` (1) | one-node control P=28 q=7 (P/4), mask 28 CPUs |
+| 28 | 14 | `{0}` (1) | `{0}` (1) | one-node control P=28 q=14 (P/2), mask 28 CPUs |
+| 28 | 28 | `{0}` (1) | `{0}` (1) | one-node control P=28 q=28 (local capacity/full width, same q as cross-node q=28) |
+| 28 | auto | chosen at run time | chosen at run time | one-node control automatic width |
 
 ## Rehearsal on evo (correctness only, no timing claims)
 
@@ -132,9 +146,10 @@ mapping + warm/fresh naive-reference correctness + paired empty fork + the
 timed loop for all arms (including `old_order` on PR #146) with zero panics
 and every observed lane CPU matching the predicted mapping.  A 3-cell
 rehearsal with 50 ms x 11 blocks took 6.65 s (cold build ~35 s per arm); the
-full grid (10 cells x 4 arm/placement combos x 3 workloads x 2 passes) is
-estimated at ~3 min of timing plus ~2 min of builds on evo, comfortably inside
-the 15 min smoke / 30 min full limits.  No timing numbers are reported from the
+full grid (15 normal / 14 fat cells x 4 arm/placement combos x 3 workloads x
+2 passes) is estimated at ~4.5 min of timing plus ~2 min of builds on evo,
+comfortably inside the 15 min smoke / 30 min full limits (smoke uses 20 ms x
+3 blocks and one pass).  No timing numbers are reported from the
 rehearsal.
 
 ## Slurm jobs (four sbatch lines, 1.5 node-hour hard cap)
@@ -165,7 +180,9 @@ actual run time).  Each job is one `--exclusive` node:
 Results are written on ohtaka under `~/work/threadteam-144/run-<jobid>/`
 (never in the worker slot): `rows.tsv` (timing), `mapping.tsv` (per-lane
 shares, predicted and observed CPU/node, `Exec::place(0)` for new API),
-`predictions.tsv` (per-cell predicted leaders/nodes), `meta.tsv` (environment,
-allowed CPUs, NUMA node cpulists, MHz, serial copy estimate) and
-`job_facts.txt` (`lscpu`, `numactl -H`, rustc/cargo, load).  Every row begins
-with the full 40-hex threadteam revision sha.
+`predictions.tsv` (per-cell predicted leaders/nodes), `meta.tsv` (header and
+one row per invocation: environment, allowed CPUs, NUMA node cpulists, MHz
+before timing, serial copy estimate) and `job_facts.txt` (`lscpu`,
+`numactl -H`, rustc/cargo, load).  Every TSV row begins with the full 40-hex
+threadteam revision sha; `rows.tsv` also carries per-measurement MHz before and
+after timing.

@@ -12,13 +12,9 @@ set -euo pipefail
 MODE="${1:-full}"
 NODE_TYPE="${2:-cpu}"
 
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 CAMPAIGN_ROOT="${CAMPAIGN_ROOT:-$HOME/work/threadteam-144}"
 RUN_DIR="$CAMPAIGN_ROOT/run-${SLURM_JOB_ID:-local}"
 HARNESS_SRC="${HARNESS_SRC:-$CAMPAIGN_ROOT/harness}"
-if [[ ! -d "$HARNESS_SRC/src" ]]; then
-    HARNESS_SRC="$SCRIPT_DIR/harness"
-fi
 TT_REPO="${THREADTEAM_REPO:-$CAMPAIGN_ROOT/threadteam-rs}"
 export PATH="$HOME/.cargo/bin:/usr/bin:/bin:$PATH"
 
@@ -36,28 +32,17 @@ ARM_B_SHA="d9fea5f5b85ddc39d7e75e971362355ba97ed5df"
 ARM_C_LABEL="c-pr146"
 ARM_C_SHA="6c4536de491e157fd7cb5affed2857d124ed52ec"
 
-# Ensure the threadteam-rs checkout with all three revisions exists.  submit.sh
-# normally stages it on the login node; this fallback works if the compute node
-# can reach GitHub.
+# The login-node submit.sh stages the harness and the threadteam-rs checkout.
 if [[ ! -d "$TT_REPO/.git" ]]; then
-    echo "=== CLONE threadteam-rs into $TT_REPO ==="
-    git clone https://github.com/tensor4all/threadteam-rs.git "$TT_REPO"
+    echo "ERROR: threadteam-rs checkout missing: $TT_REPO (run submit.sh on the login node first)" >&2
+    exit 2
 fi
-ensure_commit() {
-    local sha="$1"
+for sha in "$ARM_A_SHA" "$ARM_B_SHA" "$ARM_C_SHA"; do
     if ! git -C "$TT_REPO" cat-file -e "${sha}^{commit}" 2>/dev/null; then
-        git -C "$TT_REPO" fetch -q origin "$sha" 2>/dev/null \
-            || git -C "$TT_REPO" fetch -q origin '+refs/pull/146/head:refs/remotes/origin/pr146' 2>/dev/null \
-            || true
-    fi
-    if ! git -C "$TT_REPO" cat-file -e "${sha}^{commit}" 2>/dev/null; then
-        echo "ERROR: commit $sha not present in $TT_REPO (no network? run submit.sh on login node to stage)" >&2
+        echo "ERROR: commit $sha not present in $TT_REPO (run submit.sh on the login node first)" >&2
         exit 2
     fi
-}
-ensure_commit "$ARM_A_SHA"
-ensure_commit "$ARM_B_SHA"
-ensure_commit "$ARM_C_SHA"
+done
 
 HOST_NAME="$(hostname)"
 JOB_ID="${SLURM_JOB_ID:-none}"
@@ -76,7 +61,6 @@ case "$NODE_TYPE" in
             exit 2
         fi
         TARGET_CPU="znver2"
-        EXPECT_P=128
         ;;
     fat)
         if ! echo "$CPU_MODEL" | grep -q 'Xeon Platinum 8280'; then
@@ -88,7 +72,6 @@ case "$NODE_TYPE" in
             exit 2
         fi
         TARGET_CPU="cascadelake"
-        EXPECT_P=112
         ;;
     *)
         echo "ERROR: unknown node type $NODE_TYPE" >&2
@@ -127,6 +110,38 @@ if [[ -z "$NODE0_CPUS" ]]; then
     exit 2
 fi
 echo "node0_cpulist=$NODE0_CPUS"
+
+# Validate the documented NUMA topology before any measurement.
+python3 - "$NODE_TYPE" <<'PY'
+import glob, sys
+
+kind = sys.argv[1]
+want_nodes, want_cpus = (8, 16) if kind == "cpu" else (4, 28)
+nodes = []
+for path in sorted(glob.glob("/sys/devices/system/node/node[0-9]*/cpulist")):
+    text = open(path).read().strip()
+    cpus = []
+    for piece in text.split(","):
+        if not piece:
+            continue
+        lo, _, hi = piece.partition("-")
+        cpus.extend(range(int(lo), int(hi or lo) + 1))
+    nodes.append(cpus)
+if len(nodes) != want_nodes or any(len(c) != want_cpus for c in nodes):
+    sys.exit("ERROR: expected %d NUMA nodes of %d CPUs, got %s" % (
+        want_nodes, want_cpus, [len(c) for c in nodes]))
+sibs = open("/sys/devices/system/cpu/cpu0/topology/thread_siblings_list").read().strip()
+sib_count = 0
+for piece in sibs.split(","):
+    if not piece:
+        continue
+    lo, _, hi = piece.partition("-")
+    sib_count += int(hi or lo) - int(lo) + 1
+if sib_count != 1:
+    sys.exit("ERROR: expected SMT off (1 sibling), got thread_siblings_list=%s" % sibs)
+print("topology_check=OK nodes=%d cpus_per_node=%d smt_siblings=%d" % (
+    len(nodes), want_cpus, sib_count))
+PY
 
 cleanup_worktrees() {
     for label in "$ARM_A_LABEL" "$ARM_B_LABEL" "$ARM_C_LABEL"; do

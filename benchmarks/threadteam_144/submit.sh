@@ -47,13 +47,15 @@ if [[ "$MODE" == "print" ]]; then
 fi
 
 mkdir -p "$CAMPAIGN_ROOT/logs"
-rm -rf "$CAMPAIGN_ROOT/harness"
-cp -a "$HERE/harness" "$CAMPAIGN_ROOT/harness"
-cp -a "$HERE/run.sbatch" "$SBATCH_RUN"
-cp -a "$HERE/submit.sh" "$CAMPAIGN_ROOT/submit.sh"
-chmod +x "$SBATCH_RUN" "$CAMPAIGN_ROOT/submit.sh"
-if [[ -f "$HERE/README.md" ]]; then
-    cp -a "$HERE/README.md" "$CAMPAIGN_ROOT/README.md"
+if [[ "$(cd "$HERE" && pwd -P)" != "$(cd "$CAMPAIGN_ROOT" && pwd -P)" ]]; then
+    rm -rf "$CAMPAIGN_ROOT/harness"
+    cp -a "$HERE/harness" "$CAMPAIGN_ROOT/harness"
+    cp -a "$HERE/run.sbatch" "$SBATCH_RUN"
+    cp -a "$HERE/submit.sh" "$CAMPAIGN_ROOT/submit.sh"
+    chmod +x "$SBATCH_RUN" "$CAMPAIGN_ROOT/submit.sh"
+    if [[ -f "$HERE/README.md" ]]; then
+        cp -a "$HERE/README.md" "$CAMPAIGN_ROOT/README.md"
+    fi
 fi
 
 if [[ ! -d "$TT_REPO/.git" ]]; then
