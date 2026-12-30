@@ -1,0 +1,53 @@
+name: check-suites
+
+# Static check of campaign-toolkit suite declarations (tensor4all/campaign-toolkit#214).
+# campaign-toolkit is pinned by full 40-character commit SHA.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check-suites:
+    name: Static suite check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Checkout pinned campaign-toolkit
+        uses: actions/checkout@v4
+        with:
+          repository: tensor4all/campaign-toolkit
+          ref: 6ec21845029aa16175571ac07501bbb1abbbc5e3
+          path: .campaign-toolkit
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Install pinned campaign-toolkit
+        run: python3 -m pip install --quiet ./.campaign-toolkit
+
+      - name: Check suite declarations
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          descriptors=(benchmarks/campaign*.yaml)
+          if [ "${#descriptors[@]}" -eq 0 ]; then
+            echo "No benchmarks/campaign*.yaml descriptor in this repository; no campaign-toolkit suites to check."
+            exit 0
+          fi
+          for descriptor in "${descriptors[@]}"; do
+            echo "Checking suites with ${descriptor}"
+            CAMPAIGN_DESCRIPTOR="${descriptor}" python3 -m campaign_toolkit.check_suites .
+          done
