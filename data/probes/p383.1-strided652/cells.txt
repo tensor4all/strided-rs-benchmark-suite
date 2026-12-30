@@ -1,0 +1,10 @@
+f64_softmax_long_262144
+f64_softmax_long_1048576
+f64_norm_long_262144
+f64_norm_long_1048576
+f64_softmax_short_4096x1024
+f64_norm_short_4096x1024
+f32_softmax_long_262144
+f32_softmax_long_1048576
+f32_norm_long_262144
+f32_norm_long_1048576
