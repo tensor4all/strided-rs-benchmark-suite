@@ -95,8 +95,13 @@ fn stats(samples: &mut [Duration]) -> (f64, f64, f64) {
 /// Best and median of `runs` timed calls, after `prime_ms` of untimed, time-based priming.
 fn bench(mut call: impl FnMut(), prime_ms: u64, runs: usize) -> (f64, f64, f64, usize) {
     let until = Instant::now() + Duration::from_millis(prime_ms);
-    while Instant::now() < until {
+    // At least one untimed call even when priming is 0, so the timed loop sees the
+    // steady state (the allocation column and the first sample).
+    loop {
         call();
+        if Instant::now() >= until {
+            break;
+        }
     }
     let runs = runs.max(1);
     let mut samples = Vec::with_capacity(runs);
@@ -273,8 +278,7 @@ fn measure_f32(
     );
     // SAFETY: `bench` ran the kernel at least once (runs >= 1) and every successful call
     // wrote all `len` elements of `output`.
-    let output: &[f32] =
-        unsafe { std::slice::from_raw_parts(output.as_ptr().cast::<f32>(), len) };
+    let output: &[f32] = unsafe { std::slice::from_raw_parts(output.as_ptr().cast::<f32>(), len) };
     Stats {
         best_ms,
         median_ms,
@@ -314,8 +318,7 @@ fn measure_f64(
     );
     // SAFETY: `bench` ran the kernel at least once (runs >= 1) and every successful call
     // wrote all `len` elements of `output`.
-    let output: &[f64] =
-        unsafe { std::slice::from_raw_parts(output.as_ptr().cast::<f64>(), len) };
+    let output: &[f64] = unsafe { std::slice::from_raw_parts(output.as_ptr().cast::<f64>(), len) };
     Stats {
         best_ms,
         median_ms,
