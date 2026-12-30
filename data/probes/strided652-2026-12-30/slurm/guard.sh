@@ -45,8 +45,17 @@ check_idle_domain() {
     if [[ -n "${OBSERVER_PIN:-}" ]]; then
         prefix=(taskset -c "$OBSERVER_PIN")
     fi
+    local watch_args=()
+    local lo hi
+    if [[ "$WATCH_CPUS" == *-* ]]; then
+        lo="${WATCH_CPUS%-*}"
+        hi="${WATCH_CPUS#*-}"
+        watch_args=($(seq "$lo" "$hi"))
+    else
+        watch_args=($WATCH_CPUS)
+    fi
     while (( attempt <= max_retries )); do
-        if "${prefix[@]}" python3 - "$phase" "$IDLE_SECS" "$MAX_BUSY_PCT" $WATCH_CPUS <<'PY'
+        if "${prefix[@]}" python3 - "$phase" "$IDLE_SECS" "$MAX_BUSY_PCT" "${watch_args[@]}" <<'PY'
 import sys, time
 
 phase = sys.argv[1]
