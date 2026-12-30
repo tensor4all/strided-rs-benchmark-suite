@@ -1,0 +1,1 @@
+-e git+https://github.com/tensor4all/campaign-toolkit@d43478e#egg=campaign-toolkit

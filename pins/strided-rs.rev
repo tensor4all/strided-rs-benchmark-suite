@@ -1,0 +1,3 @@
+# strided-rs main at the time this campaign was created (2026-12-30), including
+# strided-nn#649 (f32 softmax forwards summed in f64).
+b9153f83148a34a820b2eab723e6fb9506618639

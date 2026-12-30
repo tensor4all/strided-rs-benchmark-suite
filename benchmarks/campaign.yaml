@@ -1,0 +1,83 @@
+schema_version: 1
+id: strided-rs-benchmark-suite
+repository: https://github.com/tensor4all/strided-rs-benchmark-suite
+
+# The measured project is strided-rs. The harness lives in this campaign repository
+# (`benchmarks/strided_benchmarks/softmax/softmax.rs`), and scripts/build_for_strided_rev.sh
+# builds it against the strided-rs checkout given as `--checkout`.
+measured:
+  name: strided-rs
+  url: https://github.com/tensor4all/strided-rs
+  pin_file: pins/strided-rs.rev
+  extern_dir: extern/strided-rs
+  build_script: scripts/build_for_strided_rev.sh
+  binary: softmax_bench
+  build_argv:
+    - "{build_script}"
+    - "{checkout}"
+    - "{out}"
+    - "{binary}"
+  pin_env:
+    rev: STRIDED_REV
+    dirty: STRIDED_DIRTY
+    dir: STRIDED_DIR
+    features: BUILD_FEATURES
+    env: BUILD_ENV
+    bin_dir: BIN_DIR
+  # The timing protocol belongs to this campaign repository.
+  protocol: campaign
+
+# One measured revision: the strided-rs commit.
+identities: [library]
+
+profiles_file: benchmarks/profiles.yaml
+suites_dir: benchmarks/suites
+data_dir: data/campaign
+result_dir: result/campaign
+
+# Engine name the harness emits -> provider.
+engines:
+  strided-nn: strided-rs
+
+# No BLAS/LAPACK vendor arm is selected.
+vendor_providers: []
+
+page_name: "{library12}{version}{dirty}{timing}"
+
+default_invalidated_by:
+  - strided-nn/**
+  - strided-basic/**
+  - strided-kernel/**
+  - strided-view/**
+  - strided-perm/**
+  - Cargo.toml
+  - Cargo.lock
+
+# Columns the softmax harness writes for every timed cell.
+csv_columns:
+  - regime
+  - family
+  - dtype
+  - m
+  - n
+  - batch
+  - row
+  - threads
+  - total_ms
+  - per_item_us
+  - status
+  - note
+
+report:
+  subject: strided-rs
+  library_label: strided-rs commit
+  provider_label: strided-rs softmax
+  harness_label: harness commit
+  index_generator: scripts/gen_index.py
+  setup_script: scripts/setup_extern_deps.sh
+  verify_note: |
+    Every row below passed `{binary} verify` on the same grid before timing: the
+    softmax kernel was invoked at the declared shape, dtype and thread budget and
+    reported finite times with zero steady-state allocations. Times are
+    milliseconds, the median of one call (`RUNS` repetitions per invocation); a
+    thread budget is a column and `-` is not measured.

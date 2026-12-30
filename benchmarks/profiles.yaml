@@ -1,0 +1,40 @@
+# Hardware profiles. A profile is a machine (or a well-defined container on one)
+# whose cells are only comparable with each other.
+schema_version: 1
+profiles:
+  # The evo worker host (Ryzen AI 9 HX 470 with SMT disabled in firmware).
+  - name: evo-zen5-12c-smt-off
+    role: development
+    description: >-
+      AMD Ryzen AI 9 HX 470 (Zen5 mobile APU), 12 physical / 12 logical cores
+      (SMT disabled: every CPU's thread_siblings_list is itself), 2 L3 domains:
+      CPUs 0-3 share 16 MiB and CPUs 4-11 share 8 MiB. Boost is enabled on the
+      shared worker host, so rows recorded here are rehearsal/development
+      evidence and not comparable with a boost-off measurement host.
+    cpu: AMD Ryzen AI 9 HX 470
+    logical_cpus: 12
+    l3: "0-3: 16 MiB shared; 4-11: 8 MiB shared"
+    smt: {threads_per_core: 1, sibling_offset: 12}
+    thread_rows:
+      - {threads: 1, measured: "0", observer: "4-11"}
+      - {threads: 4, measured: "0-3", observer: "4-11"}
+      - {threads: 8, measured: "4-11", observer: "0-3"}
+  # The EVO-X2 host of the p382.1 softmax before/after run (Ryzen AI MAX+ 395,
+  # 16 physical cores, SMT off, boost off, governor performance).
+  - name: evo2-zen5-16c-smt-off
+    role: measurement
+    description: >-
+      AMD Ryzen AI MAX+ 395 (Strix Halo), 16 physical / 16 logical cores (SMT
+      disabled in BIOS), 2 L3 domains of 32 MiB: CPUs 0-7 and CPUs 8-15.
+      Measured through exclusive Slurm jobs on EVO-X2 (partition perf).
+    cpu: AMD Ryzen AI MAX+ 395
+    logical_cpus: 16
+    l3: "0-7: 32 MiB shared; 8-15: 32 MiB shared"
+    smt: {threads_per_core: 1, sibling_offset: 16}
+    power:
+      cpufreq_boost: "0"
+      governor: performance
+    thread_rows:
+      - {threads: 1, measured: "0", observer: "15"}
+      - {threads: 4, measured: "0-3", observer: "15"}
+      - {threads: 8, measured: "0-7", observer: "15"}
