@@ -59,11 +59,13 @@ three-call basis.
 | `run.sh` | `setup`, `test`, `build`, `campaign`, `summarize` |
 | `campaign.sh` | all 16 cells, one process each, anchors at both ends |
 | `summarize.py` | renders the last record of every cell as a Markdown or CSV table |
-| `results/` | JSONL raw records, host/load/command logs, and inherited records |
+| `results/` | recorded evo2 baseline (top-level `cg-*.jsonl`, `campaign.txt`, `host.txt`) plus inherited #522 records in subdirectories |
 
-Three inherited directories under `results/` are carried verbatim from the
-upstream strided-rs#522 campaigns so the adopted page starts with the same
-evidence the upstream harness had; they are **not** new runs:
+The top-level `results/cg-*.jsonl`, `results/campaign.txt` and `results/host.txt`
+are the recorded evo2 baseline for #67 (see Results). Three inherited
+directories under `results/` are carried verbatim from the upstream
+strided-rs#522 campaigns so the adopted page starts with the same evidence the
+upstream harness had; they are **not** new runs:
 
 * `results/522-rebaseline/` — x86-64 (EVO-X2, AMD Ryzen AI MAX+ 395, Linux
   `7.0.0-42-generic`), `strided-rs` `03e8760`.
@@ -169,57 +171,63 @@ Each cell prints one JSON record and appends it to
 
 ## Results
 
-The table below is **inherited evidence, not a new baseline**. It is the
-`results/522-rebaseline/` campaign recorded on 2026-11-28 against strided-rs
-`03e8760c6c5b24c0cec3523dcf8a04c293b828d0` with llmlip `6bfb0418`. Host: EVO-X2, AMD Ryzen AI MAX+ 395 (32 logical
-CPUs), Ubuntu, performance governor with boost on; 1T on cpu 4, 4T on cpus 4-7,
-observer on 8-15,24-31, `SETTLE=5`. That host ran with boost on, so these
-numbers are context and do not satisfy this suite's baseline rule; no evo
-baseline is claimed from them. `ratio` is strided / llmlip (lower is better for
-strided). `check rel/scale` is the largest relative disagreement on the
-published scale. Regenerate with `python3 summarize.py results/522-rebaseline`.
+The table below is the recorded **evo2** baseline for #67. It is the top-level
+`results/` campaign recorded on 2026-12-30 against strided-rs
+`6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c` (tag `v0.19.5`) with llmlip
+`6bfb0418cc5aba0a13416fd783994fa82552cc34` plus the local `bench-api` patch.
+Host: EVO-X2 (`evo2`), AMD Ryzen AI MAX+ 395, Linux 7.0.0-44-generic, `nproc`
+16, governor `performance`, boost `0`, `scaling_max_freq` 3000000 kHz (the MHz
+column is that recorded cap; this harness does not sample frequency per cell),
+measured cpus 1T on cpu 0 and 4T on cpus 0-3, `SETTLE=5`, in exclusive Slurm
+job 9800 on partition `perf` (all 16 CPUs allocated). `ratio` is strided /
+llmlip (lower is better for strided). `check rel/scale` is the largest relative
+disagreement on the published scale. Regenerate with
+`python3 summarize.py results`.
 
-| cell | dtype | threads | atoms | strided ms | llmlip ms | ratio | split ms | check rel/scale | strided alloc B/call |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| cg-fwd | f32 | 1T | 128 | 9.269 | 34.628 | 0.2677 | — | 2.562e-07 | 0.000 |
-| cg-vjp | f32 | 1T | 128 | 26.835 | 45.793 | 0.5860 | 29.092 | 9.975e-07 | 0.000 |
-| cg-fwd | f32 | 4T | 128 | 2.497 | 8.888 | 0.2809 | — | 2.562e-07 | 25.333 |
-| cg-vjp | f32 | 4T | 128 | 7.013 | 12.029 | 0.5830 | 8.069 | 9.975e-07 | 50.667 |
-| cg-fwd | f64 | 1T | 128 | 16.164 | 77.780 | 0.2078 | — | 6.362e-16 | 0.000 |
-| cg-vjp | f64 | 1T | 128 | 43.517 | 195.293 | 0.2228 | 53.404 | 2.196e-15 | 0.000 |
-| cg-fwd | f64 | 4T | 128 | 4.459 | 10.319 | 0.4321 | — | 6.362e-16 | 25.333 |
-| cg-vjp | f64 | 4T | 128 | 11.814 | 34.643 | 0.3410 | 14.549 | 1.182e-15 | 50.667 |
-| cg-fwd | f32 | 1T | 1024 | 92.850 | 280.103 | 0.3315 | — | 2.981e-07 | 0.000 |
-| cg-vjp | f32 | 1T | 1024 | 219.845 | 429.841 | 0.5115 | 253.994 | 1.168e-06 | 0.000 |
-| cg-fwd | f32 | 4T | 1024 | 27.529 | 72.074 | 0.3820 | — | 2.981e-07 | 0.000 |
-| cg-vjp | f32 | 4T | 1024 | 57.872 | 161.667 | 0.3580 | 67.798 | 1.168e-06 | 0.000 |
-| cg-fwd | f64 | 1T | 1024 | 144.793 | 633.942 | 0.2284 | — | 4.626e-16 | 0.000 |
-| cg-vjp | f64 | 1T | 1024 | 377.259 | 1559.929 | 0.2418 | 446.295 | 2.797e-15 | 0.000 |
-| cg-fwd | f64 | 4T | 1024 | 39.614 | 86.717 | 0.4568 | — | 4.626e-16 | 0.000 |
-| cg-vjp | f64 | 4T | 1024 | 97.543 | 262.797 | 0.3712 | 110.832 | 1.554e-15 | 0.000 |
+| strided-rs | host | MHz (cap) | nproc | Slurm job | cell | dtype | threads | atoms | strided ms | llmlip ms | ratio | split ms | check rel/scale | strided alloc B/call |
+| --- | --- | ---: | ---: | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c` | EVO-X2 | 3000 | 16 | 9800 | cg-fwd | f32 | 1T | 128 | 8.854 | 35.008 | 0.2529 | — | 2.562e-07 | 0.000 |
+| `6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c` | EVO-X2 | 3000 | 16 | 9800 | cg-vjp | f32 | 1T | 128 | 27.026 | 46.484 | 0.5814 | 29.434 | 9.975e-07 | 0.000 |
+| `6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c` | EVO-X2 | 3000 | 16 | 9800 | cg-fwd | f32 | 4T | 128 | 2.253 | 8.903 | 0.2531 | — | 2.562e-07 | 25.333 |
+| `6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c` | EVO-X2 | 3000 | 16 | 9800 | cg-vjp | f32 | 4T | 128 | 6.324 | 12.168 | 0.5197 | 7.756 | 9.975e-07 | 50.667 |
+| `6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c` | EVO-X2 | 3000 | 16 | 9800 | cg-fwd | f64 | 1T | 128 | 17.752 | 78.131 | 0.2272 | — | 6.362e-16 | 0.000 |
+| `6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c` | EVO-X2 | 3000 | 16 | 9800 | cg-vjp | f64 | 1T | 128 | 47.032 | 196.718 | 0.2391 | 50.698 | 2.196e-15 | 0.000 |
+| `6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c` | EVO-X2 | 3000 | 16 | 9800 | cg-fwd | f64 | 4T | 128 | 4.765 | 10.293 | 0.4630 | — | 6.362e-16 | 25.333 |
+| `6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c` | EVO-X2 | 3000 | 16 | 9800 | cg-vjp | f64 | 4T | 128 | 11.412 | 36.923 | 0.3091 | 14.138 | 1.182e-15 | 50.667 |
+| `6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c` | EVO-X2 | 3000 | 16 | 9800 | cg-fwd | f32 | 1T | 1024 | 91.990 | 281.647 | 0.3266 | — | 2.981e-07 | 0.000 |
+| `6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c` | EVO-X2 | 3000 | 16 | 9800 | cg-vjp | f32 | 1T | 1024 | 208.625 | 426.532 | 0.4891 | 251.472 | 1.168e-06 | 0.000 |
+| `6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c` | EVO-X2 | 3000 | 16 | 9800 | cg-fwd | f32 | 4T | 1024 | 24.609 | 71.934 | 0.3421 | — | 2.981e-07 | 0.000 |
+| `6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c` | EVO-X2 | 3000 | 16 | 9800 | cg-vjp | f32 | 4T | 1024 | 53.455 | 160.934 | 0.3322 | 69.758 | 1.168e-06 | 0.000 |
+| `6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c` | EVO-X2 | 3000 | 16 | 9800 | cg-fwd | f64 | 1T | 1024 | 145.994 | 636.215 | 0.2295 | — | 4.626e-16 | 0.000 |
+| `6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c` | EVO-X2 | 3000 | 16 | 9800 | cg-vjp | f64 | 1T | 1024 | 385.142 | 1555.268 | 0.2476 | 429.814 | 2.797e-15 | 0.000 |
+| `6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c` | EVO-X2 | 3000 | 16 | 9800 | cg-fwd | f64 | 4T | 1024 | 39.865 | 86.907 | 0.4587 | — | 4.626e-16 | 0.000 |
+| `6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c` | EVO-X2 | 3000 | 16 | 9800 | cg-vjp | f64 | 4T | 1024 | 98.315 | 267.589 | 0.3674 | 112.499 | 1.554e-15 | 0.000 |
 
-Reading, scoped to this inherited campaign:
+Reading, scoped to this evo2 baseline:
 
-* `strided` is faster than llmlip in every cell: ratio 0.208-0.586, with the
-  largest advantage in f64 1T (0.208-0.242) and the smallest in f32 VJP 1T
-  (0.511-0.586).
-* The fused VJP is 7.8-18.8 % faster than the sum of the three split calls
-  across the eight VJP cells (12.0-15.5 % in the 1024-atom cells); the
+* `strided` is faster than llmlip in every cell: ratio 0.227-0.581, with the
+  largest advantage in f64 1T (0.227-0.248) and the smallest in f32 VJP 1T
+  (0.489-0.581).
+* The fused VJP is 7.2-23.4 % faster than the sum of the three split calls
+  across the eight VJP cells (10.4-23.4 % in the 1024-atom cells); the
   `split ms` column is the three-call basis.
 * The `25.333` / `50.667` B/call entries in the 4T 128-atom cells are the
   pool's lazy per-worker first touch (one or two 1 520-byte allocations during
   the warmed window), not a per-call allocation; every other cell reports zero.
   `tests/alloc.rs` pins the steady-state zero.
-* The strided side's f64 1T forward is 16.2 ms at 128 atoms and 144.8 ms at
-  1024; the 4T scaling is 3.6x and 3.7x respectively.
+* The strided side's f64 1T forward is 17.8 ms at 128 atoms and 146.0 ms at
+  1024; the 4T scaling is 3.7x at both sizes.
 
-## Baseline status on evo
+The inherited `results/522-rebaseline/` records (strided-rs `03e8760`, boost
+on) remain under `results/` as history and are not the published baseline.
 
-No evo baseline is published yet. The inherited records above are from **evo2**
-(AMD Ryzen AI MAX+ 395), not from the Ryzen AI 9 HX 470 host called evo, and
-they are at `03e8760c6c5b24c0cec3523dcf8a04c293b828d0`, not at the current suite checkout. To record the evo
-baseline, run the following on an idle evo (boost off, no other recorder or
-worker active), after checking `uptime` and the foreign-process sweep:
+## Baseline status
+
+An evo2 baseline is recorded in the top-level `results/` files above; it was
+measured on the EVO-X2 (`evo2`, AMD Ryzen AI MAX+ 395), not on the Ryzen AI 9 HX
+470 host called evo, at strided-rs `v0.19.5` (`6fed7949`). To reproduce a
+baseline on an idle host (boost off, no other recorder or worker active), after
+checking `uptime` and the foreign-process sweep:
 
 ```sh
 cd benchmarks/strided_benchmarks/mace_layer1_ab
@@ -229,8 +237,9 @@ ONE=<1T-cpu> FOUR=<4T-cpus> SETTLE=5 ./campaign.sh
 python3 summarize.py results
 ```
 
-The campaign itself takes about 4 minutes on the recorded evo2 host (3 min 39 s
-from the first anchor to `=== done`, with `SETTLE=5`); add the first release
-build, roughly 5 minutes. The result is a new `results/cg-*.jsonl`,
-`results/campaign.txt` and `results/host.txt`; record the strided-rs hash printed
-in `results/campaign.txt` beside the table and commit those files.
+The campaign itself took 3 min 37 s from the first anchor to `=== done` on evo2
+(2026-12-30 10:44:56-10:48:33 JST, with `SETTLE=5`), plus about 5 minutes for
+the release build and gate in the same job. The result is
+`results/cg-*.jsonl`, `results/campaign.txt` and `results/host.txt`; record the
+strided-rs and llmlip hashes printed in `results/campaign.txt` beside the table
+and commit those files.
