@@ -1,0 +1,5 @@
+kind	threads	job_id	dependency
+build	-	10249	-
+threads	1	10250	afterok:10249
+threads	4	10251	afterok:10249,afterany:10250
+threads	4	10261	-

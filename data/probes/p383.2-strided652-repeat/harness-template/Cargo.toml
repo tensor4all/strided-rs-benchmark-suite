@@ -1,0 +1,15 @@
+[package]
+name = "row_probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+strided-basic = { path = "../strided-rs/strided-basic" }
+strided-nn = { path = "../strided-rs/strided-nn" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
