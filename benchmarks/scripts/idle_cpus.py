@@ -129,6 +129,14 @@ def load_profile(spec: str) -> dict:
         import yaml
     except ImportError:
         raise SystemExit("idle_cpus: reading a profile needs pyyaml")
+    # This repository declares its profiles inline in benchmarks/profiles.yaml, so
+    # `--profile <name>` resolves them here before the toolkit's shared library.
+    campaign = Path(__file__).resolve().parent.parent / "profiles.yaml"
+    if campaign.is_file():
+        declared = yaml.safe_load(campaign.read_text()) or {}
+        for entry in declared.get("profiles") or []:
+            if isinstance(entry, dict) and entry.get("name") == spec:
+                return entry
     return yaml.safe_load(find_profile(spec).read_text())
 
 

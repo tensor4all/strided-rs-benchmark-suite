@@ -33,13 +33,14 @@ def parse_shape(shape):
     raise SystemExit(f"softmax_bench: invalid shape {shape!r} (expected N or MxN)")
 
 
-def run_softmax(threads, axis_len, columns, runs):
+def run_softmax(threads, axis_len, columns, runs, prime_ms=0):
     env = dict(os.environ)
     env.update(
         THREADS=str(threads),
         AXIS_LENS=str(axis_len),
         COLUMNS=str(columns),
         RUNS=str(runs),
+        PRIME_MS=str(max(0, int(prime_ms))),
         MAX_ELEMENTS=str(axis_len * columns),
     )
     result = subprocess.run([str(SOFTMAX)], env=env, capture_output=True, text=True)
@@ -52,17 +53,21 @@ def run_softmax(threads, axis_len, columns, runs):
         if not line.startswith("|"):
             continue
         cells = [cell.strip() for cell in line.strip("|").split("|")]
-        if len(cells) != 9 or cells[0] not in ("f32", "f64"):
+        if len(cells) != 12 or cells[0] not in ("f32", "f64"):
             continue
-        dtype, axis, cols, elements, thr, median, iqr, gbs, allocations = cells
+        (dtype, axis, cols, elements, thr, best, median, iqr, max_err,
+         tolerance, gbs, allocations) = cells
         rows.append({
             "dtype": dtype,
             "axis_len": int(axis),
             "columns": int(cols),
             "elements": int(elements),
             "threads": int(thr),
+            "best_ms": float(best),
             "median_ms": float(median),
             "iqr_ms": float(iqr),
+            "max_abs_err": float(max_err),
+            "tolerance": float(tolerance),
             "gb_per_s": float(gbs),
             "allocations": int(allocations),
         })
@@ -134,21 +139,28 @@ def main():
     if command == "verify":
         for shape in shapes:
             axis_len, columns = parse_shape(shape)
-            rows = run_softmax(args.threads, axis_len, columns, runs=1)
+            rows = run_softmax(args.threads, axis_len, columns, runs=1,
+                               prime_ms=args.prime_ms)
             for dtype in dtypes:
                 row = selected_rows(rows, dtype, axis_len, columns, args.threads)
                 if row is None:
                     sys.exit(f"softmax_bench: verify produced no {dtype} row for {shape} "
                              f"at {args.threads}T")
-                if not (math.isfinite(row["median_ms"]) and row["median_ms"] >= 0):
-                    sys.exit(f"softmax_bench: verify got non-finite time {row['median_ms']} "
+                if not (math.isfinite(row["best_ms"]) and row["best_ms"] > 0):
+                    sys.exit(f"softmax_bench: verify got non-positive time {row['best_ms']} "
                              f"for {shape} {dtype} at {args.threads}T")
                 if row["allocations"] != 0:
                     sys.exit(f"softmax_bench: verify got {row['allocations']} steady-state "
                              f"allocation(s) for {shape} {dtype} at {args.threads}T")
+                if not (math.isfinite(row["max_abs_err"])
+                        and row["max_abs_err"] <= row["tolerance"]):
+                    sys.exit(f"softmax_bench: verify reference check failed for {shape} "
+                             f"{dtype} at {args.threads}T: max_abs_err "
+                             f"{row['max_abs_err']} > tolerance {row['tolerance']}")
         if args.csv:
             write_verify_census(args.csv, args, shapes, dtypes, families, engines)
-        print("all comparisons within tolerance")
+        print("all comparisons within tolerance (f64 reference: "
+              "f32 <= 1e-5, f64 <= 1e-11)")
         return 0
 
     if not args.csv:
@@ -156,18 +168,25 @@ def main():
     batch = int(parse_list(args.batch)[0]) if parse_list(args.batch) else 1
     family = families[0]
     engine = engines[0]
+    statistic = args.statistic or "best"
+    if statistic not in ("best", "median"):
+        sys.exit(f"softmax_bench: unknown statistic {statistic!r} (expected best or median)")
     with open(args.csv, "w", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(COLUMNS))
         writer.writeheader()
         for shape in shapes:
             axis_len, columns = parse_shape(shape)
-            rows = run_softmax(args.threads, axis_len, columns, runs=max(1, args.reps))
+            rows = run_softmax(args.threads, axis_len, columns,
+                               runs=max(1, args.reps), prime_ms=args.prime_ms)
             for dtype in dtypes:
                 row = selected_rows(rows, dtype, axis_len, columns, args.threads)
                 if row is None:
                     sys.exit(f"softmax_bench: run produced no {dtype} row for {shape} "
                              f"at {args.threads}T")
-                total_ms = row["median_ms"]
+                total_ms = row["best_ms"] if statistic == "best" else row["median_ms"]
+                if not (math.isfinite(total_ms) and total_ms > 0):
+                    sys.exit(f"softmax_bench: run got non-positive time {total_ms} "
+                             f"for {shape} {dtype} at {args.threads}T")
                 writer.writerow({
                     "regime": args.regime,
                     "family": family,
@@ -177,8 +196,8 @@ def main():
                     "batch": batch,
                     "row": engine,
                     "threads": args.threads,
-                    "total_ms": f"{total_ms:.6f}",
-                    "per_item_us": f"{total_ms * 1000.0 / batch:.6f}",
+                    "total_ms": f"{total_ms:.9f}",
+                    "per_item_us": f"{total_ms * 1000.0 / batch:.9f}",
                     "status": "ok",
                     "note": "",
                 })

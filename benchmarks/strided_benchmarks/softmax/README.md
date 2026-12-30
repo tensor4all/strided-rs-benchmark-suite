@@ -19,12 +19,16 @@ Run the thread counts one at a time, never two benchmark processes in parallel.
 minted before the first timed region, so the allocation column measures the
 steady state.
 
-The table reports median and inter-quartile range of one call, GB/s over
-read+write traffic, and the allocations observed during the timed loop. The
-steady-state allocation column is the point of the caller-scratch contract: a
-warm kernel must show zero. A single run that walks many cases in one process
-can charge one one-time worker initialisation to one row; measuring that case
-on its own reports zero.
+Before timing, the binary primes the kernel for `PRIME_MS` milliseconds
+(time-based, untimed; default 500) and then makes `RUNS` timed single-call
+samples (default 5). The table reports the best and median of those samples,
+their inter-quartile range, the maximum absolute error against an f64 reference
+(f32 tolerance 1e-5, f64 1e-11), GB/s over read+write traffic, and the
+allocations observed during the timed loop. Times are printed with nanosecond
+resolution (`{:.9}` ms). The steady-state allocation column is the point of the
+caller-scratch contract: a warm kernel must show zero. A single run that walks
+many cases in one process can charge one one-time worker initialisation to one
+row; measuring that case on its own reports zero.
 
 Measured against the published `strided-nn` 0.7.0 on 2026-11-02 (macOS arm64,
 18 cores, unpinned — no `taskset` available), one call, `RUNS=10`:

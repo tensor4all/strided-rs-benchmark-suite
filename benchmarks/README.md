@@ -21,6 +21,12 @@ cases:
   `strided-multilinear` versus llmlip.rs on the MACE-MP-0b3 `conv_tp` forward
   and VJP at f32/f64, 1T/4T and 128/1024 atoms.
 
+## Campaign Recording
+
+The fused-softmax suite is also a campaign-toolkit campaign (`benchmarks/campaign.yaml`,
+`benchmarks/suites/softmax.yaml`, `scripts/record_run.py`); see the top-level README for the
+recording and `compare_runs` commands.
+
 ## Result Policy
 
 - Keep benchmark setup and allocation outside timed regions unless the page says

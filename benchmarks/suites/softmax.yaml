@@ -31,7 +31,7 @@ workloads:
   source: benchmarks/strided_benchmarks/softmax/softmax.rs
   known_blind_spots:
     - "The timing covers the kernel call only: pool setup, token minting and scratch allocation happen before the timed region."
-    - "The harness reports one call's median and IQR in milliseconds; it does not separate dispatch overhead from kernel work."
+    - "The harness reports the best and median of one-call samples (and IQR) in milliseconds after time-based priming; it does not separate dispatch overhead from kernel work."
     - "The p382.1 extra short-row harness is not part of this suite; only the suite's own softmax binary is declared here."
 engines_doc:
   strided-nn:

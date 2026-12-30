@@ -23,6 +23,28 @@ repository's git history.
   `strided-multilinear` against llmlip.rs on the MACE-MP-0b3 `conv_tp` forward
   and VJP, f32/f64 at 1T/4T and 128/1024 atoms.
 
+## Campaign recording
+
+The softmax suite is recorded with [campaign-toolkit](https://github.com/tensor4all/campaign-toolkit):
+`benchmarks/campaign.yaml` is the campaign descriptor, `benchmarks/profiles.yaml` holds the
+hardware profiles, `benchmarks/suites/softmax.yaml` declares the grid, and
+`scripts/softmax_harness.py` is the harness adapter around the suite's `softmax` binary.
+
+```bash
+python3 -m pip install -r requirements.txt
+python3 -m campaign_toolkit.check_suites .                 # static suite check
+bash scripts/setup_extern_deps.sh <strided-rs-checkout>    # or no argument for pins/strided-rs.rev
+python3 scripts/record_run.py evo-zen5-12c-smt-off softmax --rehearse-only
+python3 scripts/record_run.py <profile> softmax --checkout <strided-rs-checkout>
+python3 -m campaign_toolkit.compare_runs <before-run-dir> <after-run-dir>
+```
+
+The adapter's `verify` checks each cell's output against an f64 reference
+(f32 <= 1e-5, f64 <= 1e-11 absolute), rejects non-positive times, and records
+best-of-`--reps` wall times after `--prime-ms` time-based priming. The build
+script keeps the resolved `Cargo.lock` beside the binary and records its
+SHA-256 in `BUILD_ENV`.
+
 ## Setup
 
 The suite builds against the published strided 0.7.0 crates from crates.io

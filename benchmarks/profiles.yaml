@@ -20,7 +20,10 @@ profiles:
       - {threads: 4, measured: "4-7", observer: "0-3"}
       - {threads: 8, measured: "4-11", observer: "0-3"}
   # The EVO-X2 host of the p382.1 softmax before/after run (Ryzen AI MAX+ 395,
-  # 16 physical cores, SMT off, boost off, governor performance).
+  # 16 physical cores, SMT off, boost off, governor performance). The CPU has
+  # 32 hardware threads, but evo2 runs with SMT disabled in BIOS (nproc=16);
+  # see benchmarks/strided_benchmarks/kernel_scaling/results/p222-2-tmul-evo2-45a45d95cae8.md
+  # and data/probes/strided621-2026-12-26/REPORT.md.
   - name: evo2-zen5-16c-smt-off
     role: measurement
     description: >-

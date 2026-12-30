@@ -73,11 +73,13 @@ report:
   library_label: strided-rs commit
   provider_label: strided-rs softmax
   harness_label: harness commit
-  index_generator: scripts/gen_index.py
+  index_generator: python3 -m campaign_toolkit.gen_index
   setup_script: scripts/setup_extern_deps.sh
   verify_note: |
     Every row below passed `{binary} verify` on the same grid before timing: the
-    softmax kernel was invoked at the declared shape, dtype and thread budget and
-    reported finite times with zero steady-state allocations. Times are
-    milliseconds, the median of one call (`RUNS` repetitions per invocation); a
-    thread budget is a column and `-` is not measured.
+    softmax kernel was invoked at the declared shape, dtype and thread budget,
+    reported a finite positive time with zero steady-state allocations, and its
+    output matched an f64 reference within tolerance (f32 <= 1e-5, f64 <= 1e-11
+    absolute). Times are milliseconds, the best wall time of the declared
+    repetitions (`--reps`, 5 by default) after time-based priming (`--prime-ms`,
+    500 ms by default); a thread budget is a column and `-` is not measured.
