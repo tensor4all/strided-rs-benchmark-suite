@@ -15,7 +15,7 @@ Before/after measurement of `tensor4all/strided-rs#652` (long-row thread fan-out
 - Host: EVO-X2 (`evo2`), AMD Ryzen AI MAX+ 395, `nproc --all` = 16, governor `performance`, boost off, `scaling_max_freq` = 3000000 kHz. `rustc 1.100.0`, `cargo 1.100.0`, `RUSTFLAGS="-C target-cpu=znver5"`, release build with thin LTO.
 - Jobs on Slurm partition `perf` (`--exclusive`, 16 CPUs, 29 GB): build+dry-run `10160`; measurements `10161` (1T, pin CPU 8, observer CPU 0, watch 8-15), `10162` (4T, pin CPUs 8-11, observer CPU 0, watch 8-15), `10163` (16T, pin CPUs 0-15, no outside observer, watch 0-15). All three measurement jobs ran 3 rounds of ABBA (A=before, B=after) over all 10 cells; 360 rows total.
 - Superseded run: jobs `10105`-`10108` used the wrong BEFORE SHA `79ba247842c3c0d406064de8a0067ab41d6cfde8` and are excluded; see the remote archive on evo2.
-- Raw rows: [`all-rows.tsv`](all-rows.tsv) (concatenation of `results/threads{1,4,16}.job*.tsv`). Logs, per-job TSV/JSONL, the harness and the executed Slurm scripts are in this directory.
+- Raw rows: [`all-rows.tsv`](all-rows.tsv) (concatenation of `results/threads{1,4,16}.job*.tsv`). Per-job TSV/JSONL, the harness and the executed Slurm scripts are in this directory. Slurm and guard logs for jobs `10160`–`10163` are not included in the repository.
 - Output hashes are constant across rounds and threads within each revision. They differ between before and after only for the two f32 softmax long cells: `f32_softmax_long_262144` (`27b9af7b78b76e88` -> `478468af8a69f535`) and `f32_softmax_long_1048576` (`127bd16cd40e2d2f` -> `b251b86204301ceb`); all other cells match bitwise.
 
 ## Per-case before/after (median of the 6 rows per revision; ratio = after/before, >1 slower)
