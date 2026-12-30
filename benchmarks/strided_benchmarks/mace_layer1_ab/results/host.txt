@@ -1,0 +1,29 @@
+host: Linux 7.0.0-44-generic x86_64 EVO-X2
+nproc: 16
+load:  10:44:56 up 19 days,  2:00,  3 users,  load average: 3.61, 1.74, 2.22
+l3:
+CPU CORE SOCKET NODE L1d:L1i:L2:L3
+  0    0      0    0 0:0:0:0
+  1    1      0    0 1:1:1:0
+  2    2      0    0 2:2:2:0
+  3    3      0    0 3:3:3:0
+  4    4      0    0 4:4:4:0
+  5    5      0    0 5:5:5:0
+  6    6      0    0 6:6:6:0
+  7    7      0    0 7:7:7:0
+  8    8      0    0 8:8:8:1
+  9    9      0    0 9:9:9:1
+ 10   10      0    0 10:10:10:1
+ 11   11      0    0 11:11:11:1
+ 12   12      0    0 12:12:12:1
+ 13   13      0    0 13:13:13:1
+ 14   14      0    0 14:14:14:1
+ 15   15      0    0 15:15:15:1
+governor: performance
+boost: 0
+scaling_max_freq: 3000000
+slurm_job_id: 9800
+partition: perf
+alloc_cpus: 0-15
+strided-rs: 6fed7949cf7d6cb5ecdf5ac0b67f596b2bbd062c
+llmlip.rs: 6bfb0418cc5aba0a13416fd783994fa82552cc34
