@@ -16,8 +16,8 @@ profiles:
     l3: "0-3: 16 MiB shared; 4-11: 8 MiB shared"
     smt: {threads_per_core: 1, sibling_offset: 12}
     thread_rows:
-      - {threads: 1, measured: "0", observer: "4-11"}
-      - {threads: 4, measured: "0-3", observer: "4-11"}
+      - {threads: 1, measured: "4", observer: "0-3"}
+      - {threads: 4, measured: "4-7", observer: "0-3"}
       - {threads: 8, measured: "4-11", observer: "0-3"}
   # The EVO-X2 host of the p382.1 softmax before/after run (Ryzen AI MAX+ 395,
   # 16 physical cores, SMT off, boost off, governor performance).

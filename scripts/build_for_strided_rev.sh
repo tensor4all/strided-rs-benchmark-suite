@@ -6,6 +6,7 @@
 # Writes shell assignments to <out-var-file>:
 #   STRIDED_REV, STRIDED_DIRTY, STRIDED_DIR, BIN_DIR, BUILD_FEATURES, BUILD_ENV
 set -euo pipefail
+export PATH="$HOME/.cargo/bin:$PATH"
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 CHECKOUT="$(cd "${1:?strided-rs checkout required}" && pwd -P)"
 OUT_FILE="${2:?output variable file required}"

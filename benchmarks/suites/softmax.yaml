@@ -43,7 +43,7 @@ engines_doc:
 runs:
   - threads: [1, 4, 8]
     cpu_sets:
-      evo-zen5-12c-smt-off: ["0", "0-3", "4-11"]
+      evo-zen5-12c-smt-off: ["4", "4-7", "4-11"]
       evo2-zen5-16c-smt-off: ["0", "0-3", "0-7"]
     dtypes: [f32, f64]
     engines: [strided-nn]
