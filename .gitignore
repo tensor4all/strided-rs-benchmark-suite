@@ -211,3 +211,9 @@ plans/
 
 # Benchmark results (machine-specific)
 data/results/
+
+# Campaign checkouts and build outputs
+/target/
+/extern/
+__pycache__/
+.venv/

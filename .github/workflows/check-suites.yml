@@ -30,7 +30,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: tensor4all/campaign-toolkit
-          ref: 6ec21845029aa16175571ac07501bbb1abbbc5e3
+          ref: d43478ef8dbc264e4b96aba78a8f2ec8c7b0c4fc
           path: .campaign-toolkit
           fetch-depth: 1
           persist-credentials: false

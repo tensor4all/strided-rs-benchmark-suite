@@ -1,0 +1,72 @@
+schema_version: 1
+id: softmax
+description: >-
+  Fused axis-0 softmax throughput for `strided-nn`: one
+  `softmax_axis0_f32` / `softmax_axis0_f64` call over contiguous column-major
+  `[axis_len, columns]` data with caller scratch and an explicit `Exec`
+  placement token. The shapes cover the p382.1 softmax before/after grid
+  (strided-rs#649): focused cases plus the wide axis_len x columns matrix.
+invalidated_by:
+  - strided-nn/**
+  - strided-basic/**
+  - Cargo.toml
+  - Cargo.lock
+stale_after: 20
+required_profiles: []
+optional_profiles:
+  - evo-zen5-12c-smt-off
+  - evo2-zen5-16c-smt-off
+features:
+  - parallel
+family_groups:
+  softmax_axis0:
+    - softmax_axis0
+workloads:
+  name: fused axis-0 softmax
+  description: >-
+    One call of the fused axis-0 softmax kernel over contiguous column-major
+    `[axis_len, columns]` data, with caller scratch and a fixed thread budget
+    carried by the `Exec` token. The shape is `axis_len x columns`; both dtypes
+    (f32, f64) are measured at each shape.
+  source: benchmarks/strided_benchmarks/softmax/softmax.rs
+  known_blind_spots:
+    - "The timing covers the kernel call only: pool setup, token minting and scratch allocation happen before the timed region."
+    - "The harness reports the best and median of one-call samples (and IQR) in milliseconds after time-based priming; it does not separate dispatch overhead from kernel work."
+    - "The p382.1 extra short-row harness is not part of this suite; only the suite's own softmax binary is declared here."
+engines_doc:
+  strided-nn:
+    provider: strided-rs
+    summary: >-
+      `strided_nn::softmax_axis0_f32` / `softmax_axis0_f64` on a contiguous
+      column-major `[axis_len, columns]` slice at the row's thread budget.
+    identity: strided-rs (this campaign's pinned revision)
+runs:
+  - threads: [1, 4, 8]
+    cpu_sets:
+      evo-zen5-12c-smt-off: ["4", "4-7", "4-11"]
+      evo2-zen5-16c-smt-off: ["0", "0-3", "0-7"]
+    dtypes: [f32, f64]
+    engines: [strided-nn]
+    populations:
+      - regime: softmax
+        groups: [softmax_axis0]
+        n:
+          - "16x1024"
+          - "64x1024"
+          - "16x16384"
+          - "64x16384"
+          - "1024x1024"
+          - "16384x1"
+          - "64x1"
+          - "64x64"
+          - "256x1"
+          - "256x64"
+          - "256x1024"
+          - "1024x1"
+          - "1024x64"
+          - "4096x1"
+          - "4096x64"
+          - "4096x1024"
+          - "16384x64"
+          - "16384x1024"
+        batch: [1]

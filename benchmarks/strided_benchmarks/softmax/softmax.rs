@@ -58,10 +58,17 @@ fn exec(threads: usize) -> Exec<'static> {
 
 #[derive(Clone, Copy)]
 struct Stats {
+    best_ms: f64,
     median_ms: f64,
     iqr_ms: f64,
+    max_abs_err: f64,
+    tolerance: f64,
     allocations: usize,
 }
+
+/// Absolute tolerances for the f64 reference check in `verify`.
+const F32_TOLERANCE: f64 = 1e-5;
+const F64_TOLERANCE: f64 = 1e-11;
 
 fn parse_list(name: &str, default: &[usize]) -> Vec<usize> {
     let Ok(value) = std::env::var(name) else {
@@ -76,18 +83,27 @@ fn parse_list(name: &str, default: &[usize]) -> Vec<usize> {
         .collect()
 }
 
-fn stats(samples: &mut [Duration]) -> (f64, f64) {
+fn stats(samples: &mut [Duration]) -> (f64, f64, f64) {
     samples.sort();
+    let best = samples[0].as_secs_f64() * 1e3;
     let median = samples[samples.len() / 2].as_secs_f64() * 1e3;
     let p25 = samples[samples.len() / 4].as_secs_f64() * 1e3;
     let p75 = samples[samples.len() * 3 / 4].as_secs_f64() * 1e3;
-    (median, p75 - p25)
+    (best, median, p75 - p25)
 }
 
-fn bench(mut call: impl FnMut(), warmup: usize, runs: usize) -> Stats {
-    for _ in 0..warmup {
+/// Best and median of `runs` timed calls, after `prime_ms` of untimed, time-based priming.
+fn bench(mut call: impl FnMut(), prime_ms: u64, runs: usize) -> (f64, f64, f64, usize) {
+    let until = Instant::now() + Duration::from_millis(prime_ms);
+    // At least one untimed call even when priming is 0, so the timed loop sees the
+    // steady state (the allocation column and the first sample).
+    loop {
         call();
+        if Instant::now() >= until {
+            break;
+        }
     }
+    let runs = runs.max(1);
     let mut samples = Vec::with_capacity(runs);
     let before = ALLOCATIONS.load(Ordering::Relaxed);
     for _ in 0..runs {
@@ -96,12 +112,56 @@ fn bench(mut call: impl FnMut(), warmup: usize, runs: usize) -> Stats {
         samples.push(start.elapsed());
     }
     let allocations = ALLOCATIONS.load(Ordering::Relaxed) - before;
-    let (median_ms, iqr_ms) = stats(&mut samples);
-    Stats {
-        median_ms,
-        iqr_ms,
-        allocations,
+    let (best_ms, median_ms, iqr_ms) = stats(&mut samples);
+    (best_ms, median_ms, iqr_ms, allocations)
+}
+
+fn max_abs_error_f32(axis_len: usize, input: &[f32], output: &[f32]) -> f64 {
+    let mut worst = 0.0f64;
+    for (x_col, y_col) in input.chunks(axis_len).zip(output.chunks(axis_len)) {
+        let max = x_col
+            .iter()
+            .copied()
+            .map(f64::from)
+            .fold(f64::NEG_INFINITY, f64::max);
+        let mut sum = 0.0f64;
+        for &x in x_col {
+            sum += (f64::from(x) - max).exp();
+        }
+        for (&x, &y) in x_col.iter().zip(y_col) {
+            let want = (f64::from(x) - max).exp() / sum;
+            let err = (f64::from(y) - want).abs();
+            if !err.is_finite() {
+                return f64::INFINITY;
+            }
+            if err > worst {
+                worst = err;
+            }
+        }
     }
+    worst
+}
+
+fn max_abs_error_f64(axis_len: usize, input: &[f64], output: &[f64]) -> f64 {
+    let mut worst = 0.0f64;
+    for (x_col, y_col) in input.chunks(axis_len).zip(output.chunks(axis_len)) {
+        let max = x_col.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        let mut sum = 0.0f64;
+        for &x in x_col {
+            sum += (x - max).exp();
+        }
+        for (&x, &y) in x_col.iter().zip(y_col) {
+            let want = (x - max).exp() / sum;
+            let err = (y - want).abs();
+            if !err.is_finite() {
+                return f64::INFINITY;
+            }
+            if err > worst {
+                worst = err;
+            }
+        }
+    }
+    worst
 }
 
 fn main() {
@@ -114,7 +174,11 @@ fn main() {
     let runs = std::env::var("RUNS")
         .ok()
         .and_then(|value| value.parse().ok())
-        .unwrap_or(20usize);
+        .unwrap_or(5usize);
+    let prime_ms: u64 = std::env::var("PRIME_MS")
+        .ok()
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(500);
     // Above this many elements one case would dominate the run time.
     let max_elements: usize = std::env::var("MAX_ELEMENTS")
         .ok()
@@ -126,16 +190,16 @@ fn main() {
     let _ = black_box(exec(threads));
 
     println!(
-        "| dtype | axis_len | columns | elements | threads | median_ms | iqr_ms | GB/s | allocations |"
+        "| dtype | axis_len | columns | elements | threads | best_ms | median_ms | iqr_ms | max_abs_err | tolerance | GB/s | allocations |"
     );
-    println!("| --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+    println!("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
     for &axis_len in &axis_lens {
         for &columns in &columns_list {
             let elements = axis_len * columns;
             if elements > max_elements {
                 continue;
             }
-            let row_f32 = measure_f32(threads, axis_len, columns, runs);
+            let row_f32 = measure_f32(threads, axis_len, columns, runs, prime_ms);
             report(
                 "f32",
                 axis_len,
@@ -145,7 +209,7 @@ fn main() {
                 row_f32,
                 elements * 8,
             );
-            let row_f64 = measure_f64(threads, axis_len, columns, runs);
+            let row_f64 = measure_f64(threads, axis_len, columns, runs, prime_ms);
             report(
                 "f64",
                 axis_len,
@@ -168,25 +232,37 @@ fn report(
     stats: Stats,
     bytes: usize,
 ) {
-    let gb_per_s = if stats.median_ms > 0.0 {
-        bytes as f64 / (stats.median_ms * 1e-3) / 1e9
+    let gb_per_s = if stats.best_ms > 0.0 {
+        bytes as f64 / (stats.best_ms * 1e-3) / 1e9
     } else {
         0.0
     };
     println!(
-        "| {dtype} | {axis_len} | {columns} | {elements} | {threads} | {:.3} | {:.3} | {:.2} | {} |",
-        stats.median_ms, stats.iqr_ms, gb_per_s, stats.allocations
+        "| {dtype} | {axis_len} | {columns} | {elements} | {threads} | {:.9} | {:.9} | {:.9} | {:.3e} | {:.1e} | {:.2} | {} |",
+        stats.best_ms,
+        stats.median_ms,
+        stats.iqr_ms,
+        stats.max_abs_err,
+        stats.tolerance,
+        gb_per_s,
+        stats.allocations
     );
 }
 
-fn measure_f32(threads: usize, axis_len: usize, columns: usize, runs: usize) -> Stats {
+fn measure_f32(
+    threads: usize,
+    axis_len: usize,
+    columns: usize,
+    runs: usize,
+    prime_ms: u64,
+) -> Stats {
     let len = axis_len * columns;
     let input: Vec<f32> = (0..len)
         .map(|i| ((i % axis_len) as f32) * 0.01 - 0.5)
         .collect();
     let mut output = vec![std::mem::MaybeUninit::<f32>::uninit(); len];
     let mut scratch = vec![0.0f32; scratch_len::<f32>(axis_len, len, threads)];
-    bench(
+    let (best_ms, median_ms, iqr_ms, allocations) = bench(
         || {
             softmax_axis0_f32(
                 axis_len,
@@ -197,19 +273,36 @@ fn measure_f32(threads: usize, axis_len: usize, columns: usize, runs: usize) -> 
             )
             .expect("valid softmax");
         },
-        3,
+        prime_ms,
         runs,
-    )
+    );
+    // SAFETY: `bench` ran the kernel at least once (runs >= 1) and every successful call
+    // wrote all `len` elements of `output`.
+    let output: &[f32] = unsafe { std::slice::from_raw_parts(output.as_ptr().cast::<f32>(), len) };
+    Stats {
+        best_ms,
+        median_ms,
+        iqr_ms,
+        max_abs_err: max_abs_error_f32(axis_len, &input, output),
+        tolerance: F32_TOLERANCE,
+        allocations,
+    }
 }
 
-fn measure_f64(threads: usize, axis_len: usize, columns: usize, runs: usize) -> Stats {
+fn measure_f64(
+    threads: usize,
+    axis_len: usize,
+    columns: usize,
+    runs: usize,
+    prime_ms: u64,
+) -> Stats {
     let len = axis_len * columns;
     let input: Vec<f64> = (0..len)
         .map(|i| ((i % axis_len) as f64) * 0.01 - 0.5)
         .collect();
     let mut output = vec![std::mem::MaybeUninit::<f64>::uninit(); len];
     let mut scratch = vec![0.0f64; scratch_len::<f64>(axis_len, len, threads)];
-    bench(
+    let (best_ms, median_ms, iqr_ms, allocations) = bench(
         || {
             softmax_axis0_f64(
                 axis_len,
@@ -220,7 +313,18 @@ fn measure_f64(threads: usize, axis_len: usize, columns: usize, runs: usize) -> 
             )
             .expect("valid softmax");
         },
-        3,
+        prime_ms,
         runs,
-    )
+    );
+    // SAFETY: `bench` ran the kernel at least once (runs >= 1) and every successful call
+    // wrote all `len` elements of `output`.
+    let output: &[f64] = unsafe { std::slice::from_raw_parts(output.as_ptr().cast::<f64>(), len) };
+    Stats {
+        best_ms,
+        median_ms,
+        iqr_ms,
+        max_abs_err: max_abs_error_f64(axis_len, &input, output),
+        tolerance: F64_TOLERANCE,
+        allocations,
+    }
 }
