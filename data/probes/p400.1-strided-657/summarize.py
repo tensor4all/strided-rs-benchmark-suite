@@ -75,14 +75,22 @@ def main():
         max_rel = max(float(r["max_rel_err"]) for r in b + a)
         m = meta[key]
         b_row = b[0]
+        is_info = part == "a" and subject.startswith("norm_info_vs_reduce_axis/")
         if part == "a":
             baseline_kind = b_row["family"]
             candidate_kind = m["family"]
-            note = "new vs reference (AFTER only)"
+            if is_info:
+                note = "informational only: new norm vs plain reduce_axis sum-of-squares (gate is tenferro reduce)"
+            else:
+                note = "new vs reference (AFTER only)"
         else:
             baseline_kind = "before_commit"
             candidate_kind = "after_commit"
             note = "existing reduction (BEFORE vs AFTER)"
+        if is_info:
+            slower_flag = "info"
+        else:
+            slower_flag = "yes" if ratio > 1.03 else "no"
         summary_rows.append({
             "part": part,
             "threads": threads,
@@ -98,7 +106,7 @@ def main():
             "candidate_median_ns": f"{a_med:.6f}",
             "ratio_candidate_baseline": f"{ratio:.4f}",
             "delta_pct": f"{(ratio - 1.0) * 100.0:.2f}",
-            "slower_than_3pct": "yes" if ratio > 1.03 else "no",
+            "slower_than_3pct": slower_flag,
             "baseline_mhz_median": f"{b_mhz:.3f}",
             "candidate_mhz_median": f"{a_mhz:.3f}",
             "output_hash_match": "yes" if b_hashes == a_hashes else "no",
@@ -115,7 +123,8 @@ def main():
     for part in ("a", "b"):
         part_rows = [r for r in summary_rows if r["part"] == part]
         flagged = [r for r in part_rows if r["slower_than_3pct"] == "yes"]
-        print(f"part={part} rows={len(all_rows)} summary={len(part_rows)} flagged={len(flagged)}")
+        info_rows = [r for r in part_rows if r["slower_than_3pct"] == "info"]
+        print(f"part={part} rows={len(all_rows)} summary={len(part_rows)} flagged={len(flagged)} info={len(info_rows)}")
         for r in sorted(flagged, key=lambda x: float(x["ratio_candidate_baseline"]), reverse=True):
             print(
                 f"FLAG part={r['part']} t={r['threads']} {r['subject']} "

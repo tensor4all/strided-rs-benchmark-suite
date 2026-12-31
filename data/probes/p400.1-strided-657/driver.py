@@ -18,6 +18,7 @@ DRYRUN_PAIRS = (
     "abs_sum/f64/300x300/axis1",
     "norm/f32/100000/axis0",
     "squared_norm_into/f64/300x300/axis1",
+    "norm_info_vs_reduce_axis/f64/300x300/axis1",
 )
 DRYRUN_EXISTING = (
     "existing_reduce_axis_sum/f64/300x300/axis1",

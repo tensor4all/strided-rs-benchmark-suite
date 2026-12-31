@@ -62,6 +62,7 @@ enum NewFamily {
     AbsSum,
     AbsSumInto,
     SquaredNormInto,
+    NormInfoReduceAxis,
 }
 
 impl NewFamily {
@@ -72,6 +73,7 @@ impl NewFamily {
             NewFamily::AbsSum => "abs_sum",
             NewFamily::AbsSumInto => "abs_sum_into",
             NewFamily::SquaredNormInto => "squared_norm_into",
+            NewFamily::NormInfoReduceAxis => "norm_info_vs_reduce_axis",
         }
     }
     fn ref_family(self) -> RefFamily {
@@ -81,6 +83,7 @@ impl NewFamily {
             NewFamily::AbsSum => RefFamily::ReduceAxisAbsSum,
             NewFamily::AbsSumInto => RefFamily::ReduceAxisAbsSumInto,
             NewFamily::SquaredNormInto => RefFamily::TenferroSquaredNormInto,
+            NewFamily::NormInfoReduceAxis => RefFamily::ReduceAxisNorm,
         }
     }
 }
@@ -92,6 +95,7 @@ enum RefFamily {
     TenferroNorm,
     TenferroNormInto,
     TenferroSquaredNormInto,
+    ReduceAxisNorm,
 }
 
 impl RefFamily {
@@ -102,6 +106,7 @@ impl RefFamily {
             RefFamily::TenferroNorm => "ref_tenferro_norm",
             RefFamily::TenferroNormInto => "ref_tenferro_norm_into",
             RefFamily::TenferroSquaredNormInto => "ref_tenferro_squared_norm_into",
+            RefFamily::ReduceAxisNorm => "ref_reduce_axis_norm",
         }
     }
 }
@@ -236,6 +241,15 @@ fn pairs() -> Vec<PairCell> {
                 family,
             });
         }
+        let info = NewFamily::NormInfoReduceAxis;
+        let info_pair = format!("{}/{}", info.as_str(), label);
+        out.push(PairCell {
+            pair: info_pair.clone(),
+            new_name: info_pair,
+            ref_name: format!("{}/{}", info.ref_family().as_str(), label),
+            shape: shape.clone(),
+            family: info,
+        });
     }
     out
 }
@@ -1020,7 +1034,7 @@ where
     let out_dims = pair.shape.kept_dims();
     let axes = &pair.shape.axes;
     match pair.family {
-        NewFamily::Norm => {
+        NewFamily::Norm | NewFamily::NormInfoReduceAxis => {
             let out = norm(&src.view(), axes, budget.exec()).expect("norm");
             if EXTRACT { Some(extract_real(&out, &out_dims)) } else { black_box(&out); None }
         }
@@ -1077,6 +1091,13 @@ where
         RefFamily::TenferroSquaredNormInto => {
             ref_into_axes(dest, src, axes, Op::Squared, false, budget);
             if EXTRACT { Some(extract_real(dest, &out_dims)) } else { black_box(&dest); None }
+        }
+        RefFamily::ReduceAxisNorm => {
+            let mut out = ref_alloc_axes(src, axes, Op::Squared, budget);
+            for v in out.data_mut() {
+                *v = Float::sqrt(*v);
+            }
+            if EXTRACT { Some(extract_real(&out, &out_dims)) } else { black_box(&out); None }
         }
     }
 }
@@ -1496,8 +1517,11 @@ where
         };
         let sqrt = matches!(
             pair.family,
-            NewFamily::Norm | NewFamily::NormInto
-        ) || matches!(pair.family.ref_family(), RefFamily::TenferroNorm | RefFamily::TenferroNormInto);
+            NewFamily::Norm | NewFamily::NormInto | NewFamily::NormInfoReduceAxis
+        ) || matches!(
+            pair.family.ref_family(),
+            RefFamily::TenferroNorm | RefFamily::TenferroNormInto | RefFamily::ReduceAxisNorm
+        );
         let expected = naive_real(&src, &pair.shape.dims, &pair.shape.axes, op, sqrt);
         let (max_rel, hash) = check_and_hash(&actual, &expected, T::DTYPE.tol(), &args.cell);
         (timing, max_rel, hash)
