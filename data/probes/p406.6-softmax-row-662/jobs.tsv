@@ -1,0 +1,5 @@
+run	kind	threads	job_id	dependency	time_limit	nice
+first	build	-	10402	-	00:15:00	11500
+first	cells8	8	10403	afterok:10402	00:10:00	11000
+batched-repeat	build	-	10457	-	00:15:00	11500
+batched-repeat	cells8	8	10458	afterok:10457	00:08:00	10800

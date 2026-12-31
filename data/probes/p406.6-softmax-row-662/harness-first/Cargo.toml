@@ -1,0 +1,23 @@
+[package]
+name = "softmax_extra"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[features]
+parallel = ["strided-kernel/parallel"]
+
+[dependencies]
+strided-kernel = { path = "../strided-rs/strided-kernel", default-features = false }
+strided-nn = { path = "../strided-rs/strided-nn" }
+
+[[bin]]
+name = "softmax_extra"
+path = "src/main.rs"
+required-features = ["parallel"]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
