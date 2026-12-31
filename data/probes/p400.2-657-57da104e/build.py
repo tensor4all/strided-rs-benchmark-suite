@@ -26,7 +26,7 @@ SYMBOL_MARKERS = (
     "pulp::x86::v4::V4",
     "SweepRun<strided_basic::norm_reduce::BlueAcc<false>, f64,",
 )
-LINKB_VARIANTS = [
+LINKB_LLVM_VARIANTS = [
     ["-C", "llvm-args=-align-all-functions=6"],
     ["-C", "llvm-args=-align-all-functions=5"],
     ["-C", "llvm-args=-align-all-functions=4"],
@@ -34,6 +34,7 @@ LINKB_VARIANTS = [
     ["-C", "llvm-args=-align-all-functions=2"],
     ["-C", "llvm-args=-align-all-functions=1"],
 ]
+LINKB_PAD_SIZES = [1, 17, 64, 257, 1024]
 
 
 def run(cmd, *, env=None, cwd=None, capture=True):
@@ -170,19 +171,53 @@ def main():
     addr_b = None
     mod_b = None
     sha_b = None
-    for variant in LINKB_VARIANTS:
-        after_exe = build_binary(work_root, "after", "new-api", variant)
+    harness_after = slot_root / "harness-after"
+    original_main = (harness_after / "src" / "main.rs").read_text()
+
+    def try_candidate(label, builder):
+        nonlocal chosen, sym_b, addr_b, mod_b, sha_b
+        try:
+            after_exe = builder()
+        except Exception as exc:
+            print(f"linkB candidate {label}: build failed: {exc}", flush=True)
+            return False
         shutil.copy2(after_exe, link_b)
         link_b.chmod(0o755)
         sym_b, addr_b, mod_b = find_symbol(link_b)
         sha_b = sha256(link_b)
         print(
-            f"linkB candidate {variant}: sha256={sha_b} mod64={mod_b} addr={addr_b:#x}",
+            f"linkB candidate {label}: sha256={sha_b} mod64={mod_b} addr={addr_b:#x}",
             flush=True,
         )
         if sha_b != sha_a and mod_b != mod_a:
-            chosen = variant
+            chosen = label
+            return True
+        return False
+
+    for variant in LINKB_LLVM_VARIANTS:
+        if try_candidate(f"llvm:{variant}", lambda v=variant: build_binary(work_root, "after", "new-api", v)):
             break
+    if chosen is None:
+        for pad_n in LINKB_PAD_SIZES:
+            (harness_after / "src" / "main.rs").write_text(original_main)
+            main_path = harness_after / "src" / "main.rs"
+            text = main_path.read_text()
+            old = "fn main() {\n    let Some(args) = parse_args() else {"
+            new = "fn main() {\n    let _ = p400_link_pad(core::hint::black_box(1));\n    let Some(args) = parse_args() else {"
+            if old not in text:
+                raise RuntimeError("could not inject link pad call")
+            text = text.replace(old, new, 1)
+            nops = "\n".join("    core::arch::asm!(\"nop\", options(nostack, preserves_flags));" for _ in range(pad_n))
+            text += (
+                "\n#[no_mangle]\n#[inline(never)]\npub extern \"C\" fn p400_link_pad(x: u64) -> u64 {\n"
+                "    let y = core::hint::black_box(x);\n"
+                f"{nops}\n"
+                "    core::hint::black_box(y)\n}\n"
+            )
+            main_path.write_text(text)
+            if try_candidate(f"pad:{pad_n}", lambda: build_binary(work_root, "after", "new-api")):
+                break
+        (harness_after / "src" / "main.rs").write_text(original_main)
     if chosen is None or sym_b is None or addr_b is None or mod_b is None or sha_b is None:
         raise RuntimeError("could not produce a differently linked AFTER binary with a different symbol address mod 64")
     print(f"linkB: variant={chosen} sha256={sha_b} mod64={mod_b} addr={addr_b:#x} symbol={sym_b}", flush=True)
