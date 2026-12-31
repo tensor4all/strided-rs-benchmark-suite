@@ -164,21 +164,23 @@ bench_unary("conj", ComplexF64, "trans", conj)
 # Checked dtype cast (strided-rs#654): f64 -> i32 with range validation
 # ---------------------------------------------------------------------------
 
+cast_i32(x) = trunc(Int32, x)
+
 function bench_cast(layout)
     case = "cast_f64_i32_$layout"
     enabled(case) || return
     a, _ = ew_operands(layout, genl, genl)
-    expected = Int32.(a)
+    expected = cast_i32.(a)
     out = Array{Int32}(undef, size(a))
     fill!(out, typemin(Int32))
     measure(case, "julia_base") do
-        out .= Int32.(a)
+        out .= cast_i32.(a)
     end
     check(case, "julia_base", out, expected)
     fill!(out, typemin(Int32))
     sa, so = StridedView(a), StridedView(out)
     measure(case, "julia_strided") do
-        @strided so .= Int32.(sa)
+        @strided so .= cast_i32.(sa)
     end
     check(case, "julia_strided", out, expected)
 end

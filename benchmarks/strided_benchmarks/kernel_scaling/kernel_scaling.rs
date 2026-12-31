@@ -30,9 +30,10 @@ use std::{
     time::Instant,
 };
 use strided_kernel::{
-    cast_into, erased_cast_into, erased_cast_into_uninit, erased_clamp_into_uninit, erased_map_into, erased_map_into_uninit, erased_select_into_uninit,
-    erased_zip_into, erased_zip_into_uninit, map_into, mul_into, reduce, reduce_axis,
-    reduce_axis_into, zip_map2_into, zip_map3_into, ArgReduceOp, ConcatenatePlan, DynamicSlicePlan,
+    cast_into, erased_cast_into, erased_cast_into_uninit, erased_clamp_into_uninit,
+    erased_map_into, erased_map_into_uninit, erased_select_into_uninit, erased_zip_into,
+    erased_zip_into_uninit, map_into, mul_into, reduce, reduce_axis, reduce_axis_into,
+    zip_map2_into, zip_map3_into, ArgReduceOp, ConcatenatePlan, DynamicSlicePlan,
     ErasedArgReducePlan, ErasedConcatenatePlan, ErasedDynamicSlicePlan, ErasedMapOp, ErasedNormPlan,
     ErasedPadPlan, ErasedRawStridedMut, ErasedRawStridedPtr, ErasedRawStridedRef,
     ErasedRawStridedUninitMut, ErasedReducePlan, ErasedReversePlan, ErasedScanPlan, ErasedSlicePlan,
@@ -637,7 +638,8 @@ fn elementwise(cfg: &Cfg) {
 
 /// `cast_f64_i32_{contig,trans}`: the typed `cast_into`, the erased
 /// `erased_cast_into` / `erased_cast_into_uninit`, and a raw pointer loop that
-/// validates the range in a branchless fold before converting.
+/// validates the whole range in a branchless fold before converting, so a
+/// refusal never writes the destination.
 fn bench_cast(cfg: &Cfg, layout: Layout) {
     let case = format!("cast_f64_i32_{}", layout_label(layout));
     if !cfg.enabled(&case) {
@@ -650,7 +652,7 @@ fn bench_cast(cfg: &Cfg, layout: Layout) {
         !value.is_finite() || value < i32::MIN as f64 || value > i32::MAX as f64
     };
 
-    // raw: validate the range, then convert.
+    // raw: validate the whole range, then convert.
     let mut out = vec![i32::MIN; s.len];
     {
         let (pa, pd) = (SendConst(a.as_ptr()), SendPtr(out.as_mut_ptr()));
@@ -658,21 +660,27 @@ fn bench_cast(cfg: &Cfg, layout: Layout) {
         let threads = cfg.threads;
         cfg.measure(&case, "raw", || {
             if cols == 1 {
-                par_ranges(threads, len, 4096, |lo, hi| unsafe {
+                let any_bad = par_map_ranges(threads, len, 4096, |lo, hi| unsafe {
                     let x = std::slice::from_raw_parts(pa.get().add(lo), hi - lo);
                     let mut bad = false;
                     for &v in x {
                         bad |= invalid(v);
                     }
-                    assert!(!bad, "raw cast input out of range");
+                    bad
+                })
+                .into_iter()
+                .any(|bad| bad);
+                assert!(!any_bad, "raw cast input out of range");
+                par_ranges(threads, len, 4096, |lo, hi| unsafe {
+                    let x = std::slice::from_raw_parts(pa.get().add(lo), hi - lo);
                     let d = std::slice::from_raw_parts_mut(pd.get().add(lo), hi - lo);
                     for (d, &v) in d.iter_mut().zip(x) {
                         *d = v as i32;
                     }
                 });
             } else {
-                par_ranges(threads, cols, TILE, |c0, c1| unsafe {
-                    let (a, d) = (pa.get(), pd.get());
+                let any_bad = par_map_ranges(threads, cols, TILE, |c0, c1| unsafe {
+                    let a = pa.get();
                     let mut bad = false;
                     for jb in (c0..c1).step_by(TILE) {
                         let je = (jb + TILE).min(c1);
@@ -680,14 +688,29 @@ fn bench_cast(cfg: &Cfg, layout: Layout) {
                             let ie = (ib + TILE).min(rows);
                             for j in jb..je {
                                 for i in ib..ie {
-                                    let v = *a.add(j + i * cols);
-                                    bad |= invalid(v);
-                                    *d.add(i + j * rows) = v as i32;
+                                    bad |= invalid(*a.add(j + i * cols));
                                 }
                             }
                         }
                     }
-                    assert!(!bad, "raw cast input out of range");
+                    bad
+                })
+                .into_iter()
+                .any(|bad| bad);
+                assert!(!any_bad, "raw cast input out of range");
+                par_ranges(threads, cols, TILE, |c0, c1| unsafe {
+                    let (a, d) = (pa.get(), pd.get());
+                    for jb in (c0..c1).step_by(TILE) {
+                        let je = (jb + TILE).min(c1);
+                        for ib in (0..rows).step_by(TILE) {
+                            let ie = (ib + TILE).min(rows);
+                            for j in jb..je {
+                                for i in ib..ie {
+                                    *d.add(i + j * rows) = *a.add(j + i * cols) as i32;
+                                }
+                            }
+                        }
+                    }
                 });
             }
             black_box(pd.get());
