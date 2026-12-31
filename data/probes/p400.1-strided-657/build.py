@@ -83,11 +83,17 @@ def main():
     build_rev(work_root, "after", AFTER_SHA)
     bin_root = work_root / "slot" / "bin"
     logs = work_root / "logs"
-    before_list = run([str(bin_root / "norm_probe-before"), "--list-cells"])
-    after_list = run([str(bin_root / "norm_probe-after"), "--list-cells"])
-    if before_list != after_list:
-        raise RuntimeError("cell list differs between before and after binaries")
-    (logs / "cells.tsv").write_text(before_list)
+    existing_before = run([str(bin_root / "norm_probe-before"), "--list-existing-cells"])
+    existing_after = run([str(bin_root / "norm_probe-after"), "--list-existing-cells"])
+    if existing_before != existing_after:
+        raise RuntimeError("existing-cell list differs between before and after binaries")
+    pairs = run([str(bin_root / "norm_probe-after"), "--list-pairs"])
+    (logs / "existing-cells.tsv").write_text(existing_before)
+    (logs / "pairs.tsv").write_text(pairs)
+    n_pairs = len(pairs.splitlines())
+    n_existing = len(existing_before.splitlines())
+    if n_pairs == 0 or n_existing == 0:
+        raise RuntimeError(f"empty cell lists: pairs={n_pairs} existing={n_existing}")
     lines = []
     for p in sorted(bin_root.iterdir()):
         if p.is_file():
@@ -95,7 +101,7 @@ def main():
             lines.append(f"{h}  {p.name}")
     (logs / "binaries.sha256").write_text("\n".join(lines) + "\n")
     print(
-        f"BUILD_OK before={BEFORE_SHA} after={AFTER_SHA} cells={len(before_list.splitlines())}",
+        f"BUILD_OK before={BEFORE_SHA} after={AFTER_SHA} pairs={n_pairs} existing={n_existing}",
         flush=True,
     )
 

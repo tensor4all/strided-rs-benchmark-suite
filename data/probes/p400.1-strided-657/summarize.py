@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarise p400.1 rows: per-cell before/after medians and the 3% flag."""
+"""Summarise p400.1 rows: part (a) new vs reference and part (b) before/after."""
 from __future__ import annotations
 
 import argparse
@@ -7,8 +7,6 @@ import collections
 import csv
 import statistics
 from pathlib import Path
-
-TSV_HEADER = None
 
 
 def main():
@@ -39,24 +37,32 @@ def main():
         writer.writeheader()
         writer.writerows(all_rows)
 
-    groups = collections.defaultdict(lambda: {"before": [], "after": []})
+    groups = collections.defaultdict(lambda: {"baseline": [], "candidate": []})
     meta = {}
     for row in all_rows:
-        key = (int(row["threads"]), row["cell"])
-        groups[key][row["tag"]].append(row)
-        meta[key] = row
+        part = row["part"]
+        key = (part, int(row["threads"]), row["pair"])
+        if part == "a":
+            side = "candidate" if row["tag"] == "new" else "baseline"
+        else:
+            side = "candidate" if row["tag"] == "after" else "baseline"
+        groups[key][side].append(row)
+        if side == "candidate":
+            meta[key] = row
 
     summary_header = [
-        "threads", "cell", "family", "dtype", "dims", "axes", "elements",
-        "before_median_ns", "after_median_ns", "ratio_after_before", "delta_pct",
-        "slower_than_3pct", "before_mhz_median", "after_mhz_median",
-        "output_hash_match", "max_rel_err",
+        "part", "threads", "subject", "family", "dtype", "dims", "axes", "elements",
+        "baseline_kind", "candidate_kind", "baseline_median_ns", "candidate_median_ns",
+        "ratio_candidate_baseline", "delta_pct", "slower_than_3pct",
+        "baseline_mhz_median", "candidate_mhz_median", "output_hash_match",
+        "max_rel_err", "note",
     ]
     summary_rows = []
-    for (threads, cell) in sorted(groups):
-        g = groups[(threads, cell)]
-        b = g["before"]
-        a = g["after"]
+    for key in sorted(groups):
+        part, threads, subject = key
+        g = groups[key]
+        b = g["baseline"]
+        a = g["candidate"]
         if not b or not a:
             continue
         b_med = statistics.median(float(r["median_ns"]) for r in b)
@@ -67,24 +73,37 @@ def main():
         b_hashes = {r["output_hash"] for r in b}
         a_hashes = {r["output_hash"] for r in a}
         max_rel = max(float(r["max_rel_err"]) for r in b + a)
-        m = meta[(threads, cell)]
+        m = meta[key]
+        b_row = b[0]
+        if part == "a":
+            baseline_kind = b_row["family"]
+            candidate_kind = m["family"]
+            note = "new vs reference (AFTER only)"
+        else:
+            baseline_kind = "before_commit"
+            candidate_kind = "after_commit"
+            note = "existing reduction (BEFORE vs AFTER)"
         summary_rows.append({
+            "part": part,
             "threads": threads,
-            "cell": cell,
+            "subject": subject,
             "family": m["family"],
             "dtype": m["dtype"],
             "dims": m["dims"],
             "axes": m["axes"],
             "elements": m["elements"],
-            "before_median_ns": f"{b_med:.6f}",
-            "after_median_ns": f"{a_med:.6f}",
-            "ratio_after_before": f"{ratio:.4f}",
+            "baseline_kind": baseline_kind,
+            "candidate_kind": candidate_kind,
+            "baseline_median_ns": f"{b_med:.6f}",
+            "candidate_median_ns": f"{a_med:.6f}",
+            "ratio_candidate_baseline": f"{ratio:.4f}",
             "delta_pct": f"{(ratio - 1.0) * 100.0:.2f}",
             "slower_than_3pct": "yes" if ratio > 1.03 else "no",
-            "before_mhz_median": f"{b_mhz:.3f}",
-            "after_mhz_median": f"{a_mhz:.3f}",
+            "baseline_mhz_median": f"{b_mhz:.3f}",
+            "candidate_mhz_median": f"{a_mhz:.3f}",
             "output_hash_match": "yes" if b_hashes == a_hashes else "no",
             "max_rel_err": f"{max_rel:.3e}",
+            "note": note,
         })
 
     summary_path = out_dir / "summary.tsv"
@@ -93,13 +112,15 @@ def main():
         writer.writeheader()
         writer.writerows(summary_rows)
 
-    flagged = [r for r in summary_rows if r["slower_than_3pct"] == "yes"]
-    print(f"rows={len(all_rows)} summary={len(summary_rows)} flagged={len(flagged)}")
-    for r in sorted(flagged, key=lambda x: float(x["ratio_after_before"]), reverse=True):
-        print(
-            f"FLAG t={r['threads']} {r['cell']} ratio={r['ratio_after_before']} "
-            f"delta={r['delta_pct']}%"
-        )
+    for part in ("a", "b"):
+        part_rows = [r for r in summary_rows if r["part"] == part]
+        flagged = [r for r in part_rows if r["slower_than_3pct"] == "yes"]
+        print(f"part={part} rows={len(all_rows)} summary={len(part_rows)} flagged={len(flagged)}")
+        for r in sorted(flagged, key=lambda x: float(x["ratio_candidate_baseline"]), reverse=True):
+            print(
+                f"FLAG part={r['part']} t={r['threads']} {r['subject']} "
+                f"ratio={r['ratio_candidate_baseline']} delta={r['delta_pct']}%"
+            )
 
 
 if __name__ == "__main__":

@@ -41,7 +41,6 @@ if [[ "$MODE" == "build" ]]; then
         fi
         python3 "$WORK_ROOT/driver.py" \
             --mode dryrun --threads "$t" --cpus "$PIN_CPUS" \
-            --watch-cpus "$WATCH_CPUS" \
             --job-id "$JOB_ID" --host "$(hostname)" --nproc-all "$(nproc --all)" \
             --before-sha "$BEFORE_SHA" --after-sha "$AFTER_SHA" \
             --reps 5 --min-block-ms 20 \
@@ -94,7 +93,6 @@ if [[ "$MODE" == "cells" ]]; then
     fi
     python3 "$WORK_ROOT/driver.py" \
         --mode cells --threads "$THREADS" --cpus "$PIN_CPUS" \
-        --watch-cpus "$WATCH_CPUS" \
         --job-id "$JOB_ID" --host "$(hostname)" --nproc-all "$(nproc --all)" \
         --before-sha "$BEFORE_SHA" --after-sha "$AFTER_SHA" \
         --rounds "$ROUNDS" --reps "$REPS" --min-block-ms "$MIN_BLOCK_MS" \
