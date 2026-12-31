@@ -1,0 +1,354 @@
+=== p400.2-657-02961f85 build job=10624 host=EVO-X2 rehearsal=0 ===
+2027-01-01T03:23:26+09:00
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+nproc --all: 16
+power_check(pre): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+kache · doctor
+  v2.6.1 · rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+Setup
+  Binary               ✓   /home/shinaoka/.cargo/bin/kache
+  RUSTC_WRAPPER        ✓   kache via ~/.cargo/config.toml
+  cargo doc            ✓   shim
+  rustdoc shim chain   ✓   /home/shinaoka/.cargo/bin/rustdoc --version succeeded
+  Config file          ✓   ~/.config/kache/config.toml (not created; defaults apply)
+  Host config          ✓   none at /etc/kache/config.toml
+  Index mode           ✓   configured auto -> conservative (SQLite synchronous=NORMAL) for this process
+  Unit pruning         ✓   build units unused for 30 days are removed from /home/shinaoka/work/p400.2-657-02961f85
+  Install path         ✓   /home/shinaoka/.cargo/bin/kache (standalone, user-managed): the first kache on PATH, which keeps working until that file is replaced or removed
+  C/C++ shims          •   installed at ~/.local/lib/kache/shims, not first on PATH
+                       →   export PATH="$HOME/.local/lib/kache/shims:$PATH"
+  Other checkouts      ✓   no miss in the latest build traces to another checkout
+  Compiler probe       ✓   cc -### resolves (cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0)
+  Native linker        ✓   /home/shinaoka/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld/ld.lld (LLD 23.1.5 (/checkout/src/llvm-project/llvm 0a5579eb649d3634a9c30ac873300cc2944fa070) (compatible with GNU linkers))
+
+Storage
+  Cache dir           ✓   /home/shinaoka/.cache/kache
+  Cache FS            ✓   ext2/3/4 (local)
+  Store DB            ✓   /home/shinaoka/.cache/kache/index.db
+  Store access        ✓   directory create/write/remove works; read/write access to existing index/WAL/SHM files checked (3 present)
+  Store file limits   ✓   soft 1024, hard 131072 in this process; cargo and the daemon may inherit different limits
+  Cache free space    ✓   340.0 GiB free of 936.8 GiB at /home/shinaoka/.cache/kache; warning floor 10.0 GiB; 51991653 inodes available of 62447616; volume unix:fffffffff4ae74ff
+  Store temp space    ✓   340.0 GiB free of 936.8 GiB at /tmp; warning floor 1.0 GiB; 51991653 inodes available of 62447616; volume unix:fffffffff4ae74ff
+  Store build space   ✓   340.0 GiB free of 936.8 GiB at /home/shinaoka/work/p400.2-657-02961f85; warning floor 1.0 GiB; 51991653 inodes available of 62447616; volume unix:fffffffff4ae74ff
+  Store quarantine    ✓   no retained corrupt index files
+  Store totals        ✓   5,432 unique entries, 13.4 GiB stored across 1 configured store
+  Link layout         ✓   hardlink build-tree → <store>/staging works (reflinks unsupported on this filesystem) (build: /home/shinaoka/work/p400.2-657-02961f85, staging: /home/shinaoka/.cache/kache/store/staging)
+
+Services
+  Daemon config        ✓   reported settings match this process (/home/shinaoka/.config/kache/config.toml)
+  Daemon process       ✓   pid 2924083; effective uid 1000; open-file limits at startup: soft 1048576, hard 1048576; this process: uid 1000, soft 1024, hard 131072
+  Daemon version       ✓   v2.6.1
+  Compiler execution   ✓   client process and restore broker
+  Daemon service       ✓   ~/.config/systemd/user/kache.service
+
+
+  All checks passed.
+
+
+Verifying 5432 cache entries...
+
+Cache verification complete
+  Entries: 5432 total, 5432 valid, 0 corrupted
+  Blobs: 9020 total, 0 orphaned, 0 missing, 0 scrubbed, 0 checksum failures
+  Blob index drift: 0
+  Store size: 13.4 GiB
++ git -C /home/shinaoka/work/p400.2-657-02961f85/slot/strided-rs-before fetch /home/shinaoka/work/p400.2-657-02961f85/strided-rs.bundle +refs/heads/*:refs/remotes/bundle/*
++ git -C /home/shinaoka/work/p400.2-657-02961f85/slot/strided-rs-before checkout --detach 05e1942ea5cf83d552a81499f5bfec75841e7a39
++ git -C /home/shinaoka/work/p400.2-657-02961f85/slot/strided-rs-before rev-parse HEAD
++ git -C /home/shinaoka/work/p400.2-657-02961f85/slot/strided-rs-before status --porcelain --untracked-files=no
+strided_rs_sha[before]: 05e1942ea5cf83d552a81499f5bfec75841e7a39 (clean)
++ git -C /home/shinaoka/work/p400.2-657-02961f85/slot/strided-rs-after fetch /home/shinaoka/work/p400.2-657-02961f85/strided-rs.bundle +refs/heads/*:refs/remotes/bundle/*
++ git -C /home/shinaoka/work/p400.2-657-02961f85/slot/strided-rs-after checkout --detach 02961f85a9250b19b1451abcc21e9a4e9351154b
++ git -C /home/shinaoka/work/p400.2-657-02961f85/slot/strided-rs-after rev-parse HEAD
++ git -C /home/shinaoka/work/p400.2-657-02961f85/slot/strided-rs-after status --porcelain --untracked-files=no
+strided_rs_sha[after]: 02961f85a9250b19b1451abcc21e9a4e9351154b (clean)
+strided-basic = { path = "../strided-rs-before/strided-basic", features = ["parallel"] }
+strided-basic = { path = "../strided-rs-after/strided-basic", features = ["parallel"] }
++ cargo build --release --manifest-path /home/shinaoka/work/p400.2-657-02961f85/slot/harness-before/Cargo.toml
+warning: `package.homepage` is redundant with `package.repository`
+  --> /home/shinaoka/work/p400.2-657-02961f85/slot/strided-rs-before/strided-basic/Cargo.toml:10:12
+   |
+ 7 | repository.workspace = true
+   | ----------
+...
+10 | homepage = "https://github.com/tensor4all/strided-rs"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `strided-basic` (manifest) generated 1 warning
+warning: variable does not need to be mutable
+    --> src/main.rs:1564:9
+     |
+1564 |     let mut dest = StridedArray::<T::Real>::col_major(&out_dims);
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `tol` is never used
+  --> src/main.rs:50:8
+   |
+38 | impl Dtype {
+   | ---------- method in this implementation
+...
+50 |     fn tol(self) -> f64 {
+   |        ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: enum `Op` is never used
+   --> src/main.rs:142:6
+    |
+142 | enum Op {
+    |      ^^
+
+warning: method `label` is never used
+   --> src/main.rs:329:8
+    |
+328 | impl ExistingCell {
+    | ----------------- method in this implementation
+329 |     fn label(&self) -> String {
+    |        ^^^^^
+
+warning: associated function `from_real_f64` is never used
+   --> src/main.rs:438:8
+    |
+433 | trait ProbeScalar: ComplexFloat + Default + Copy + Send + Sync + 'static {
+    |       ----------- associated function in this trait
+...
+438 |     fn from_real_f64(v: f64) -> Self::Real;
+    |        ^^^^^^^^^^^^^
+
+warning: function `map_abs` is never used
+   --> src/main.rs:519:4
+    |
+519 | fn map_abs<T: ProbeScalar>(x: T) -> f64 {
+    |    ^^^^^^^
+
+warning: function `map_abs_real` is never used
+   --> src/main.rs:527:4
+    |
+527 | fn map_abs_real<T: ProbeScalar>(x: T) -> T::Real {
+    |    ^^^^^^^^^^^^
+
+warning: function `map_sq` is never used
+   --> src/main.rs:531:4
+    |
+531 | fn map_sq<T: ProbeScalar>(x: T) -> f64 {
+    |    ^^^^^^
+
+warning: function `map_sq_real` is never used
+   --> src/main.rs:537:4
+    |
+537 | fn map_sq_real<T: ProbeScalar>(x: T) -> T::Real {
+    |    ^^^^^^^^^^^
+
+warning: function `extract_real` is never used
+   --> src/main.rs:543:4
+    |
+543 | fn extract_real<T: Float>(arr: &StridedArray<T>, out_dims: &[usize]) -> Vec<f64> {
+    |    ^^^^^^^^^^^^
+
+warning: function `naive_real` is never used
+   --> src/main.rs:613:4
+    |
+613 | fn naive_real<T: ProbeScalar>(src: &StridedArray<T>, dims: &[usize], axes: &[usize], op: Op, sqrt: bool) -> Vec<f64> {
+    |    ^^^^^^^^^^
+
+warning: fields `sbig`, `smed`, and `ssml` are never read
+   --> src/main.rs:703:5
+    |
+702 | struct BlueAccum {
+    |        --------- fields in this struct
+703 |     sbig: f64,
+    |     ^^^^
+704 |     smed: f64,
+    |     ^^^^
+705 |     ssml: f64,
+    |     ^^^^
+    |
+    = note: `BlueAccum` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: multiple associated items are never used
+   --> src/main.rs:709:14
+    |
+708 | impl BlueAccum {
+    | -------------- associated items in this implementation
+709 |     const fn pow2(exp: i32) -> f64 {
+    |              ^^^^
+...
+713 |     const TSML: f64 = Self::pow2(-511);
+    |           ^^^^
+714 |     const TBIG: f64 = Self::pow2(486);
+    |           ^^^^
+715 |     const SSML: f64 = Self::pow2(563);
+    |           ^^^^
+716 |     const SBIG: f64 = Self::pow2(-563);
+    |           ^^^^
+717 |     fn zero() -> Self {
+    |        ^^^^
+...
+720 |     fn push(&mut self, x: f64) {
+    |        ^^^^
+...
+734 |     fn combine(self, rhs: Self) -> Self {
+    |        ^^^^^^^
+...
+741 |     fn finish(self) -> f64 {
+    |        ^^^^^^
+
+warning: field `0` is never read
+   --> src/main.rs:777:19
+    |
+777 | struct F64SqAccum(f64);
+    |        ---------- ^^^
+    |        |
+    |        field in this struct
+    |
+    = help: consider removing this field
+    = note: `F64SqAccum` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: associated functions `from_value`, `combine`, `acc_zero`, and `finish` are never used
+   --> src/main.rs:781:8
+    |
+779 | trait TenferroNorm<T: ProbeScalar>: Sized {
+    |       ------------ associated functions in this trait
+780 |     type Acc: Clone + Copy + Send + Sync + 'static;
+781 |     fn from_value(x: T) -> Self::Acc;
+    |        ^^^^^^^^^^
+782 |     fn combine(a: Self::Acc, b: Self::Acc) -> Self::Acc;
+    |        ^^^^^^^
+783 |     fn acc_zero() -> Self::Acc;
+    |        ^^^^^^^^
+784 |     fn finish(acc: Self::Acc) -> T::Real;
+    |        ^^^^^^
+
+warning: function `ref_alloc_axes` is never used
+   --> src/main.rs:861:4
+    |
+861 | fn ref_alloc_axes<T: ProbeScalar>(
+    |    ^^^^^^^^^^^^^^
+
+warning: function `ref_into_axes` is never used
+   --> src/main.rs:896:4
+    |
+896 | fn ref_into_axes<T: ProbeScalar>(
+    |    ^^^^^^^^^^^^^
+
+warning: function `ref_tenferro_norm_alloc` is never used
+   --> src/main.rs:983:4
+    |
+983 | fn ref_tenferro_norm_alloc<T: ProbeScalar + TenferroNorm<T>>(
+    |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `ref_tenferro_norm_into` is never used
+    --> src/main.rs:1035:4
+     |
+1035 | fn ref_tenferro_norm_into<T: ProbeScalar + TenferroNorm<T>>(
+     |    ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `norm_probe` (bin "norm_probe") generated 19 warnings (run `cargo fix --bin "norm_probe" -p norm_probe` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 0.04s
+built norm_probe-before -> /home/shinaoka/work/p400.2-657-02961f85/slot/bin/norm_probe-before
++ cargo build --release --manifest-path /home/shinaoka/work/p400.2-657-02961f85/slot/harness-after/Cargo.toml --features new-api
+warning: `package.homepage` is redundant with `package.repository`
+  --> /home/shinaoka/work/p400.2-657-02961f85/slot/strided-rs-after/strided-basic/Cargo.toml:10:12
+   |
+ 7 | repository.workspace = true
+   | ----------
+...
+10 | homepage = "https://github.com/tensor4all/strided-rs"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `strided-basic` (manifest) generated 1 warning
+warning: method `label` is never used
+   --> src/main.rs:329:8
+    |
+328 | impl ExistingCell {
+    | ----------------- method in this implementation
+329 |     fn label(&self) -> String {
+    |        ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `from_real_f64` is never used
+   --> src/main.rs:438:8
+    |
+433 | trait ProbeScalar: ComplexFloat + Default + Copy + Send + Sync + 'static {
+    |       ----------- associated function in this trait
+...
+438 |     fn from_real_f64(v: f64) -> Self::Real;
+    |        ^^^^^^^^^^^^^
+
+warning: `norm_probe` (bin "norm_probe") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.03s
++ nm -C --defined-only /home/shinaoka/work/p400.2-657-02961f85/slot/bin/norm_probe-after-linkA
+linkA: sha256=4e7edbebeb7265b7334daa5839a196d38848763f525a7529b9c782feff6bf3d0 mod64=16 addr=0x3a4e50 symbol=<pulp::x86::v4::V4>::vectorize::imp_fastcall::<<pulp::x86::v4::V4 as pulp::Simd>::vectorize::Impl<strided_basic::norm_reduce::SweepRun<strided_basic::norm_reduce::BlueAcc<false>, f64, strided_traits::element_op::Identity>>>
++ cargo rustc --release --features new-api --manifest-path /home/shinaoka/work/p400.2-657-02961f85/slot/harness-after/Cargo.toml -- -C llvm-args=-align-all-functions=6
+warning: `package.homepage` is redundant with `package.repository`
+  --> /home/shinaoka/work/p400.2-657-02961f85/slot/strided-rs-after/strided-basic/Cargo.toml:10:12
+   |
+ 7 | repository.workspace = true
+   | ----------
+...
+10 | homepage = "https://github.com/tensor4all/strided-rs"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `strided-basic` (manifest) generated 1 warning
+warning: method `label` is never used
+   --> src/main.rs:329:8
+    |
+328 | impl ExistingCell {
+    | ----------------- method in this implementation
+329 |     fn label(&self) -> String {
+    |        ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `from_real_f64` is never used
+   --> src/main.rs:438:8
+    |
+433 | trait ProbeScalar: ComplexFloat + Default + Copy + Send + Sync + 'static {
+    |       ----------- associated function in this trait
+...
+438 |     fn from_real_f64(v: f64) -> Self::Real;
+    |        ^^^^^^^^^^^^^
+
+warning: `norm_probe` (bin "norm_probe") generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 0.01s
++ nm -C --defined-only /home/shinaoka/work/p400.2-657-02961f85/slot/bin/norm_probe-after-linkB
+linkB candidate llvm:['-C', 'llvm-args=-align-all-functions=6']: sha256=77b52d4738b3d1e61cb05dce35dca903d3d37ef3587a3e087e649716a104c0f3 mod64=0 addr=0x3ad240
+linkB: variant=llvm:['-C', 'llvm-args=-align-all-functions=6'] sha256=77b52d4738b3d1e61cb05dce35dca903d3d37ef3587a3e087e649716a104c0f3 mod64=0 addr=0x3ad240 symbol=<pulp::x86::v4::V4>::vectorize::imp_fastcall::<<pulp::x86::v4::V4 as pulp::Simd>::vectorize::Impl<strided_basic::norm_reduce::SweepRun<strided_basic::norm_reduce::BlueAcc<false>, f64, strided_traits::element_op::Identity>>>
++ /home/shinaoka/work/p400.2-657-02961f85/slot/bin/norm_probe-before --list-existing-cells
++ /home/shinaoka/work/p400.2-657-02961f85/slot/bin/norm_probe-after-linkA --list-existing-cells
++ /home/shinaoka/work/p400.2-657-02961f85/slot/bin/norm_probe-after-linkA --list-pairs
++ /home/shinaoka/work/p400.2-657-02961f85/slot/bin/norm_probe-after-linkA --list-paths
+BUILD_OK before=05e1942ea5cf83d552a81499f5bfec75841e7a39 after=02961f85a9250b19b1451abcc21e9a4e9351154b pairs=120 existing=45 linkA_sha=4e7edbebeb7265b7334daa5839a196d38848763f525a7529b9c782feff6bf3d0 linkA_mod64=16 linkB_sha=77b52d4738b3d1e61cb05dce35dca903d3d37ef3587a3e087e649716a104c0f3 linkB_mod64=0
+idle_check(pre): worst_cpu=0 worst_busy_pct=0.00% limit=5.00%
+paths_recorded file=/home/shinaoka/work/p400.2-657-02961f85/results/paths-dryrun.job10624.tsv pairs=13
+path pair=squared_norm_into/f64/16x4000/axis0 path=sweep
+path pair=norm/f64/16x4000/axis0 path=sweep
+path pair=norm/f64/300x300/axis0 path=sweep
+path pair=norm/f64/4000x16/axis1 path=short_block
+path pair=abs_sum/c32/300x300/axis0 path=sweep
+path pair=abs_sum/c32/300x300/axis1 path=outputs
+path pair=abs_sum/c32/16x4000/axis0 path=sweep
+path pair=abs_sum/c32/4000x16/axis1 path=short_block
+path pair=abs_sum/c32/4194304/axis0 path=full_reduce
+path pair=squared_norm_into/f64/300x300/axis1 path=outputs
+path pair=abs_sum/f64/300x300/axis1 path=outputs
+path pair=squared_norm_into/f64/16x2x2000/axis0 path=outputs
+path pair=norm/c32/16x4000/axis0 path=sweep
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkA round=1 pos=A tag=new cell=squared_norm_into/f64/16x4000/axis0 dryrun
+DRIVER_OK mode=dryrun threads=1 link=linkA rows=1 pairs=13 existing=0
+idle_check(post): worst_cpu=3 worst_busy_pct=0.33% limit=5.00%
+power_check(post): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+BUILD_OK job=10624 before=05e1942ea5cf83d552a81499f5bfec75841e7a39 after=02961f85a9250b19b1451abcc21e9a4e9351154b

@@ -1,0 +1,23 @@
+[package]
+name = "norm_probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[features]
+new-api = []
+
+[dependencies]
+strided-basic = { path = "../strided-rs/strided-basic", features = ["parallel"] }
+num-complex = "0.4"
+num-traits = "0.2"
+
+[[bin]]
+name = "norm_probe"
+path = "src/main.rs"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
