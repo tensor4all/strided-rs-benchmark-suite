@@ -145,6 +145,7 @@ unless stated.
 | Elementwise | `ew_{add,sub,mul,div,max,min,neg,abs}_f64_trans` | 8192 x 4096; lhs is row major (strides `[4096, 1]`), rhs and destination column major |
 | Elementwise | `ew_{add,mul,div,neg,conj,abs}_c64_contig` | 1D, 33554432 Complex64 (abs writes f64) |
 | Elementwise | `ew_conj_c64_trans` | 8192 x 4096 Complex64, transposed source |
+| Cast | `cast_f64_i32_{contig,trans}` | 1D, 33554432 elements; 8192 x 4096 with the source row major and destination column major; checked `f64 -> i32` range validation |
 | Ternary | `ter_{select,clamp}_f64_contig` | 1D, 33554432 elements |
 | Ternary | `ter_{select,clamp}_f64_trans` | 8192 x 4096; the first operand (predicate or x) is row major, the other operands and the destination column major |
 | Reduction | `red_{sum,prod,max,min}_{all,axis0,axis1}_{8192x4096,2048x2048}` | column major source; axis0 reduces the contiguous axis, axis1 the strided axis |
@@ -180,17 +181,17 @@ because only x carries NaN.
 
 | Variant | Rust entry | Julia API |
 |---|---|---|
-| `raw` | slice loops the compiler vectorizes (three input slices for select and clamp), split into contiguous chunks over the same Rayon pool; 64 x 64 tiles for transposed reads; 8 lane accumulators (with a NaN flag for max/min) for reductions; `copy_nonoverlapping` or per column loops for copies. The `scan_*`, `arg*` and `norm_*` rows (`raw` is their only loop baseline) are one sequential per-line fold / arg / norm loop over a line of the operation axis, with the lines fanned out across the same pool — one accumulator per line, no vector accumulator | |
-| `typed` | `zip_map2_into`, `map_into`, `zip_map3_into` (select, clamp), `reduce`, `reduce_axis_into` (axis rows, destination allocated in `prepare`), `SlicePlan`, `ReversePlan`, `ConcatenatePlan`, `DynamicSlicePlan`, `PadPlan` with an `Exec` token | |
+| `raw` | slice loops the compiler vectorizes (three input slices for select and clamp; casts validate the range in a branchless fold before converting), split into contiguous chunks over the same Rayon pool; 64 x 64 tiles for transposed reads; 8 lane accumulators (with a NaN flag for max/min) for reductions; `copy_nonoverlapping` or per column loops for copies. The `scan_*`, `arg*` and `norm_*` rows (`raw` is their only loop baseline) are one sequential per-line fold / arg / norm loop over a line of the operation axis, with the lines fanned out across the same pool — one accumulator per line, no vector accumulator | |
+| `typed` | `zip_map2_into`, `map_into`, `cast_into`, `zip_map3_into` (select, clamp), `reduce`, `reduce_axis_into` (axis rows, destination allocated in `prepare`), `SlicePlan`, `ReversePlan`, `ConcatenatePlan`, `DynamicSlicePlan`, `PadPlan` with an `Exec` token | |
 | `allocating` | `reduce_axis`, which allocates its output `StridedArray` inside the timed region (reduction axis rows only; the allocating counterpart of `julia_alloc`). Reported but not gated: it is not comparable to the preallocated rows | |
-| `erased` | `erased_zip_into`, `erased_map_into` (select and clamp have no initialized erased entry), `ErasedReducePlan::compile` or `compile_axes`, `Erased{Slice,Reverse,Concatenate,DynamicSlice,Pad}Plan::execute`, `ErasedScanPlan`, `ErasedArgReducePlan`, `ErasedNormPlan` (compiled before timing) | |
-| `erased_uninit` | `erased_zip_into_uninit`, `erased_map_into_uninit`, `erased_select_into_uninit`, `erased_clamp_into_uninit` (elementwise and ternary only) | |
+| `erased` | `erased_zip_into`, `erased_map_into`, `erased_cast_into` (select and clamp have no initialized erased entry), `ErasedReducePlan::compile` or `compile_axes`, `Erased{Slice,Reverse,Concatenate,DynamicSlice,Pad}Plan::execute`, `ErasedScanPlan`, `ErasedArgReducePlan`, `ErasedNormPlan` (compiled before timing) | |
+| `erased_uninit` | `erased_zip_into_uninit`, `erased_map_into_uninit`, `erased_cast_into_uninit`, `erased_select_into_uninit`, `erased_clamp_into_uninit` (elementwise, cast and ternary only) | |
 | `mul_into` | `mul_into` with an `Exec` token (`tmul_*` only) | |
 | `replay` | `replay_copy_raw` with an `Exec` token (`replay_*` only); `typed` on these rows is `CopyPlan::execute`, compiled before timing, on the same layout | |
 | `replay_uninit` | `replay_copy_raw_uninit` into an uninitialized destination (`replay_*` only) | |
 | `zip_map2_into` | `zip_map2_into` with the closure `x * y` with an `Exec` token (`tmul_*` only) | |
-| `julia_base` | | elementwise: `out .= f.(a, b)` into a preallocated array; ternary: `out .= ifelse.(p, a, b)`, `out .= clamp.(x, lo, hi)`; reductions: `sum(A)` etc. for all, `sum!(out, A)` etc. for dims |
-| `julia_strided` | | elementwise, ternary, and copies: `@strided so .= ...` on `StridedView`s; reductions: `sum(StridedView(A))` for all, `sum!(StridedView(out), StridedView(A))` for dims |
+| `julia_base` | | elementwise: `out .= f.(a, b)` into a preallocated array; cast: `out .= cast_i32.(a)` with `cast_i32(x) = trunc(Int32, x)`; ternary: `out .= ifelse.(p, a, b)`, `out .= clamp.(x, lo, hi)`; reductions: `sum(A)` etc. for all, `sum!(out, A)` etc. for dims |
+| `julia_strided` | | elementwise, ternary, cast, and copies: `@strided so .= ...` on `StridedView`s (cast: `@strided so .= cast_i32.(sa)` with the same `trunc(Int32, x)`); reductions: `sum(StridedView(A))` for all, `sum!(StridedView(out), StridedView(A))` for dims |
 | `julia_alloc` | | allocating Base call: `sum(A; dims=d)`, `cumsum`/`cumprod(A; dims=d)`, `argmax`/`argmin(A; dims=d)`, `A[1:2:end, :]`, `reverse(A; dims=d)`, `vcat` or `hcat`, `A[s+1:s+W, ...]` |
 | `julia_copyto` | | copies: `copyto!(out, view(A, ...))`; concat: two `copyto!` into views of `out`; pad: zero the four border strips, then `copyto!` the interior |
 

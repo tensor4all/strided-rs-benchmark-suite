@@ -161,6 +161,35 @@ bench_unary("abs", ComplexF64, "contig", abs)
 bench_unary("conj", ComplexF64, "trans", conj)
 
 # ---------------------------------------------------------------------------
+# Checked dtype cast (strided-rs#654): f64 -> i32 with range validation
+# ---------------------------------------------------------------------------
+
+cast_i32(x) = trunc(Int32, x)
+
+function bench_cast(layout)
+    case = "cast_f64_i32_$layout"
+    enabled(case) || return
+    a, _ = ew_operands(layout, genl, genl)
+    expected = cast_i32.(a)
+    out = Array{Int32}(undef, size(a))
+    fill!(out, typemin(Int32))
+    measure(case, "julia_base") do
+        out .= cast_i32.(a)
+    end
+    check(case, "julia_base", out, expected)
+    fill!(out, typemin(Int32))
+    sa, so = StridedView(a), StridedView(out)
+    measure(case, "julia_strided") do
+        @strided so .= cast_i32.(sa)
+    end
+    check(case, "julia_strided", out, expected)
+end
+
+for layout in ("contig", "trans")
+    bench_cast(layout)
+end
+
+# ---------------------------------------------------------------------------
 # Transposed-operand multiply (strided-rs#285): destination and one operand
 # column major, the other operand transposed (row major relative to the
 # destination). `at`: lhs transposed; `bt`: rhs transposed.

@@ -30,9 +30,10 @@ use std::{
     time::Instant,
 };
 use strided_kernel::{
-    erased_clamp_into_uninit, erased_map_into, erased_map_into_uninit, erased_select_into_uninit,
-    erased_zip_into, erased_zip_into_uninit, map_into, mul_into, reduce, reduce_axis,
-    reduce_axis_into, zip_map2_into, zip_map3_into, ArgReduceOp, ConcatenatePlan, DynamicSlicePlan,
+    cast_into, erased_cast_into, erased_cast_into_uninit, erased_clamp_into_uninit,
+    erased_map_into, erased_map_into_uninit, erased_select_into_uninit, erased_zip_into,
+    erased_zip_into_uninit, map_into, mul_into, reduce, reduce_axis, reduce_axis_into,
+    zip_map2_into, zip_map3_into, ArgReduceOp, ConcatenatePlan, DynamicSlicePlan,
     ErasedArgReducePlan, ErasedConcatenatePlan, ErasedDynamicSlicePlan, ErasedMapOp, ErasedNormPlan,
     ErasedPadPlan, ErasedRawStridedMut, ErasedRawStridedPtr, ErasedRawStridedRef,
     ErasedRawStridedUninitMut, ErasedReducePlan, ErasedReversePlan, ErasedScanPlan, ErasedSlicePlan,
@@ -629,6 +630,145 @@ fn elementwise(cfg: &Cfg) {
     bench_unary::<Complex64, Complex64>(cfg, "conj", c, ErasedMapOp::Conj, |a| a.conj());
     bench_unary::<Complex64, f64>(cfg, "abs", c, ErasedMapOp::Abs, |a| a.norm());
     bench_unary::<Complex64, Complex64>(cfg, "conj", Layout::Trans, ErasedMapOp::Conj, |a| a.conj());
+}
+
+// ---------------------------------------------------------------------------
+// Checked dtype cast (strided-rs#654): f64 -> i32 with range validation
+// ---------------------------------------------------------------------------
+
+/// `cast_f64_i32_{contig,trans}`: the typed `cast_into`, the erased
+/// `erased_cast_into` / `erased_cast_into_uninit`, and a raw pointer loop that
+/// validates the whole range in a branchless fold before converting, so a
+/// refusal never writes the destination.
+fn bench_cast(cfg: &Cfg, layout: Layout) {
+    let case = format!("cast_f64_i32_{}", layout_label(layout));
+    if !cfg.enabled(&case) {
+        return;
+    }
+    let s = ew_shape(cfg, layout);
+    let a: Vec<f64> = (0..s.len).map(|i| f64::gen(i, 0)).collect();
+    let expected = |k: usize| a[lhs_offset(&s, k)] as i32;
+    let invalid = |value: f64| {
+        !value.is_finite() || value < i32::MIN as f64 || value > i32::MAX as f64
+    };
+
+    // raw: validate the whole range, then convert.
+    let mut out = vec![i32::MIN; s.len];
+    {
+        let (pa, pd) = (SendConst(a.as_ptr()), SendPtr(out.as_mut_ptr()));
+        let (rows, cols, len) = (s.rows, s.cols, s.len);
+        let threads = cfg.threads;
+        cfg.measure(&case, "raw", || {
+            if cols == 1 {
+                let any_bad = par_map_ranges(threads, len, 4096, |lo, hi| unsafe {
+                    let x = std::slice::from_raw_parts(pa.get().add(lo), hi - lo);
+                    let mut bad = false;
+                    for &v in x {
+                        bad |= invalid(v);
+                    }
+                    bad
+                })
+                .into_iter()
+                .any(|bad| bad);
+                assert!(!any_bad, "raw cast input out of range");
+                par_ranges(threads, len, 4096, |lo, hi| unsafe {
+                    let x = std::slice::from_raw_parts(pa.get().add(lo), hi - lo);
+                    let d = std::slice::from_raw_parts_mut(pd.get().add(lo), hi - lo);
+                    for (d, &v) in d.iter_mut().zip(x) {
+                        *d = v as i32;
+                    }
+                });
+            } else {
+                let any_bad = par_map_ranges(threads, cols, TILE, |c0, c1| unsafe {
+                    let a = pa.get();
+                    let mut bad = false;
+                    for jb in (c0..c1).step_by(TILE) {
+                        let je = (jb + TILE).min(c1);
+                        for ib in (0..rows).step_by(TILE) {
+                            let ie = (ib + TILE).min(rows);
+                            for j in jb..je {
+                                for i in ib..ie {
+                                    bad |= invalid(*a.add(j + i * cols));
+                                }
+                            }
+                        }
+                    }
+                    bad
+                })
+                .into_iter()
+                .any(|bad| bad);
+                assert!(!any_bad, "raw cast input out of range");
+                par_ranges(threads, cols, TILE, |c0, c1| unsafe {
+                    let (a, d) = (pa.get(), pd.get());
+                    for jb in (c0..c1).step_by(TILE) {
+                        let je = (jb + TILE).min(c1);
+                        for ib in (0..rows).step_by(TILE) {
+                            let ie = (ib + TILE).min(rows);
+                            for j in jb..je {
+                                for i in ib..ie {
+                                    *d.add(i + j * rows) = *a.add(j + i * cols) as i32;
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            black_box(pd.get());
+        });
+    }
+    check_all(&case, "raw", &out, |x, y| x == y, expected);
+    cfg.ok(&case, "raw");
+
+    // typed
+    out.fill(i32::MIN);
+    {
+        let av: StridedView<f64> = StridedView::new(&a, &s.dims, &s.lhs_strides, 0).unwrap();
+        let mut dv = StridedViewMut::new(&mut out, &s.dims, &s.col_strides, 0).unwrap();
+        cfg.measure(&case, "typed", || {
+            cast_into(&mut dv, black_box(&av), cfg.exec()).unwrap();
+            black_box(&mut dv);
+        });
+    }
+    check_all(&case, "typed", &out, |x, y| x == y, expected);
+    cfg.ok(&case, "typed");
+
+    // erased (initialized destination)
+    out.fill(i32::MIN);
+    {
+        let ar = ErasedRawStridedRef::from_slice(&a, &s.dims, &s.lhs_strides, 0).unwrap();
+        let ap = ErasedRawStridedPtr::from_ref(&ar);
+        let mut dest =
+            ErasedRawStridedMut::from_slice_mut(&mut out, &s.dims, &s.col_strides, 0).unwrap();
+        cfg.measure(&case, "erased", || {
+            erased_cast_into(&mut dest, black_box(&ap), cfg.exec()).unwrap();
+            black_box(&mut dest);
+        });
+    }
+    check_all(&case, "erased", &out, |x, y| x == y, expected);
+    cfg.ok(&case, "erased");
+    drop(out);
+
+    // erased (uninitialized destination)
+    let mut out_u = vec![MaybeUninit::<i32>::uninit(); s.len];
+    {
+        let ar = ErasedRawStridedRef::from_slice(&a, &s.dims, &s.lhs_strides, 0).unwrap();
+        let ap = ErasedRawStridedPtr::from_ref(&ar);
+        let mut dest =
+            ErasedRawStridedUninitMut::from_uninit_slice(&mut out_u, &s.dims, &s.col_strides, 0)
+                .unwrap();
+        cfg.measure(&case, "erased_uninit", || {
+            erased_cast_into_uninit(&mut dest, black_box(&ap), cfg.exec()).unwrap();
+            black_box(&mut dest);
+        });
+    }
+    check_all(&case, "erased_uninit", assume_init(&out_u), |x, y| x == y, expected);
+    cfg.ok(&case, "erased_uninit");
+}
+
+fn casts(cfg: &Cfg) {
+    for layout in [Layout::Contig, Layout::Trans] {
+        bench_cast(cfg, layout);
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -2214,6 +2354,7 @@ fn main() {
             println!("case,variant,threads");
         }
         elementwise(&cfg);
+        casts(&cfg);
         transposed_mul(&cfg);
         ternary(&cfg);
         reductions(&cfg);
