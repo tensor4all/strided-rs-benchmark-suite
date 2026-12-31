@@ -1,0 +1,243 @@
+=== p400.2-657-02961f85 cells threads=1 job=10625 host=EVO-X2 rehearsal=0 ===
+2027-01-01T03:23:35+09:00
+pin_cpus=0 watch_cpus=0-7 observer_pin=15
+power_check(pre): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+idle_check(pre): worst_cpu=0 worst_busy_pct=0.00% limit=5.00%
+pid 2547847's current affinity list: 0-15
+pid 2547847's new affinity list: 15
+paths_recorded file=/home/shinaoka/work/p400.2-657-02961f85/results/paths.job10625.tsv pairs=13
+path pair=squared_norm_into/f64/16x4000/axis0 path=sweep
+path pair=norm/f64/16x4000/axis0 path=sweep
+path pair=norm/f64/300x300/axis0 path=sweep
+path pair=norm/f64/4000x16/axis1 path=short_block
+path pair=abs_sum/c32/300x300/axis0 path=sweep
+path pair=abs_sum/c32/300x300/axis1 path=outputs
+path pair=abs_sum/c32/16x4000/axis0 path=sweep
+path pair=abs_sum/c32/4000x16/axis1 path=short_block
+path pair=abs_sum/c32/4194304/axis0 path=full_reduce
+path pair=squared_norm_into/f64/300x300/axis1 path=outputs
+path pair=abs_sum/f64/300x300/axis1 path=outputs
+path pair=squared_norm_into/f64/16x2x2000/axis0 path=outputs
+path pair=norm/c32/16x4000/axis0 path=sweep
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkA round=1 pos=A tag=new cell=squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkA round=1 pos=A tag=new cell=squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkA round=2 pos=A tag=new cell=squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkA round=2 pos=A tag=new cell=squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkA round=3 pos=A tag=new cell=squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkA round=3 pos=A tag=new cell=squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkA round=1 pos=A tag=new cell=norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_tenferro_norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_tenferro_norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkA round=1 pos=A tag=new cell=norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkA round=2 pos=A tag=new cell=norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_tenferro_norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_tenferro_norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkA round=2 pos=A tag=new cell=norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkA round=3 pos=A tag=new cell=norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_tenferro_norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_tenferro_norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkA round=3 pos=A tag=new cell=norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkA round=1 pos=A tag=new cell=norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_tenferro_norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_tenferro_norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkA round=1 pos=A tag=new cell=norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkA round=2 pos=A tag=new cell=norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_tenferro_norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_tenferro_norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkA round=2 pos=A tag=new cell=norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkA round=3 pos=A tag=new cell=norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_tenferro_norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_tenferro_norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkA round=3 pos=A tag=new cell=norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/4000x16/axis1 threads=1 link=linkA round=1 pos=A tag=new cell=norm/f64/4000x16/axis1 rounds_a=3
+part=a pair=norm/f64/4000x16/axis1 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_tenferro_norm/f64/4000x16/axis1 rounds_a=3
+part=a pair=norm/f64/4000x16/axis1 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_tenferro_norm/f64/4000x16/axis1 rounds_a=3
+part=a pair=norm/f64/4000x16/axis1 threads=1 link=linkA round=1 pos=A tag=new cell=norm/f64/4000x16/axis1 rounds_a=3
+part=a pair=norm/f64/4000x16/axis1 threads=1 link=linkA round=2 pos=A tag=new cell=norm/f64/4000x16/axis1 rounds_a=3
+part=a pair=norm/f64/4000x16/axis1 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_tenferro_norm/f64/4000x16/axis1 rounds_a=3
+part=a pair=norm/f64/4000x16/axis1 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_tenferro_norm/f64/4000x16/axis1 rounds_a=3
+part=a pair=norm/f64/4000x16/axis1 threads=1 link=linkA round=2 pos=A tag=new cell=norm/f64/4000x16/axis1 rounds_a=3
+part=a pair=norm/f64/4000x16/axis1 threads=1 link=linkA round=3 pos=A tag=new cell=norm/f64/4000x16/axis1 rounds_a=3
+part=a pair=norm/f64/4000x16/axis1 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_tenferro_norm/f64/4000x16/axis1 rounds_a=3
+part=a pair=norm/f64/4000x16/axis1 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_tenferro_norm/f64/4000x16/axis1 rounds_a=3
+part=a pair=norm/f64/4000x16/axis1 threads=1 link=linkA round=3 pos=A tag=new cell=norm/f64/4000x16/axis1 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis0 threads=1 link=linkA round=1 pos=A tag=new cell=abs_sum/c32/300x300/axis0 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis0 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/300x300/axis0 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis0 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/300x300/axis0 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis0 threads=1 link=linkA round=1 pos=A tag=new cell=abs_sum/c32/300x300/axis0 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis0 threads=1 link=linkA round=2 pos=A tag=new cell=abs_sum/c32/300x300/axis0 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis0 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/300x300/axis0 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis0 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/300x300/axis0 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis0 threads=1 link=linkA round=2 pos=A tag=new cell=abs_sum/c32/300x300/axis0 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis0 threads=1 link=linkA round=3 pos=A tag=new cell=abs_sum/c32/300x300/axis0 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis0 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/300x300/axis0 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis0 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/300x300/axis0 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis0 threads=1 link=linkA round=3 pos=A tag=new cell=abs_sum/c32/300x300/axis0 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis1 threads=1 link=linkA round=1 pos=A tag=new cell=abs_sum/c32/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis1 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis1 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis1 threads=1 link=linkA round=1 pos=A tag=new cell=abs_sum/c32/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis1 threads=1 link=linkA round=2 pos=A tag=new cell=abs_sum/c32/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis1 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis1 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis1 threads=1 link=linkA round=2 pos=A tag=new cell=abs_sum/c32/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis1 threads=1 link=linkA round=3 pos=A tag=new cell=abs_sum/c32/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis1 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis1 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/c32/300x300/axis1 threads=1 link=linkA round=3 pos=A tag=new cell=abs_sum/c32/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/c32/16x4000/axis0 threads=1 link=linkA round=1 pos=A tag=new cell=abs_sum/c32/16x4000/axis0 rounds_a=3
+part=a pair=abs_sum/c32/16x4000/axis0 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/16x4000/axis0 rounds_a=3
+part=a pair=abs_sum/c32/16x4000/axis0 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/16x4000/axis0 rounds_a=3
+part=a pair=abs_sum/c32/16x4000/axis0 threads=1 link=linkA round=1 pos=A tag=new cell=abs_sum/c32/16x4000/axis0 rounds_a=3
+part=a pair=abs_sum/c32/16x4000/axis0 threads=1 link=linkA round=2 pos=A tag=new cell=abs_sum/c32/16x4000/axis0 rounds_a=3
+part=a pair=abs_sum/c32/16x4000/axis0 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/16x4000/axis0 rounds_a=3
+part=a pair=abs_sum/c32/16x4000/axis0 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/16x4000/axis0 rounds_a=3
+part=a pair=abs_sum/c32/16x4000/axis0 threads=1 link=linkA round=2 pos=A tag=new cell=abs_sum/c32/16x4000/axis0 rounds_a=3
+part=a pair=abs_sum/c32/16x4000/axis0 threads=1 link=linkA round=3 pos=A tag=new cell=abs_sum/c32/16x4000/axis0 rounds_a=3
+part=a pair=abs_sum/c32/16x4000/axis0 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/16x4000/axis0 rounds_a=3
+part=a pair=abs_sum/c32/16x4000/axis0 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/16x4000/axis0 rounds_a=3
+part=a pair=abs_sum/c32/16x4000/axis0 threads=1 link=linkA round=3 pos=A tag=new cell=abs_sum/c32/16x4000/axis0 rounds_a=3
+part=a pair=abs_sum/c32/4000x16/axis1 threads=1 link=linkA round=1 pos=A tag=new cell=abs_sum/c32/4000x16/axis1 rounds_a=3
+part=a pair=abs_sum/c32/4000x16/axis1 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/4000x16/axis1 rounds_a=3
+part=a pair=abs_sum/c32/4000x16/axis1 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/4000x16/axis1 rounds_a=3
+part=a pair=abs_sum/c32/4000x16/axis1 threads=1 link=linkA round=1 pos=A tag=new cell=abs_sum/c32/4000x16/axis1 rounds_a=3
+part=a pair=abs_sum/c32/4000x16/axis1 threads=1 link=linkA round=2 pos=A tag=new cell=abs_sum/c32/4000x16/axis1 rounds_a=3
+part=a pair=abs_sum/c32/4000x16/axis1 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/4000x16/axis1 rounds_a=3
+part=a pair=abs_sum/c32/4000x16/axis1 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/4000x16/axis1 rounds_a=3
+part=a pair=abs_sum/c32/4000x16/axis1 threads=1 link=linkA round=2 pos=A tag=new cell=abs_sum/c32/4000x16/axis1 rounds_a=3
+part=a pair=abs_sum/c32/4000x16/axis1 threads=1 link=linkA round=3 pos=A tag=new cell=abs_sum/c32/4000x16/axis1 rounds_a=3
+part=a pair=abs_sum/c32/4000x16/axis1 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/4000x16/axis1 rounds_a=3
+part=a pair=abs_sum/c32/4000x16/axis1 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/4000x16/axis1 rounds_a=3
+part=a pair=abs_sum/c32/4000x16/axis1 threads=1 link=linkA round=3 pos=A tag=new cell=abs_sum/c32/4000x16/axis1 rounds_a=3
+part=a pair=abs_sum/c32/4194304/axis0 threads=1 link=linkA round=1 pos=A tag=new cell=abs_sum/c32/4194304/axis0 rounds_a=3
+part=a pair=abs_sum/c32/4194304/axis0 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/4194304/axis0 rounds_a=3
+part=a pair=abs_sum/c32/4194304/axis0 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/4194304/axis0 rounds_a=3
+part=a pair=abs_sum/c32/4194304/axis0 threads=1 link=linkA round=1 pos=A tag=new cell=abs_sum/c32/4194304/axis0 rounds_a=3
+part=a pair=abs_sum/c32/4194304/axis0 threads=1 link=linkA round=2 pos=A tag=new cell=abs_sum/c32/4194304/axis0 rounds_a=3
+part=a pair=abs_sum/c32/4194304/axis0 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/4194304/axis0 rounds_a=3
+part=a pair=abs_sum/c32/4194304/axis0 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/4194304/axis0 rounds_a=3
+part=a pair=abs_sum/c32/4194304/axis0 threads=1 link=linkA round=2 pos=A tag=new cell=abs_sum/c32/4194304/axis0 rounds_a=3
+part=a pair=abs_sum/c32/4194304/axis0 threads=1 link=linkA round=3 pos=A tag=new cell=abs_sum/c32/4194304/axis0 rounds_a=3
+part=a pair=abs_sum/c32/4194304/axis0 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/4194304/axis0 rounds_a=3
+part=a pair=abs_sum/c32/4194304/axis0 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_reduce_axis_abs_sum/c32/4194304/axis0 rounds_a=3
+part=a pair=abs_sum/c32/4194304/axis0 threads=1 link=linkA round=3 pos=A tag=new cell=abs_sum/c32/4194304/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/300x300/axis1 threads=1 link=linkA round=1 pos=A tag=new cell=squared_norm_into/f64/300x300/axis1 rounds_a=3
+part=a pair=squared_norm_into/f64/300x300/axis1 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/300x300/axis1 rounds_a=3
+part=a pair=squared_norm_into/f64/300x300/axis1 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/300x300/axis1 rounds_a=3
+part=a pair=squared_norm_into/f64/300x300/axis1 threads=1 link=linkA round=1 pos=A tag=new cell=squared_norm_into/f64/300x300/axis1 rounds_a=3
+part=a pair=squared_norm_into/f64/300x300/axis1 threads=1 link=linkA round=2 pos=A tag=new cell=squared_norm_into/f64/300x300/axis1 rounds_a=3
+part=a pair=squared_norm_into/f64/300x300/axis1 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/300x300/axis1 rounds_a=3
+part=a pair=squared_norm_into/f64/300x300/axis1 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/300x300/axis1 rounds_a=3
+part=a pair=squared_norm_into/f64/300x300/axis1 threads=1 link=linkA round=2 pos=A tag=new cell=squared_norm_into/f64/300x300/axis1 rounds_a=3
+part=a pair=squared_norm_into/f64/300x300/axis1 threads=1 link=linkA round=3 pos=A tag=new cell=squared_norm_into/f64/300x300/axis1 rounds_a=3
+part=a pair=squared_norm_into/f64/300x300/axis1 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/300x300/axis1 rounds_a=3
+part=a pair=squared_norm_into/f64/300x300/axis1 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/300x300/axis1 rounds_a=3
+part=a pair=squared_norm_into/f64/300x300/axis1 threads=1 link=linkA round=3 pos=A tag=new cell=squared_norm_into/f64/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/f64/300x300/axis1 threads=1 link=linkA round=1 pos=A tag=new cell=abs_sum/f64/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/f64/300x300/axis1 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_reduce_axis_abs_sum/f64/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/f64/300x300/axis1 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_reduce_axis_abs_sum/f64/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/f64/300x300/axis1 threads=1 link=linkA round=1 pos=A tag=new cell=abs_sum/f64/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/f64/300x300/axis1 threads=1 link=linkA round=2 pos=A tag=new cell=abs_sum/f64/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/f64/300x300/axis1 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_reduce_axis_abs_sum/f64/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/f64/300x300/axis1 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_reduce_axis_abs_sum/f64/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/f64/300x300/axis1 threads=1 link=linkA round=2 pos=A tag=new cell=abs_sum/f64/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/f64/300x300/axis1 threads=1 link=linkA round=3 pos=A tag=new cell=abs_sum/f64/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/f64/300x300/axis1 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_reduce_axis_abs_sum/f64/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/f64/300x300/axis1 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_reduce_axis_abs_sum/f64/300x300/axis1 rounds_a=3
+part=a pair=abs_sum/f64/300x300/axis1 threads=1 link=linkA round=3 pos=A tag=new cell=abs_sum/f64/300x300/axis1 rounds_a=3
+part=a pair=squared_norm_into/f64/16x2x2000/axis0 threads=1 link=linkA round=1 pos=A tag=new cell=squared_norm_into/f64/16x2x2000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x2x2000/axis0 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x2x2000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x2x2000/axis0 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x2x2000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x2x2000/axis0 threads=1 link=linkA round=1 pos=A tag=new cell=squared_norm_into/f64/16x2x2000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x2x2000/axis0 threads=1 link=linkA round=2 pos=A tag=new cell=squared_norm_into/f64/16x2x2000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x2x2000/axis0 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x2x2000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x2x2000/axis0 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x2x2000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x2x2000/axis0 threads=1 link=linkA round=2 pos=A tag=new cell=squared_norm_into/f64/16x2x2000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x2x2000/axis0 threads=1 link=linkA round=3 pos=A tag=new cell=squared_norm_into/f64/16x2x2000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x2x2000/axis0 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x2x2000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x2x2000/axis0 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x2x2000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x2x2000/axis0 threads=1 link=linkA round=3 pos=A tag=new cell=squared_norm_into/f64/16x2x2000/axis0 rounds_a=3
+part=a pair=norm/c32/16x4000/axis0 threads=1 link=linkA round=1 pos=A tag=new cell=norm/c32/16x4000/axis0 rounds_a=3
+part=a pair=norm/c32/16x4000/axis0 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_tenferro_norm/c32/16x4000/axis0 rounds_a=3
+part=a pair=norm/c32/16x4000/axis0 threads=1 link=linkA round=1 pos=B tag=ref cell=ref_tenferro_norm/c32/16x4000/axis0 rounds_a=3
+part=a pair=norm/c32/16x4000/axis0 threads=1 link=linkA round=1 pos=A tag=new cell=norm/c32/16x4000/axis0 rounds_a=3
+part=a pair=norm/c32/16x4000/axis0 threads=1 link=linkA round=2 pos=A tag=new cell=norm/c32/16x4000/axis0 rounds_a=3
+part=a pair=norm/c32/16x4000/axis0 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_tenferro_norm/c32/16x4000/axis0 rounds_a=3
+part=a pair=norm/c32/16x4000/axis0 threads=1 link=linkA round=2 pos=B tag=ref cell=ref_tenferro_norm/c32/16x4000/axis0 rounds_a=3
+part=a pair=norm/c32/16x4000/axis0 threads=1 link=linkA round=2 pos=A tag=new cell=norm/c32/16x4000/axis0 rounds_a=3
+part=a pair=norm/c32/16x4000/axis0 threads=1 link=linkA round=3 pos=A tag=new cell=norm/c32/16x4000/axis0 rounds_a=3
+part=a pair=norm/c32/16x4000/axis0 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_tenferro_norm/c32/16x4000/axis0 rounds_a=3
+part=a pair=norm/c32/16x4000/axis0 threads=1 link=linkA round=3 pos=B tag=ref cell=ref_tenferro_norm/c32/16x4000/axis0 rounds_a=3
+part=a pair=norm/c32/16x4000/axis0 threads=1 link=linkA round=3 pos=A tag=new cell=norm/c32/16x4000/axis0 rounds_a=3
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=before round=1 pos=A tag=before cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=linkA round=1 pos=B tag=after cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=linkA round=1 pos=B tag=after cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=before round=1 pos=A tag=before cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=before round=2 pos=A tag=before cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=linkA round=2 pos=B tag=after cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=linkA round=2 pos=B tag=after cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=before round=2 pos=A tag=before cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=before round=3 pos=A tag=before cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=linkA round=3 pos=B tag=after cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=linkA round=3 pos=B tag=after cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=before round=3 pos=A tag=before cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=before round=4 pos=A tag=before cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=linkA round=4 pos=B tag=after cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=linkA round=4 pos=B tag=after cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=before round=4 pos=A tag=before cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=before round=5 pos=A tag=before cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=linkA round=5 pos=B tag=after cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=linkA round=5 pos=B tag=after cell=existing_dot/c64/4194304/axis0 rounds_b=5
+part=b pair=existing_dot/c64/4194304/axis0 threads=1 link=before round=5 pos=A tag=before cell=existing_dot/c64/4194304/axis0 rounds_b=5
+DRIVER_OK mode=cells threads=1 link=linkA rows=176 pairs=13 existing=1
+paths_recorded file=/home/shinaoka/work/p400.2-657-02961f85/results/paths-linkB.job10625.tsv pairs=3
+path pair=norm/f64/300x300/axis0 path=sweep
+path pair=norm/f64/16x4000/axis0 path=sweep
+path pair=squared_norm_into/f64/16x4000/axis0 path=sweep
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkB round=1 pos=A tag=new cell=norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkB round=1 pos=B tag=ref cell=ref_tenferro_norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkB round=1 pos=B tag=ref cell=ref_tenferro_norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkB round=1 pos=A tag=new cell=norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkB round=2 pos=A tag=new cell=norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkB round=2 pos=B tag=ref cell=ref_tenferro_norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkB round=2 pos=B tag=ref cell=ref_tenferro_norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkB round=2 pos=A tag=new cell=norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkB round=3 pos=A tag=new cell=norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkB round=3 pos=B tag=ref cell=ref_tenferro_norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkB round=3 pos=B tag=ref cell=ref_tenferro_norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/300x300/axis0 threads=1 link=linkB round=3 pos=A tag=new cell=norm/f64/300x300/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkB round=1 pos=A tag=new cell=norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkB round=1 pos=B tag=ref cell=ref_tenferro_norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkB round=1 pos=B tag=ref cell=ref_tenferro_norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkB round=1 pos=A tag=new cell=norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkB round=2 pos=A tag=new cell=norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkB round=2 pos=B tag=ref cell=ref_tenferro_norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkB round=2 pos=B tag=ref cell=ref_tenferro_norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkB round=2 pos=A tag=new cell=norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkB round=3 pos=A tag=new cell=norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkB round=3 pos=B tag=ref cell=ref_tenferro_norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkB round=3 pos=B tag=ref cell=ref_tenferro_norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=norm/f64/16x4000/axis0 threads=1 link=linkB round=3 pos=A tag=new cell=norm/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkB round=1 pos=A tag=new cell=squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkB round=1 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkB round=1 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkB round=1 pos=A tag=new cell=squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkB round=2 pos=A tag=new cell=squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkB round=2 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkB round=2 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkB round=2 pos=A tag=new cell=squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkB round=3 pos=A tag=new cell=squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkB round=3 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkB round=3 pos=B tag=ref cell=ref_tenferro_squared_norm_into/f64/16x4000/axis0 rounds_a=3
+part=a pair=squared_norm_into/f64/16x4000/axis0 threads=1 link=linkB round=3 pos=A tag=new cell=squared_norm_into/f64/16x4000/axis0 rounds_a=3
+DRIVER_OK mode=cells threads=1 link=linkB rows=36 pairs=3 existing=0
+idle_check(post): worst_cpu=3 worst_busy_pct=1.33% limit=5.00%
+power_check(post): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+freq_check: min_mhz=2968.932 floor=2850.0 (recorded, not a refusal)
+THREADS_OK threads=1 job=10625
