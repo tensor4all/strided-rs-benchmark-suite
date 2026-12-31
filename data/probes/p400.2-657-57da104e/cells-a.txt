@@ -1,0 +1,16 @@
+norm/f64/300x300/axis0
+norm/f64/16x4000/axis0
+norm/f64/4000x16/axis1
+squared_norm_into/f64/16x4000/axis0
+squared_norm_into/f64/300x300/axis1
+abs_sum/f64/300x300/axis1
+abs_sum/c32/4194304/axis0
+abs_sum/c32/300x300/axis0
+abs_sum/c32/300x300/axis1
+abs_sum/c32/16x4000/axis0
+abs_sum/c32/4000x16/axis1
+abs_sum/f32/100000/axis0
+abs_sum/f32/4194304/axis0
+squared_norm_into/f32/100000/axis0
+squared_norm_into/f32/4194304/axis0
+squared_norm_into/c32/4194304/axis0
