@@ -1,0 +1,12 @@
+log_softmax/f64/1024x1024/axis0/vjp	log_softmax	f64	1024x1024	axis0	vjp	1048576
+log_softmax/f64/1024x1024/axis0/fwd_vjp	log_softmax	f64	1024x1024	axis0	fwd_vjp	1048576
+log_softmax/f64/1024x1024/axis1/vjp	log_softmax	f64	1024x1024	axis1	vjp	1048576
+log_softmax/f64/1024x1024/axis1/fwd_vjp	log_softmax	f64	1024x1024	axis1	fwd_vjp	1048576
+masked_log_softmax/f64/1024x1024/axis0/vjp	masked_log_softmax	f64	1024x1024	axis0	vjp	1048576
+masked_log_softmax/f64/1024x1024/axis0/fwd_vjp	masked_log_softmax	f64	1024x1024	axis0	fwd_vjp	1048576
+masked_log_softmax/f64/1024x1024/axis1/vjp	masked_log_softmax	f64	1024x1024	axis1	vjp	1048576
+masked_log_softmax/f64/1024x1024/axis1/fwd_vjp	masked_log_softmax	f64	1024x1024	axis1	fwd_vjp	1048576
+softmax/f64/1024x1024/axis0/vjp	softmax	f64	1024x1024	axis0	vjp	1048576
+softmax/f64/1024x1024/axis0/fwd_vjp	softmax	f64	1024x1024	axis0	fwd_vjp	1048576
+softmax/f64/1024x1024/axis1/vjp	softmax	f64	1024x1024	axis1	vjp	1048576
+softmax/f64/1024x1024/axis1/fwd_vjp	softmax	f64	1024x1024	axis1	fwd_vjp	1048576

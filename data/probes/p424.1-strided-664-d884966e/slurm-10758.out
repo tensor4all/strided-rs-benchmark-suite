@@ -1,0 +1,258 @@
+=== p424.1-664-d884966e build job=10758 host=EVO-X2 rehearsal=0 ===
+2027-01-01T13:57:07+09:00
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+nproc --all: 16
+power_check(pre): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+kache · doctor
+  v2.6.1 · rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+Setup
+  Binary               ✓   ~//.cargo/bin/kache
+  RUSTC_WRAPPER        ✓   kache via ~/.cargo/config.toml
+  cargo doc            ✓   shim
+  rustdoc shim chain   ✓   ~//.cargo/bin/rustdoc --version succeeded
+  Config file          ✓   ~/.config/kache/config.toml (not created; defaults apply)
+  Host config          ✓   none at /etc/kache/config.toml
+  Index mode           ✓   configured auto -> conservative (SQLite synchronous=NORMAL) for this process
+  Unit pruning         ✓   build units unused for 30 days are removed from ~//work/p424.1-664-d884966e
+  Install path         ✓   ~//.cargo/bin/kache (standalone, user-managed): the first kache on PATH, which keeps working until that file is replaced or removed
+  C/C++ shims          •   installed at ~/.local/lib/kache/shims, not first on PATH
+                       →   export PATH="$HOME/.local/lib/kache/shims:$PATH"
+  Other checkouts      ✓   no miss in the latest build traces to another checkout
+  Key time             ✓   median 2 ms over 120 units in the latest build; keys read 1638 files (21 MiB)
+  Compiler probe       ✓   cc -### resolves (cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0)
+  Native linker        ✓   ~//.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld/ld.lld (LLD 23.1.5 (/checkout/src/llvm-project/llvm 0a5579eb649d3634a9c30ac873300cc2944fa070) (compatible with GNU linkers))
+
+Storage
+  Cache dir           ✓   ~//.cache/kache
+  Cache FS            ✓   ext2/3/4 (local)
+  Store DB            ✓   ~//.cache/kache/index.db
+  Store access        ✓   directory create/write/remove works; read/write access to existing index/WAL/SHM files checked (3 present)
+  Store file limits   ✓   soft 1024, hard 131072 in this process; cargo and the daemon may inherit different limits
+  Cache free space    ✓   320.3 GiB free of 936.8 GiB at ~//.cache/kache; warning floor 10.0 GiB; 51787400 inodes available of 62447616; volume unix:fffffffff4ae74ff
+  Store temp space    ✓   320.3 GiB free of 936.8 GiB at /tmp; warning floor 1.0 GiB; 51787400 inodes available of 62447616; volume unix:fffffffff4ae74ff
+  Store build space   ✓   320.3 GiB free of 936.8 GiB at ~//work/p424.1-664-d884966e; warning floor 1.0 GiB; 51787400 inodes available of 62447616; volume unix:fffffffff4ae74ff
+  Store quarantine    ✓   no retained corrupt index files
+  Store totals        ✓   5,808 unique entries, 16.2 GiB stored across 1 configured store
+  Link layout         ✓   hardlink build-tree → <store>/staging works (reflinks unsupported on this filesystem) (build: ~//work/p424.1-664-d884966e, staging: ~//.cache/kache/store/staging)
+
+Services
+  Daemon config        ✓   reported settings match this process (~//.config/kache/config.toml)
+  Daemon process       ✓   pid 2924083; effective uid 1000; open-file limits at startup: soft 1048576, hard 1048576; this process: uid 1000, soft 1024, hard 131072
+  Daemon version       ✓   v2.6.1
+  Compiler execution   ✓   client process and restore broker
+  Daemon service       ✓   ~/.config/systemd/user/kache.service
+
+
+  All checks passed.
+
+
+Verifying 5808 cache entries...
+
+Cache verification complete
+  Entries: 5808 total, 5808 valid, 0 corrupted
+  Blobs: 9933 total, 0 orphaned, 0 missing, 0 scrubbed, 0 checksum failures
+  Blob index drift: 0
+  Store size: 16.2 GiB
++ git clone --no-hardlinks ~//work/p424.1-664-d884966e/strided-rs.bundle ~//work/p424.1-664-d884966e/slot/strided-rs-before
++ git -C ~//work/p424.1-664-d884966e/slot/strided-rs-before fetch ~//work/p424.1-664-d884966e/strided-rs.bundle +refs/heads/*:refs/remotes/bundle/*
++ git -C ~//work/p424.1-664-d884966e/slot/strided-rs-before checkout --detach 6bc1d7bce7c52a3918ca756a35c4e09f0a197b51
++ git -C ~//work/p424.1-664-d884966e/slot/strided-rs-before rev-parse HEAD
++ git -C ~//work/p424.1-664-d884966e/slot/strided-rs-before status --porcelain --untracked-files=no
+strided_rs_sha[before]: 6bc1d7bce7c52a3918ca756a35c4e09f0a197b51 (clean)
+strided-basic = { path = "../strided-rs-before/strided-basic", features = ["parallel"] }
+strided-nn = { path = "../strided-rs-before/strided-nn" }
++ git clone --no-hardlinks ~//work/p424.1-664-d884966e/strided-rs.bundle ~//work/p424.1-664-d884966e/slot/strided-rs-after
++ git -C ~//work/p424.1-664-d884966e/slot/strided-rs-after fetch ~//work/p424.1-664-d884966e/strided-rs.bundle +refs/heads/*:refs/remotes/bundle/*
++ git -C ~//work/p424.1-664-d884966e/slot/strided-rs-after checkout --detach d884966e7facc1dc3677616a49d56e0e1c808bfe
++ git -C ~//work/p424.1-664-d884966e/slot/strided-rs-after rev-parse HEAD
++ git -C ~//work/p424.1-664-d884966e/slot/strided-rs-after status --porcelain --untracked-files=no
+strided_rs_sha[after]: d884966e7facc1dc3677616a49d56e0e1c808bfe (clean)
+strided-basic = { path = "../strided-rs-after/strided-basic", features = ["parallel"] }
+strided-nn = { path = "../strided-rs-after/strided-nn" }
++ cargo build --release --manifest-path ~//work/p424.1-664-d884966e/slot/harness-before/Cargo.toml
+warning: `package.homepage` is redundant with `package.repository`
+  --> ~//work/p424.1-664-d884966e/slot/strided-rs-before/strided-basic/Cargo.toml:10:12
+   |
+ 7 | repository.workspace = true
+   | ----------
+...
+10 | homepage = "https://github.com/tensor4all/strided-rs"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `strided-basic` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+  --> ~//work/p424.1-664-d884966e/slot/strided-rs-before/strided-nn/Cargo.toml:10:12
+   |
+ 7 | repository.workspace = true
+   | ----------
+...
+10 | homepage = "https://github.com/tensor4all/strided-rs"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `strided-nn` (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling crossbeam-utils v0.8.23
+   Compiling autocfg v1.5.2
+   Compiling quote v1.0.47
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling bytemuck v1.25.2
+   Compiling thiserror v1.0.69
+   Compiling libc v0.2.192
+   Compiling libm v0.2.16
+   Compiling paste v1.0.15
+   Compiling version_check v0.9.5
+   Compiling either v1.19.0
+   Compiling tinyvec v1.13.3
+   Compiling bitflags v2.13.4
+   Compiling num-traits v0.2.19
+   Compiling reborrow v0.5.5
+   Compiling pulp-wasm-simd-flag v0.1.1
+   Compiling cfg-if v1.0.5
+   Compiling pulp v0.22.3
+   Compiling fearless_simd v1.4.0
+   Compiling raw-cpuid v11.6.0
+   Compiling num-complex v0.4.6
+   Compiling strided-traits v0.19.6 (~//work/p424.1-664-d884966e/slot/strided-rs-before/strided-traits)
+   Compiling syn v2.0.119
+   Compiling elem-simd-math v0.1.3
+   Compiling thiserror-impl v1.0.69
+   Compiling strided-view v0.19.6 (~//work/p424.1-664-d884966e/slot/strided-rs-before/strided-view)
+   Compiling rayon v1.12.0
+   Compiling threadteam v0.7.6
+   Compiling strided-perm v0.19.6 (~//work/p424.1-664-d884966e/slot/strided-rs-before/strided-perm)
+   Compiling strided-basic v0.19.6 (~//work/p424.1-664-d884966e/slot/strided-rs-before/strided-basic)
+   Compiling strided-nn v0.19.6 (~//work/p424.1-664-d884966e/slot/strided-rs-before/strided-nn)
+   Compiling softmax_vjp_probe v0.0.0 (~//work/p424.1-664-d884966e/slot/harness-before)
+    Finished `release` profile [optimized] target(s) in 1m 51s
+built softmax_vjp_probe-before sha=6bc1d7bce7c52a3918ca756a35c4e09f0a197b51 -> ~//work/p424.1-664-d884966e/slot/bin/softmax_vjp_probe-before
++ cargo build --release --manifest-path ~//work/p424.1-664-d884966e/slot/harness-after/Cargo.toml
+warning: `package.homepage` is redundant with `package.repository`
+  --> ~//work/p424.1-664-d884966e/slot/strided-rs-after/strided-basic/Cargo.toml:10:12
+   |
+ 7 | repository.workspace = true
+   | ----------
+...
+10 | homepage = "https://github.com/tensor4all/strided-rs"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `strided-basic` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+  --> ~//work/p424.1-664-d884966e/slot/strided-rs-after/strided-nn/Cargo.toml:10:12
+   |
+ 7 | repository.workspace = true
+   | ----------
+...
+10 | homepage = "https://github.com/tensor4all/strided-rs"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `strided-nn` (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.113
+   Compiling quote v1.0.47
+   Compiling crossbeam-utils v0.8.23
+   Compiling unicode-ident v1.0.27
+   Compiling autocfg v1.5.2
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling thiserror v1.0.69
+   Compiling bytemuck v1.25.2
+   Compiling rayon-core v1.13.0
+   Compiling libc v0.2.192
+   Compiling libm v0.2.16
+   Compiling paste v1.0.15
+   Compiling version_check v0.9.5
+   Compiling either v1.19.0
+   Compiling bitflags v2.13.4
+   Compiling num-traits v0.2.19
+   Compiling pulp v0.22.3
+   Compiling tinyvec v1.13.3
+   Compiling reborrow v0.5.5
+   Compiling pulp-wasm-simd-flag v0.1.1
+   Compiling cfg-if v1.0.5
+   Compiling fearless_simd v1.4.0
+   Compiling raw-cpuid v11.6.0
+   Compiling num-complex v0.4.6
+   Compiling rayon v1.12.0
+   Compiling strided-traits v0.19.6 (~//work/p424.1-664-d884966e/slot/strided-rs-after/strided-traits)
+   Compiling elem-simd-math v0.1.3
+   Compiling syn v2.0.119
+   Compiling thiserror-impl v1.0.69
+   Compiling strided-view v0.19.6 (~//work/p424.1-664-d884966e/slot/strided-rs-after/strided-view)
+   Compiling threadteam v0.7.6
+   Compiling strided-perm v0.19.6 (~//work/p424.1-664-d884966e/slot/strided-rs-after/strided-perm)
+   Compiling strided-basic v0.19.6 (~//work/p424.1-664-d884966e/slot/strided-rs-after/strided-basic)
+   Compiling strided-nn v0.19.6 (~//work/p424.1-664-d884966e/slot/strided-rs-after/strided-nn)
+   Compiling softmax_vjp_probe v0.0.0 (~//work/p424.1-664-d884966e/slot/harness-after)
+    Finished `release` profile [optimized] target(s) in 1m 53s
+built softmax_vjp_probe-after sha=d884966e7facc1dc3677616a49d56e0e1c808bfe -> ~//work/p424.1-664-d884966e/slot/bin/softmax_vjp_probe-after
++ ~//work/p424.1-664-d884966e/slot/bin/softmax_vjp_probe-before --list-cells
++ ~//work/p424.1-664-d884966e/slot/bin/softmax_vjp_probe-after --list-cells
+BUILD_OK before=225ef95b3ee20b023b017a0d202b452106d861ac51b3cb966e27c72fc5e61de4 after=0b50e50c9af2a833b9037ef2e1ea5811beefb845d74b4a578ec83e6679a7c596
+idle_check(pre): worst_cpu=0 worst_busy_pct=0.33% limit=5.00%
+pid 2924143's current affinity list: 0-15
+pid 2924143's new affinity list: 15
+driver cells=12 rounds=1 reps=5 min_block_ms=20.0 mode=dryrun
+part=ab cell=log_softmax/f64/1024x1024/axis0/vjp threads=1 round=1 pos=A tag=before
+part=ab cell=log_softmax/f64/1024x1024/axis0/vjp threads=1 round=1 pos=B tag=after
+part=ab cell=log_softmax/f64/1024x1024/axis0/vjp threads=1 round=1 pos=B tag=after
+part=ab cell=log_softmax/f64/1024x1024/axis0/vjp threads=1 round=1 pos=A tag=before
+part=ab cell=log_softmax/f64/1024x1024/axis0/fwd_vjp threads=1 round=1 pos=A tag=before
+part=ab cell=log_softmax/f64/1024x1024/axis0/fwd_vjp threads=1 round=1 pos=B tag=after
+part=ab cell=log_softmax/f64/1024x1024/axis0/fwd_vjp threads=1 round=1 pos=B tag=after
+part=ab cell=log_softmax/f64/1024x1024/axis0/fwd_vjp threads=1 round=1 pos=A tag=before
+part=ab cell=log_softmax/f64/1024x1024/axis1/vjp threads=1 round=1 pos=A tag=before
+part=ab cell=log_softmax/f64/1024x1024/axis1/vjp threads=1 round=1 pos=B tag=after
+part=ab cell=log_softmax/f64/1024x1024/axis1/vjp threads=1 round=1 pos=B tag=after
+part=ab cell=log_softmax/f64/1024x1024/axis1/vjp threads=1 round=1 pos=A tag=before
+part=ab cell=log_softmax/f64/1024x1024/axis1/fwd_vjp threads=1 round=1 pos=A tag=before
+part=ab cell=log_softmax/f64/1024x1024/axis1/fwd_vjp threads=1 round=1 pos=B tag=after
+part=ab cell=log_softmax/f64/1024x1024/axis1/fwd_vjp threads=1 round=1 pos=B tag=after
+part=ab cell=log_softmax/f64/1024x1024/axis1/fwd_vjp threads=1 round=1 pos=A tag=before
+part=ab cell=masked_log_softmax/f64/1024x1024/axis0/vjp threads=1 round=1 pos=A tag=before
+part=ab cell=masked_log_softmax/f64/1024x1024/axis0/vjp threads=1 round=1 pos=B tag=after
+part=ab cell=masked_log_softmax/f64/1024x1024/axis0/vjp threads=1 round=1 pos=B tag=after
+part=ab cell=masked_log_softmax/f64/1024x1024/axis0/vjp threads=1 round=1 pos=A tag=before
+part=ab cell=masked_log_softmax/f64/1024x1024/axis0/fwd_vjp threads=1 round=1 pos=A tag=before
+part=ab cell=masked_log_softmax/f64/1024x1024/axis0/fwd_vjp threads=1 round=1 pos=B tag=after
+part=ab cell=masked_log_softmax/f64/1024x1024/axis0/fwd_vjp threads=1 round=1 pos=B tag=after
+part=ab cell=masked_log_softmax/f64/1024x1024/axis0/fwd_vjp threads=1 round=1 pos=A tag=before
+part=ab cell=masked_log_softmax/f64/1024x1024/axis1/vjp threads=1 round=1 pos=A tag=before
+part=ab cell=masked_log_softmax/f64/1024x1024/axis1/vjp threads=1 round=1 pos=B tag=after
+part=ab cell=masked_log_softmax/f64/1024x1024/axis1/vjp threads=1 round=1 pos=B tag=after
+part=ab cell=masked_log_softmax/f64/1024x1024/axis1/vjp threads=1 round=1 pos=A tag=before
+part=ab cell=masked_log_softmax/f64/1024x1024/axis1/fwd_vjp threads=1 round=1 pos=A tag=before
+part=ab cell=masked_log_softmax/f64/1024x1024/axis1/fwd_vjp threads=1 round=1 pos=B tag=after
+part=ab cell=masked_log_softmax/f64/1024x1024/axis1/fwd_vjp threads=1 round=1 pos=B tag=after
+part=ab cell=masked_log_softmax/f64/1024x1024/axis1/fwd_vjp threads=1 round=1 pos=A tag=before
+part=ab cell=softmax/f64/1024x1024/axis0/vjp threads=1 round=1 pos=A tag=before
+part=ab cell=softmax/f64/1024x1024/axis0/vjp threads=1 round=1 pos=B tag=after
+part=ab cell=softmax/f64/1024x1024/axis0/vjp threads=1 round=1 pos=B tag=after
+part=ab cell=softmax/f64/1024x1024/axis0/vjp threads=1 round=1 pos=A tag=before
+part=ab cell=softmax/f64/1024x1024/axis0/fwd_vjp threads=1 round=1 pos=A tag=before
+part=ab cell=softmax/f64/1024x1024/axis0/fwd_vjp threads=1 round=1 pos=B tag=after
+part=ab cell=softmax/f64/1024x1024/axis0/fwd_vjp threads=1 round=1 pos=B tag=after
+part=ab cell=softmax/f64/1024x1024/axis0/fwd_vjp threads=1 round=1 pos=A tag=before
+part=ab cell=softmax/f64/1024x1024/axis1/vjp threads=1 round=1 pos=A tag=before
+part=ab cell=softmax/f64/1024x1024/axis1/vjp threads=1 round=1 pos=B tag=after
+part=ab cell=softmax/f64/1024x1024/axis1/vjp threads=1 round=1 pos=B tag=after
+part=ab cell=softmax/f64/1024x1024/axis1/vjp threads=1 round=1 pos=A tag=before
+part=ab cell=softmax/f64/1024x1024/axis1/fwd_vjp threads=1 round=1 pos=A tag=before
+part=ab cell=softmax/f64/1024x1024/axis1/fwd_vjp threads=1 round=1 pos=B tag=after
+part=ab cell=softmax/f64/1024x1024/axis1/fwd_vjp threads=1 round=1 pos=B tag=after
+part=ab cell=softmax/f64/1024x1024/axis1/fwd_vjp threads=1 round=1 pos=A tag=before
+DRIVER_OK mode=dryrun threads=1 cells=12 rows=48
+idle_check(post): worst_cpu=0 worst_busy_pct=0.00% limit=5.00%
+power_check(post): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+BUILD_OK job=10758 before=6bc1d7bce7c52a3918ca756a35c4e09f0a197b51 after=d884966e7facc1dc3677616a49d56e0e1c808bfe
