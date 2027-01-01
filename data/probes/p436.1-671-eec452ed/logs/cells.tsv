@@ -1,0 +1,14 @@
+cubic/f32	cubic	f32	367x128x128	0	65536
+distance/direct/f32	distance_direct	f32	5888x10x128	0	5888
+arity-4/dense-128/f32	arity4	f32	batch=64,segments=16,u=128,paths=32	0	32768
+arity-4/dense-8/f32	arity4	f32	batch=64,segments=16,u=8,paths=32	0	2048
+arity-4/unit-lane/f32	arity4	f32	batch=64,segments=16,u=1,paths=32	0	256
+arity-4/splat-128/f32	arity4	f32	batch=64,segments=16,u=128,paths=32	0	32768
+arity-4/packed-128/f32	arity4	f32	batch=64,segments=16,u=128,paths=32	0	32768
+arity-4/packed-sparse/f32	arity4	f32	batch=64,segments=16,u=128,paths=1	0	32768
+arity-4/dense-128/f64	arity4	f64	batch=64,segments=16,u=128,paths=32	0	32768
+arity-4/dense-8/f64	arity4	f64	batch=64,segments=16,u=8,paths=32	0	2048
+arity-4/unit-lane/f64	arity4	f64	batch=64,segments=16,u=1,paths=32	0	256
+arity-4/splat-128/f64	arity4	f64	batch=64,segments=16,u=128,paths=32	0	32768
+arity-4/packed-128/f64	arity4	f64	batch=64,segments=16,u=128,paths=32	0	32768
+arity-4/packed-sparse/f64	arity4	f64	batch=64,segments=16,u=128,paths=1	0	32768
