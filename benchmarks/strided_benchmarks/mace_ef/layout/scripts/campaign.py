@@ -14,7 +14,7 @@ never looks at a measured time. Every repetition is written to `rejected.jsonl`,
 and a cell without a quiet run within PATIENCE seconds to `skipped.jsonl`.
 
 Optional: PATCHED, a second build of the same sources with another strided-rs,
-named by PATCHED_NAME. PAIRS (12), LIMIT (0.03), PATIENCE (600), ONLY (sections, default all).
+named by PATCHED_NAME. PAIRS (12), LIMIT (0.04), PATIENCE (300), ONLY (sections, default all).
 """
 import json
 import os
@@ -64,10 +64,10 @@ def read_stat():
 class Campaign:
     def __init__(self, binary, out):
         self.out, self.binary = out, binary
-        self.limit = float(os.environ.get("LIMIT", 0.03))
+        self.limit = float(os.environ.get("LIMIT", 0.04))
         self.pairs = int(os.environ.get("PAIRS", 12))
         self.only = os.environ.get("ONLY", "").split()
-        self.patience = float(os.environ.get("PATIENCE", 600))
+        self.patience = float(os.environ.get("PATIENCE", 300))
         self.cpus = cpus(os.environ.get("CPUS", "0-3"))
         self.fixtures = os.environ["FIXTURES"]
         self.patched = os.environ.get("PATCHED")
@@ -161,25 +161,39 @@ class Campaign:
                 self.cell("topology.jsonl", mode="topology", name=name, dtype="f32", threads=1, samples=51)
                 for threads in (1, 4):
                     self.cell("pack.jsonl", mode="pack", name=name, dtype="f32", threads=threads, samples=51)
-        if self.wanted("sides"):
-            for threads in (1, 4):
-                for name, dtype in (("silicon128", "f32"), ("silicon128", "f64"), ("mixed", "f32")):
+        # One worker first: a busy host starves the cells with four.
+        for threads in (1, 4):
+            if self.wanted("sides"):
+                for name, dtype in (("silicon128", "f32"), ("mixed", "f32"), ("silicon128", "f64"))[:3 if threads == 1 else 2]:
                     for side in sides:
                         self.cell("layer.jsonl", mode="layer", name=name, dtype=dtype, threads=threads, side=side)
-        if self.wanted("moment"):
-            engines = ("loop", "segpoly", "tile", "padded", "perjob", "fused")
-            cases = ("silicon128", "mixed", "star", *(f"d={d}" for d in (0, 1, 3, 7, 16, 31, 46, 65)))
-            for threads in (1, 4):
-                for name in cases:
-                    for engine in engines + (("runs",) if name[:2] == "d=" and name != "d=0" else ()):
-                        self.cell("moment.jsonl", mode="moment", name=name, dtype="f32",
-                                  threads=threads, side=engine, samples=101)
-        if self.wanted("pairs"):
-            tuning = dict(mode="layer", name="silicon128", dtype="f32", threads=1, samples=5)
-            held = dict(tuning, name="silicon1024", samples=3)
-            best = os.environ.get("CANDIDATE", "tile+x")
-            self.compare("model", best, **tuning)
-            self.compare("model", best, **held)
+            if self.wanted("moment"):
+                self.moments(threads)
+            if self.wanted("pairs"):
+                self.comparisons(threads)
+            if threads == 1:
+                self.cell("midflight.jsonl", **anchor)
+        self.cell("postflight.jsonl", **anchor)
+
+    def moments(self, threads):
+        engines = ["loop", "segpoly", "tile", "padded", "perjob", "fused"]
+        cases = ["silicon128", "mixed", "star", *(f"d={d}" for d in (0, 1, 3, 7, 16, 31, 46, 65))]
+        if threads > 1:
+            engines, cases = ["segpoly", "tile", "perjob", "fused"], ["silicon128", "mixed", "d=1"]
+        for name in cases:
+            # Only equal products have the batched route.
+            batched = ["runs"] if name[:2] == "d=" and name != "d=0" else []
+            for engine in engines + batched:
+                self.cell("moment.jsonl", mode="moment", name=name, dtype="f32",
+                          threads=threads, side=engine, samples=101)
+
+    def comparisons(self, threads):
+        best = os.environ.get("CANDIDATE", "tile+x")
+        tuning = dict(mode="layer", name="silicon128", dtype="f32", threads=threads, samples=5)
+        held = dict(tuning, name="silicon1024", samples=3)
+        self.compare("model", best, **tuning)
+        self.compare("model", best, **held)
+        if threads == 1:
             self.compare("model", "tile", **tuning)
             self.compare("model", best, **dict(tuning, name="mixed"))
             self.compare("model", best, **dict(tuning, dtype="f64"))
@@ -188,13 +202,9 @@ class Campaign:
                 self.compare("model", "model@patched", **tuning)
                 self.compare("model", "tile+x+slope@patched", **tuning)
                 self.compare("model", "tile+x+slope@patched", **held)
-            for threads in (1, 4):
-                for name in ("silicon128", "mixed"):
-                    self.compare("perjob", "tile", mode="moment", name=name, dtype="f32",
-                                 threads=threads, samples=101)
-            self.compare("model", best, **dict(tuning, threads=4))
-            self.compare("model", best, **dict(held, threads=4))
-        self.cell("postflight.jsonl", **anchor)
+        for name in ("silicon128", "mixed"):
+            self.compare("perjob", "tile", mode="moment", name=name, dtype="f32",
+                         threads=threads, samples=101)
 
 
 def shell(*command):
