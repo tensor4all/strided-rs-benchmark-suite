@@ -108,7 +108,20 @@ norm_row/rms_norm/f64/1048576x1/axis0/vjp_params
 ## Jobs
 
 Submitted from `~/work/p443.1-674-a8c95c71` on evo2 (see `jobs.tsv` and
-`logs/test-only.log`).
+`logs/test-only.log`):
+
+| Job | Name | State at submission check | TimeLimit | Nice | Dependency |
+|---:|---|---|---|---:|---|
+| 10976 | `A-p443.1-build` | PENDING | 00:30:00 | 13000 | none |
+| 10977 | `A-p443.1-cells1t` | PENDING | 00:15:00 | 11500 | afterok:10976 |
+| 10978 | `A-p443.1-cells4t` | PENDING | 00:15:00 | 11500 | afterok:10976,afterany:10977 |
+| 10979 | `A-p443.1-cells8t` | PENDING | 00:15:00 | 11500 | afterok:10976,afterany:10978 |
+
+First queue check right after submission (2027-01-02T08:53:21+09:00) showed
+all four PENDING (10946 RUNNING; 10923, 10924, 10928, 10929, 10930, 10905,
+10906, 10920, and the held 10947-10967 PENDING); the build log
+`slurm-10976.out` did not exist yet. `sbatch --test-only` rc=0 for all four
+job shapes (`logs/test-only.log`).
 
 ## Harvest command
 
