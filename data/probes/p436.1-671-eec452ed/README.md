@@ -12,8 +12,8 @@ Time table is one pinned core, so the measurement is 1 thread only.
 
 These rows are diagnostic: the host was the quiet evo2 `perf` allocation with
 the usual idle, power and frequency checks, and the repeat run exists because
-the first run's two control cells (`packed-sparse/f32` and `packed-sparse/f64`)
-exceeded 1.05.
+the first run's `packed-sparse/f32` control exceeded 1.05; both
+`packed-sparse/{f32,f64}` control cells were repeated together in job 10846.
 
 ## Gate result (initial 3-round run): NOT PASSED (control `packed-sparse/f32` above 1.05)
 
