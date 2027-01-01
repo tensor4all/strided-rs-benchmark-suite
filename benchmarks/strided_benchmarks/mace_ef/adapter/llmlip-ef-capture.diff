@@ -1,0 +1,656 @@
+diff --git a/crates/llmlip/Cargo.toml b/crates/llmlip/Cargo.toml
+index 3a546ea..e494017 100644
+--- a/crates/llmlip/Cargo.toml
++++ b/crates/llmlip/Cargo.toml
+@@ -37,6 +37,7 @@ toml.workspace = true
+ 
+ [features]
+ default = ["orb"]
++mace-ef-capture = ["parallel"]
+ orb = []
+ lammps = []
+ embed-model = []
+diff --git a/crates/llmlip/src/mace_lite.rs b/crates/llmlip/src/mace_lite.rs
+index 162df34..3b06002 100644
+--- a/crates/llmlip/src/mace_lite.rs
++++ b/crates/llmlip/src/mace_lite.rs
+@@ -56,6 +56,9 @@ use serde::Deserialize;
+ use serde_json::Value;
+ use thiserror::Error;
+ 
++#[cfg(feature = "mace-ef-capture")]
++pub mod ef_capture;
++
+ #[cfg(all(
+     feature = "parallel",
+     feature = "accelerate-blas",
+@@ -12968,6 +12971,23 @@ impl MaceLiteModel {
+                 &mut bar_edge_feats,
+             )?;
+         }
++        #[cfg(feature = "mace-ef-capture")]
++        if ef_capture::armed() {
++            self.ef_capture_f64(
++                type_ids,
++                neighbor_list,
++                radial_cache,
++                edge_attrs,
++                edge_feats,
++                layer1,
++                cached_layer1_tp,
++                &layer1_message_vjp,
++                &layer1_conv_vjp.bar_linear_up,
++                &layer1_conv_vjp.bar_tp_weights,
++                &bar_edge_attrs,
++                &bar_edge_feats,
++            )?;
++        }
+         self.density_vjp_for_projection(
+             1,
+             edge_feats,
+@@ -31231,6 +31251,23 @@ impl MaceLiteModel {
+                 mace_trace_elapsed_ms(start)
+             );
+         }
++        #[cfg(feature = "mace-ef-capture")]
++        if ef_capture::armed() {
++            self.ef_capture_f32(
++                type_ids,
++                neighbor_list,
++                radial_cache,
++                edge_attrs,
++                edge_feats,
++                layer1,
++                cached_layer1_tp,
++                &layer1_message_vjp,
++                &layer1_conv_vjp.bar_linear_up,
++                &layer1_conv_vjp.bar_tp_weights,
++                &bar_edge_attrs,
++                &bar_edge_feats,
++            )?;
++        }
+         let density_inner_start = trace_timings.then(Instant::now);
+         #[cfg(all(feature = "apple-metal", target_os = "macos"))]
+         let layer1_density_vjp_done_metal = bar_edge_feats_metal.is_some();
+diff --git a/crates/llmlip/src/mace_lite/ef_capture.rs b/crates/llmlip/src/mace_lite/ef_capture.rs
+new file mode 100644
+index 0000000..c9c5970
+--- /dev/null
++++ b/crates/llmlip/src/mace_lite/ef_capture.rs
+@@ -0,0 +1,576 @@
++//! Benchmark-only capture of the production layer-1 `conv_tp` forward/reverse,
++//! plus accessors for the private kernels that the model itself calls.
++//!
++//! Local instrumentation for the strided-rs benchmark suite (`mace_ef`); never
++//! enabled by default and never pushed upstream. It adds no numerics to the
++//! model: the single hook per dtype only reads buffers that already exist, and
++//! only while a caller has armed the sink. Derived data (`w_slope`, `bar_r`)
++//! are computed here, from the production radial caches and weights.
++//!
++//! Boundary. `m` is the receiver sum of the convolution *before* the density
++//! normalization and the post-convolution linear map; `bar_m` is dE/dm there.
++
++use super::*;
++use crate::Edge;
++use std::sync::atomic::{AtomicBool, Ordering};
++use std::sync::Mutex;
++
++static ARMED: AtomicBool = AtomicBool::new(false);
++static SINK: Mutex<Option<Capture>> = Mutex::new(None);
++
++/// One coupling path of the layer-1 plan, as the deployed plan states it.
++#[derive(Clone, Debug, PartialEq)]
++pub struct PathSpec {
++    pub x_base: usize,
++    pub x_dim: usize,
++    pub y_base: usize,
++    pub y_dim: usize,
++    pub out_base: usize,
++    pub out_dim: usize,
++    pub w_base: usize,
++    pub path_weight: f64,
++    /// `(i, j, k, value)` of every stored CG entry; `path_weight` is not folded in.
++    pub cg: Vec<(usize, usize, usize, f64)>,
++}
++
++/// Buffers of one layer-1 evaluation, in the production edge order.
++#[derive(Clone, Debug)]
++pub struct Tensors<T> {
++    pub x: Vec<T>,
++    pub y: Vec<T>,
++    /// `[rows, weights]`: one row per distinct (features, distance, transform).
++    pub w: Vec<T>,
++    /// dW/dr for the same rows, r the Cartesian edge length.
++    pub w_slope: Vec<T>,
++    pub m: Vec<T>,
++    pub bar_m: Vec<T>,
++    pub bar_x: Vec<T>,
++    pub bar_y: Vec<T>,
++    /// The part of dE/dr that flows through the layer-1 weights only.
++    pub bar_r: Vec<f64>,
++    /// Production weight adjoint when that route materializes it.
++    pub bar_w: Vec<T>,
++}
++
++#[derive(Clone, Debug)]
++pub enum AnyTensors {
++    F32(Tensors<f32>),
++    F64(Tensors<f64>),
++}
++
++#[derive(Clone, Debug)]
++pub struct Capture {
++    pub tensors: AnyTensors,
++    pub atomic_numbers: Vec<usize>,
++    pub edges: Vec<Edge>,
++    pub row_map: Vec<u32>,
++    /// Rows the production radial network evaluated (`edges` when it did not share).
++    pub production_rows: usize,
++    pub paths: Vec<PathSpec>,
++    pub channels: usize,
++    /// Which production branches answered, observed at the hook.
++    pub route: Vec<String>,
++    pub threads: usize,
++}
++
++/// Capture the next energy-and-force evaluation.
++pub fn arm() {
++    *SINK.lock().unwrap_or_else(|e| e.into_inner()) = None;
++    ARMED.store(true, Ordering::SeqCst);
++}
++
++/// Disarm and return what was captured.
++pub fn take() -> Option<Capture> {
++    ARMED.store(false, Ordering::SeqCst);
++    SINK.lock().unwrap_or_else(|e| e.into_inner()).take()
++}
++
++pub(super) fn armed() -> bool {
++    ARMED.load(Ordering::Relaxed)
++}
++
++fn refuse(what: &str) -> MaceLiteError {
++    invalid_model(format!("mace-ef-capture: {what}"))
++}
++
++/// The layer-1 plan of a loaded model with its channel axis factored out.
++pub fn layer1_paths(model: &MaceLiteModel) -> Result<(usize, Vec<PathSpec>), MaceLiteError> {
++    let plan = model
++        .conv_tp_plan(1)
++        .ok_or(MaceLiteError::UnsupportedRuntime)?;
++    let channels = MP0B_NUM_FEATURES;
++    let layouts = plan.checked_layouts()?;
++    if plan.instructions.is_empty() || plan.instructions.len() % channels != 0 {
++        return Err(refuse("instruction count is not a multiple of the channels"));
++    }
++    let mut paths = Vec::new();
++    for group in plan.instructions.chunks_exact(channels) {
++        let first = group[0];
++        let (x, y, out) = (
++            layouts.in1[first.in1_segment],
++            layouts.in2[first.in2_segment],
++            layouts.out[first.out_segment],
++        );
++        let w_base = first
++            .weight_offset
++            .ok_or_else(|| refuse("unweighted instruction"))?;
++        for (c, ins) in group.iter().enumerate() {
++            let regular = layouts.in1[ins.in1_segment].start == x.start + c * x.len
++                && layouts.in2[ins.in2_segment].start == y.start
++                && layouts.out[ins.out_segment].start == out.start + c * out.len
++                && ins.weight_offset == Some(w_base + c)
++                && ins.cg_offset == first.cg_offset
++                && ins.cg_len == first.cg_len
++                && ins.path_weight == first.path_weight;
++            if !regular {
++                return Err(refuse("plan is not channel-regular"));
++            }
++        }
++        paths.push(PathSpec {
++            x_base: x.start,
++            x_dim: x.len,
++            y_base: y.start,
++            y_dim: y.len,
++            out_base: out.start,
++            out_dim: out.len,
++            w_base,
++            path_weight: first.path_weight,
++            cg: plan.cg_entries[first.cg_offset..first.cg_offset + first.cg_len]
++                .iter()
++                .map(|e| (e.i_m, e.j_m, e.k_m, e.value))
++                .collect(),
++        });
++    }
++    Ok((channels, paths))
++}
++
++/// Rows that share features, distance and distance transform bit for bit.
++fn radial_rows(
++    features: &[u64],
++    width: usize,
++    edges: &[Edge],
++    radial: &RadialEmbeddingEdgeCache,
++) -> (Vec<u32>, Vec<usize>) {
++    let mut lookup = HashMap::<Vec<u64>, u32>::new();
++    let mut map = Vec::with_capacity(edges.len());
++    let mut first = Vec::new();
++    for (e, edge) in edges.iter().enumerate() {
++        let mut key = features[e * width..(e + 1) * width].to_vec();
++        key.extend([
++            edge.distance.to_bits(),
++            radial.radial_distance[e].to_bits(),
++            radial.radial_distance_derivative[e].to_bits(),
++        ]);
++        let next = first.len() as u32;
++        let row = *lookup.entry(key).or_insert(next);
++        if row == next {
++            first.push(e);
++        }
++        map.push(row);
++    }
++    (map, first)
++}
++
++impl MaceLiteModel {
++    /// dW/dr of layer 1 for the representative edges `rows`.
++    fn ef_capture_slope(
++        &self,
++        rows: &[usize],
++        edges: &[Edge],
++        radial: &RadialEmbeddingEdgeCache,
++        derivatives: [&dyn Fn(usize) -> f64; 3],
++    ) -> Result<Vec<f64>, MaceLiteError> {
++        let plan = self.mp0b_layer_plan_spec(1)?;
++        let (b, h) = (self.num_bessel, plan.conv_tp_weight_mlp_hidden_dim);
++        let width = plan.conv_tp_weight_numel;
++        let mut tangent = vec![0.0; rows.len() * b];
++        let mut seed = vec![0.0; b];
++        for (row, &e) in tangent.chunks_exact_mut(b).zip(rows) {
++            for k in 0..b {
++                seed.fill(0.0);
++                seed[k] = 1.0;
++                row[k] = self.mp0b_radial_embedding_vjp_distance_cached_f64(
++                    edges[e].distance,
++                    radial.radial_distance[e],
++                    radial.radial_distance_derivative[e],
++                    &radial.bessel_basis[e * b..(e + 1) * b],
++                    &seed,
++                )?;
++            }
++        }
++        let mut input = b;
++        for (i, derivative) in derivatives.into_iter().enumerate() {
++            let weight = self.float_tensor(
++                &format!("interactions.1.conv_tp_weights.layer{i}.weight"),
++                &[input, h],
++            )?;
++            let mut next = vec![0.0; rows.len() * h];
++            mp0b_dense_input_major(&tangent, rows.len(), input, weight, &mut next);
++            for (row, &e) in next.chunks_exact_mut(h).zip(rows) {
++                for (k, v) in row.iter_mut().enumerate() {
++                    *v *= derivative(e * h + k);
++                }
++            }
++            tangent = next;
++            input = h;
++        }
++        let weight = self.float_tensor(
++            "interactions.1.conv_tp_weights.layer3.weight",
++            &[h, width],
++        )?;
++        let mut out = vec![0.0; rows.len() * width];
++        mp0b_dense_input_major(&tangent, rows.len(), h, weight, &mut out);
++        Ok(out)
++    }
++}
++
++macro_rules! capture_impl {
++    ($record:ident, $t:ty, $layer:ty, $tp:ty, $msg:ty, $variant:ident, $name:literal) => {
++        impl MaceLiteModel {
++            #[allow(clippy::too_many_arguments)]
++            pub(super) fn $record(
++                &self,
++                type_ids: &[usize],
++                graph: &NeighborList,
++                radial: Option<&RadialEmbeddingEdgeCache>,
++                edge_attrs: &[$t],
++                edge_feats: &[$t],
++                layer1: &$layer,
++                cached: Option<&$tp>,
++                message: &$msg,
++                conv_bar_x: &[$t],
++                conv_bar_w: &[$t],
++                bar_y: &[$t],
++                bar_feats: &[$t],
++            ) -> Result<(), MaceLiteError> {
++                let radial =
++                    radial.ok_or_else(|| refuse("no radial cache on this route"))?;
++                if cfg!(mp0b_cpu_packed) {
++                    return Err(refuse("the packed Apple route keeps M fused; build with `parallel` only"));
++                }
++                let (n, e, b) = (type_ids.len(), graph.edges.len(), self.num_bessel);
++                let (channels, paths) = layer1_paths(self)?;
++                let plan = self
++                    .conv_tp_plan(1)
++                    .ok_or(MaceLiteError::UnsupportedRuntime)?;
++                let width = plan.weight_numel;
++                let (w, cache) = match cached {
++                    Some(c) => (&c.output, &c.cache),
++                    None => (
++                        &layer1.tp_weights,
++                        layer1
++                            .tp_weight_cache
++                            .as_ref()
++                            .ok_or_else(|| refuse("no weight cache"))?,
++                    ),
++                };
++                let sizes = [
++                    ("x", layer1.linear_up.len(), n * plan.input1_dim()),
++                    ("y", edge_attrs.len(), e * plan.input2_dim()),
++                    ("w", w.len(), e * width),
++                    ("m", layer1.scatter_message.len(), n * plan.output_dim()),
++                    ("bar_m", message.bar_scatter_message.len(), n * plan.output_dim()),
++                    ("bar_x", conv_bar_x.len(), n * plan.input1_dim()),
++                    ("bar_y", bar_y.len(), e * plan.input2_dim()),
++                    ("bar_feats", bar_feats.len(), e * b),
++                    ("bessel", radial.bessel_basis.len(), e * b),
++                ];
++                for (what, have, want) in sizes {
++                    if have != want {
++                        return Err(refuse(&format!("{what} has {have} elements, expected {want}")));
++                    }
++                }
++                let bits: Vec<u64> = edge_feats.iter().map(|v| u64::from(v.to_bits())).collect();
++                let (row_map, first) = radial_rows(&bits, b, &graph.edges, radial);
++                let mut rows = Vec::with_capacity(first.len() * width);
++                for &r in &first {
++                    rows.extend_from_slice(&w[r * width..(r + 1) * width]);
++                }
++                for (edge, &r) in row_map.iter().enumerate() {
++                    let r = r as usize;
++                    let same = rows[r * width..(r + 1) * width]
++                        .iter()
++                        .zip(&w[edge * width..(edge + 1) * width])
++                        .all(|(a, b)| a.to_bits() == b.to_bits());
++                    if !same {
++                        return Err(refuse("compact weight row differs from production"));
++                    }
++                }
++                #[allow(clippy::unnecessary_cast)]
++                let slope = self.ef_capture_slope(
++                    &first,
++                    &graph.edges,
++                    radial,
++                    [
++                        &|i| cache.hidden0_derivative[i] as f64,
++                        &|i| cache.hidden1_derivative[i] as f64,
++                        &|i| cache.hidden2_derivative[i] as f64,
++                    ],
++                )?;
++                let mut bar_r = vec![0.0; e];
++                let mut bars = vec![0.0; b];
++                for (i, out) in bar_r.iter_mut().enumerate() {
++                    for (d, &s) in bars.iter_mut().zip(&bar_feats[i * b..(i + 1) * b]) {
++                        #[allow(clippy::unnecessary_cast)]
++                        {
++                            *d = s as f64;
++                        }
++                    }
++                    *out = self.mp0b_radial_embedding_vjp_distance_cached_f64(
++                        graph.edges[i].distance,
++                        radial.radial_distance[i],
++                        radial.radial_distance_derivative[i],
++                        &radial.bessel_basis[i * b..(i + 1) * b],
++                        &bars,
++                    )?;
++                }
++                let shared = (e >= 512)
++                    .then(|| mp0b_unique_radial_rows(edge_feats, b, <$t>::to_bits))
++                    .flatten()
++                    .map(|(unique, _)| unique.len() / b);
++                let fused = conv_bar_w.is_empty();
++                let route = vec![
++                    format!("dtype={}", $name),
++                    format!("arch={}", std::env::consts::ARCH),
++                    format!(
++                        "radial_rows={}",
++                        if shared.is_some() { "shared-then-expanded" } else { "per-edge" }
++                    ),
++                    format!(
++                        "forward={}",
++                        if mp0b_layer1_dynamic_templates(plan).is_some() {
++                            "layer1_scalar_vector_fast"
++                        } else {
++                            "generic"
++                        }
++                    ),
++                    format!(
++                        "reverse={}",
++                        if fused { "fused-hidden2-parallel" } else { "split-bar-w" }
++                    ),
++                    format!("weights={}", if cached.is_some() { "prepared" } else { "fresh" }),
++                ];
++                let capture = Capture {
++                    tensors: AnyTensors::$variant(Tensors {
++                        x: layer1.linear_up.clone(),
++                        y: edge_attrs.to_vec(),
++                        w: rows,
++                        w_slope: slope.into_iter().map(|v| v as $t).collect(),
++                        m: layer1.scatter_message.clone(),
++                        bar_m: message.bar_scatter_message.clone(),
++                        bar_x: conv_bar_x.to_vec(),
++                        bar_y: bar_y.to_vec(),
++                        bar_r,
++                        bar_w: conv_bar_w.to_vec(),
++                    }),
++                    atomic_numbers: type_ids.iter().map(|&t| self.atomic_numbers[t]).collect(),
++                    edges: graph.edges.clone(),
++                    row_map,
++                    production_rows: shared.unwrap_or(e),
++                    paths,
++                    channels,
++                    route,
++                    threads: rayon::current_num_threads(),
++                };
++                let mut sink = SINK.lock().unwrap_or_else(|e| e.into_inner());
++                if sink.is_some() {
++                    return Err(refuse("a second evaluation reached an armed sink"));
++                }
++                *sink = Some(capture);
++                Ok(())
++            }
++        }
++    };
++}
++
++capture_impl!(
++    ef_capture_f32, f32, Mp0bLayerForwardF32, Mp0bConvTpWeightsForwardF32,
++    Mp0bMessageVjpF32, F32, "f32"
++);
++capture_impl!(
++    ef_capture_f64, f64, Mp0bLayerForward, Mp0bConvTpWeightsForward,
++    Mp0bMessageVjp, F64, "f64"
++);
++
++/// What a reverse call returned. Exactly one of `bar_w` and `bar_hidden` is set.
++pub struct Reverse<T> {
++    pub bar_x: Vec<T>,
++    pub bar_y: Vec<T>,
++    pub bar_w: Vec<T>,
++    pub bar_hidden: Vec<T>,
++}
++
++/// The private layer-1 kernels on caller-supplied buffers. `w` is dense
++/// (`[edges, weights]`), as the portable production route requires.
++pub trait Layer1Kernel: Sized + Copy {
++    /// Zero the output and accumulate the message.
++    #[allow(clippy::too_many_arguments)]
++    fn forward(
++        model: &MaceLiteModel,
++        x: &[Self],
++        y: &[Self],
++        w: &[Self],
++        src: &[usize],
++        dst: &[usize],
++        nodes: usize,
++    ) -> Result<Vec<Self>, MaceLiteError>;
++
++    /// The split reverse: the full weight adjoint is materialized.
++    fn reverse_split(
++        model: &MaceLiteModel,
++        x: &[Self],
++        y: &[Self],
++        w: &[Self],
++        src: &[usize],
++        dst: &[usize],
++        bar_m: &[Self],
++    ) -> Result<Reverse<Self>, MaceLiteError>;
++
++    /// The branch `mp0b_vjp` takes for this worker and edge count.
++    fn reverse_production(
++        model: &MaceLiteModel,
++        x: &[Self],
++        y: &[Self],
++        w: &[Self],
++        src: &[usize],
++        dst: &[usize],
++        bar_m: &[Self],
++    ) -> Result<Reverse<Self>, MaceLiteError>;
++}
++
++macro_rules! kernel_impl {
++    ($t:ty, $input:ident, $tensor:ident, $fwd:ident, $vjp:ident, $chunk:ident, $fused:ident) => {
++        impl Layer1Kernel for $t {
++            fn forward(
++                model: &MaceLiteModel,
++                x: &[Self],
++                y: &[Self],
++                w: &[Self],
++                src: &[usize],
++                dst: &[usize],
++                nodes: usize,
++            ) -> Result<Vec<Self>, MaceLiteError> {
++                let plan = model
++                    .conv_tp_plan(1)
++                    .ok_or(MaceLiteError::UnsupportedRuntime)?;
++                let mut out = vec![0.0; nodes * plan.output_dim()];
++                let output_mask = model
++                    .$tensor("interactions.1.conv_tp.output_mask", &[plan.output_dim()])?;
++                $fwd(
++                    $input {
++                        plan,
++                        linear_up: x,
++                        edge_attrs: y,
++                        tp_weights: w,
++                        output_mask,
++                        senders: src,
++                        receivers: dst,
++                    },
++                    &mut out,
++                )?;
++                Ok(out)
++            }
++
++            fn reverse_split(
++                model: &MaceLiteModel,
++                x: &[Self],
++                y: &[Self],
++                w: &[Self],
++                src: &[usize],
++                dst: &[usize],
++                bar_m: &[Self],
++            ) -> Result<Reverse<Self>, MaceLiteError> {
++                let plan = model
++                    .conv_tp_plan(1)
++                    .ok_or(MaceLiteError::UnsupportedRuntime)?;
++                let output_mask = model
++                    .$tensor("interactions.1.conv_tp.output_mask", &[plan.output_dim()])?;
++                let v = $vjp(
++                    $input {
++                        plan,
++                        linear_up: x,
++                        edge_attrs: y,
++                        tp_weights: w,
++                        output_mask,
++                        senders: src,
++                        receivers: dst,
++                    },
++                    bar_m,
++                )?;
++                Ok(Reverse {
++                    bar_x: v.bar_linear_up,
++                    bar_y: v.bar_edge_attrs,
++                    bar_w: v.bar_tp_weights,
++                    bar_hidden: Vec::new(),
++                })
++            }
++
++            fn reverse_production(
++                model: &MaceLiteModel,
++                x: &[Self],
++                y: &[Self],
++                w: &[Self],
++                src: &[usize],
++                dst: &[usize],
++                bar_m: &[Self],
++            ) -> Result<Reverse<Self>, MaceLiteError> {
++                let plan = model
++                    .conv_tp_plan(1)
++                    .ok_or(MaceLiteError::UnsupportedRuntime)?;
++                let output_mask = model
++                    .$tensor("interactions.1.conv_tp.output_mask", &[plan.output_dim()])?;
++                let chunk = $chunk(src.len())
++                    .filter(|_| output_mask.iter().all(|&v| v == 1.0));
++                let Some(chunk) = chunk else {
++                    return Self::reverse_split(model, x, y, w, src, dst, bar_m);
++                };
++                let spec = model.mp0b_layer_plan_spec(1)?;
++                let hidden = spec.conv_tp_weight_mlp_hidden_dim;
++                let last = model.$tensor(
++                    "interactions.1.conv_tp_weights.layer3.weight",
++                    &[hidden, spec.conv_tp_weight_numel],
++                )?;
++                let v = $fused(
++                    &$input {
++                        plan,
++                        linear_up: x,
++                        edge_attrs: y,
++                        tp_weights: w,
++                        output_mask,
++                        senders: src,
++                        receivers: dst,
++                    },
++                    bar_m,
++                    chunk,
++                    hidden,
++                    last,
++                );
++                Ok(Reverse {
++                    bar_x: v.bar_linear_up,
++                    bar_y: v.bar_edge_attrs,
++                    bar_w: Vec::new(),
++                    bar_hidden: v.bar_hidden2,
++                })
++            }
++        }
++    };
++}
++
++kernel_impl!(
++    f32,
++    Mp0bConvTpInputF32,
++    float_tensor_f32,
++    mp0b_apply_conv_tp_f32,
++    mp0b_apply_conv_tp_vjp_f32,
++    mp0b_conv_tp_vjp_parallel_edge_chunk_len_f32,
++    mp0b_apply_conv_tp_layer1_scalar_vector_fast_vjp_hidden2_parallel_f32
++);
++kernel_impl!(
++    f64,
++    Mp0bConvTpInput,
++    float_tensor,
++    mp0b_apply_conv_tp,
++    mp0b_apply_conv_tp_vjp,
++    mp0b_conv_tp_vjp_parallel_edge_chunk_len,
++    mp0b_apply_conv_tp_layer1_scalar_vector_fast_vjp_hidden2_parallel
++);

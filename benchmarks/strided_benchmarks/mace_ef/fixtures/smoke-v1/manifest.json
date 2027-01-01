@@ -1,0 +1,970 @@
+{
+ "schema": "mace-ef-v1",
+ "case": "smoke",
+ "generated": "scripts/make_smoke.py, random.Random(234)",
+ "sources": {},
+ "export_sha256": {},
+ "structure_sha256": "generated",
+ "frame_sha256": "c1697dce82788f81a2995039f21f925888916a162c2f7f304a40ec6cb53a2494",
+ "frame": 0,
+ "dtype": "f64",
+ "units": {
+  "energy": "eV",
+  "length": "angstrom",
+  "force": "eV/angstrom"
+ },
+ "pbc": [
+  true,
+  true,
+  true
+ ],
+ "cutoff": 5.5,
+ "image_convention": "r = position[dst] + image * cell - position[src]",
+ "message_boundary": "m: receiver sum before density normalization and the post-convolution linear map; bar_m: dE/dm at the same place, after their reverse",
+ "counts": {
+  "nodes": 5,
+  "edges": 14,
+  "rows": 7,
+  "channels": 4,
+  "x_width": 16,
+  "y_width": 16,
+  "out_width": 160,
+  "w_width": 40,
+  "production_rows": 7
+ },
+ "route": {
+  "requested_radial": "generated",
+  "radial_path": "generated",
+  "signatures": [],
+  "threads": 1,
+  "cpu_features": [],
+  "stress": false
+ },
+ "graph_sha256": "4a27a68c9fadbb2012c553d8469319408e26be9580c6a5527d9e1ba7abf70c38",
+ "orders_graph_sha256": "4a27a68c9fadbb2012c553d8469319408e26be9580c6a5527d9e1ba7abf70c38",
+ "paths": [
+  {
+   "x_base": 0,
+   "x_dim": 1,
+   "y_base": 0,
+   "y_dim": 1,
+   "out_base": 0,
+   "out_dim": 1,
+   "w_base": 0,
+   "path_weight": 1.0,
+   "cg": [
+    [
+     0,
+     0,
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "x_base": 4,
+   "x_dim": 3,
+   "y_base": 1,
+   "y_dim": 3,
+   "out_base": 4,
+   "out_dim": 1,
+   "w_base": 4,
+   "path_weight": 1.0,
+   "cg": [
+    [
+     0,
+     0,
+     0,
+     0.5773502691896258
+    ],
+    [
+     1,
+     1,
+     0,
+     0.5773502691896256
+    ],
+    [
+     2,
+     2,
+     0,
+     0.5773502691896258
+    ]
+   ]
+  },
+  {
+   "x_base": 0,
+   "x_dim": 1,
+   "y_base": 1,
+   "y_dim": 3,
+   "out_base": 8,
+   "out_dim": 3,
+   "w_base": 8,
+   "path_weight": 1.7320508075688772,
+   "cg": [
+    [
+     0,
+     0,
+     0,
+     0.5773502691896258
+    ],
+    [
+     0,
+     1,
+     1,
+     0.5773502691896256
+    ],
+    [
+     0,
+     2,
+     2,
+     0.5773502691896258
+    ]
+   ]
+  },
+  {
+   "x_base": 4,
+   "x_dim": 3,
+   "y_base": 0,
+   "y_dim": 1,
+   "out_base": 20,
+   "out_dim": 3,
+   "w_base": 12,
+   "path_weight": 1.7320508075688772,
+   "cg": [
+    [
+     0,
+     0,
+     0,
+     0.5773502691896258
+    ],
+    [
+     1,
+     0,
+     1,
+     0.5773502691896256
+    ],
+    [
+     2,
+     0,
+     2,
+     0.5773502691896258
+    ]
+   ]
+  },
+  {
+   "x_base": 4,
+   "x_dim": 3,
+   "y_base": 4,
+   "y_dim": 5,
+   "out_base": 32,
+   "out_dim": 3,
+   "w_base": 16,
+   "path_weight": 1.7320508075688772,
+   "cg": [
+    [
+     0,
+     0,
+     2,
+     0.3162277660168382
+    ],
+    [
+     0,
+     1,
+     1,
+     0.3162277660168378
+    ],
+    [
+     0,
+     2,
+     0,
+     -0.18257418583505522
+    ],
+    [
+     0,
+     4,
+     0,
+     -0.31622776601683816
+    ],
+    [
+     1,
+     1,
+     0,
+     0.31622776601683783
+    ],
+    [
+     1,
+     2,
+     1,
+     0.36514837167011066
+    ],
+    [
+     1,
+     3,
+     2,
+     0.31622776601683844
+    ],
+    [
+     2,
+     0,
+     0,
+     0.31622776601683816
+    ],
+    [
+     2,
+     2,
+     2,
+     -0.1825741858350554
+    ],
+    [
+     2,
+     3,
+     1,
+     0.3162277660168377
+    ],
+    [
+     2,
+     4,
+     2,
+     0.31622776601683816
+    ]
+   ]
+  },
+  {
+   "x_base": 0,
+   "x_dim": 1,
+   "y_base": 4,
+   "y_dim": 5,
+   "out_base": 44,
+   "out_dim": 5,
+   "w_base": 20,
+   "path_weight": 2.23606797749979,
+   "cg": [
+    [
+     0,
+     0,
+     0,
+     0.4472135954999577
+    ],
+    [
+     0,
+     1,
+     1,
+     0.44721359549995815
+    ],
+    [
+     0,
+     2,
+     2,
+     0.44721359549995787
+    ],
+    [
+     0,
+     3,
+     3,
+     0.447213595499958
+    ],
+    [
+     0,
+     4,
+     4,
+     0.4472135954999582
+    ]
+   ]
+  },
+  {
+   "x_base": 4,
+   "x_dim": 3,
+   "y_base": 1,
+   "y_dim": 3,
+   "out_base": 64,
+   "out_dim": 5,
+   "w_base": 24,
+   "path_weight": 2.23606797749979,
+   "cg": [
+    [
+     0,
+     0,
+     2,
+     -0.18257418583505522
+    ],
+    [
+     0,
+     0,
+     4,
+     -0.31622776601683816
+    ],
+    [
+     0,
+     1,
+     1,
+     0.3162277660168378
+    ],
+    [
+     0,
+     2,
+     0,
+     0.3162277660168382
+    ],
+    [
+     1,
+     0,
+     1,
+     0.31622776601683783
+    ],
+    [
+     1,
+     1,
+     2,
+     0.36514837167011066
+    ],
+    [
+     1,
+     2,
+     3,
+     0.31622776601683844
+    ],
+    [
+     2,
+     0,
+     0,
+     0.31622776601683816
+    ],
+    [
+     2,
+     1,
+     3,
+     0.3162277660168377
+    ],
+    [
+     2,
+     2,
+     2,
+     -0.1825741858350554
+    ],
+    [
+     2,
+     2,
+     4,
+     0.31622776601683816
+    ]
+   ]
+  },
+  {
+   "x_base": 4,
+   "x_dim": 3,
+   "y_base": 9,
+   "y_dim": 7,
+   "out_base": 84,
+   "out_dim": 5,
+   "w_base": 28,
+   "path_weight": 2.23606797749979,
+   "cg": [
+    [
+     0,
+     0,
+     4,
+     0.2672612419124245
+    ],
+    [
+     0,
+     1,
+     3,
+     0.21821789023599242
+    ],
+    [
+     0,
+     2,
+     2,
+     0.23904572186687884
+    ],
+    [
+     0,
+     2,
+     4,
+     0.06900655593423531
+    ],
+    [
+     0,
+     3,
+     1,
+     -0.16903085094570316
+    ],
+    [
+     0,
+     4,
+     0,
+     -0.06900655593423538
+    ],
+    [
+     0,
+     5,
+     1,
+     -0.2182178902359925
+    ],
+    [
+     0,
+     6,
+     0,
+     -0.26726124191242456
+    ],
+    [
+     1,
+     1,
+     0,
+     0.21821789023599242
+    ],
+    [
+     1,
+     2,
+     1,
+     0.27602622373694163
+    ],
+    [
+     1,
+     3,
+     2,
+     0.2927700218845599
+    ],
+    [
+     1,
+     4,
+     3,
+     0.2760262237369416
+    ],
+    [
+     1,
+     5,
+     4,
+     0.21821789023599245
+    ],
+    [
+     2,
+     0,
+     0,
+     0.2672612419124248
+    ],
+    [
+     2,
+     1,
+     1,
+     0.21821789023599253
+    ],
+    [
+     2,
+     2,
+     0,
+     -0.0690065559342354
+    ],
+    [
+     2,
+     3,
+     3,
+     -0.16903085094570328
+    ],
+    [
+     2,
+     4,
+     2,
+     0.23904572186687884
+    ],
+    [
+     2,
+     4,
+     4,
+     -0.0690065559342354
+    ],
+    [
+     2,
+     5,
+     3,
+     0.21821789023599264
+    ],
+    [
+     2,
+     6,
+     4,
+     0.26726124191242484
+    ]
+   ]
+  },
+  {
+   "x_base": 0,
+   "x_dim": 1,
+   "y_base": 9,
+   "y_dim": 7,
+   "out_base": 104,
+   "out_dim": 7,
+   "w_base": 32,
+   "path_weight": 2.6457513110645907,
+   "cg": [
+    [
+     0,
+     0,
+     0,
+     0.3779644730092276
+    ],
+    [
+     0,
+     1,
+     1,
+     0.3779644730092275
+    ],
+    [
+     0,
+     2,
+     2,
+     0.377964473009227
+    ],
+    [
+     0,
+     3,
+     3,
+     0.37796447300922714
+    ],
+    [
+     0,
+     4,
+     4,
+     0.37796447300922714
+    ],
+    [
+     0,
+     5,
+     5,
+     0.3779644730092272
+    ],
+    [
+     0,
+     6,
+     6,
+     0.3779644730092275
+    ]
+   ]
+  },
+  {
+   "x_base": 4,
+   "x_dim": 3,
+   "y_base": 4,
+   "y_dim": 5,
+   "out_base": 132,
+   "out_dim": 7,
+   "w_base": 36,
+   "path_weight": 2.6457513110645907,
+   "cg": [
+    [
+     0,
+     0,
+     4,
+     -0.06900655593423538
+    ],
+    [
+     0,
+     0,
+     6,
+     -0.26726124191242456
+    ],
+    [
+     0,
+     1,
+     3,
+     -0.16903085094570316
+    ],
+    [
+     0,
+     1,
+     5,
+     -0.2182178902359925
+    ],
+    [
+     0,
+     2,
+     2,
+     0.23904572186687884
+    ],
+    [
+     0,
+     3,
+     1,
+     0.21821789023599242
+    ],
+    [
+     0,
+     4,
+     0,
+     0.2672612419124245
+    ],
+    [
+     0,
+     4,
+     2,
+     0.06900655593423531
+    ],
+    [
+     1,
+     0,
+     1,
+     0.21821789023599242
+    ],
+    [
+     1,
+     1,
+     2,
+     0.27602622373694163
+    ],
+    [
+     1,
+     2,
+     3,
+     0.2927700218845599
+    ],
+    [
+     1,
+     3,
+     4,
+     0.2760262237369416
+    ],
+    [
+     1,
+     4,
+     5,
+     0.21821789023599245
+    ],
+    [
+     2,
+     0,
+     0,
+     0.2672612419124248
+    ],
+    [
+     2,
+     0,
+     2,
+     -0.0690065559342354
+    ],
+    [
+     2,
+     1,
+     1,
+     0.21821789023599253
+    ],
+    [
+     2,
+     2,
+     4,
+     0.23904572186687884
+    ],
+    [
+     2,
+     3,
+     3,
+     -0.16903085094570328
+    ],
+    [
+     2,
+     3,
+     5,
+     0.21821789023599264
+    ],
+    [
+     2,
+     4,
+     4,
+     -0.0690065559342354
+    ],
+    [
+     2,
+     4,
+     6,
+     0.26726124191242484
+    ]
+   ]
+  }
+ ],
+ "energy": null,
+ "arrays": {
+  "species": {
+   "file": "species.bin",
+   "sha256": "ad5639fa7afa5726c9840bb31e7bcc521204c9f2cf7caf3f79d0e489dbf1f00e",
+   "dtype": "u32",
+   "offset": 0,
+   "dims": [
+    5
+   ],
+   "strides": [
+    1
+   ],
+   "order": "atomic number by atom"
+  },
+  "src": {
+   "file": "src.bin",
+   "sha256": "e4c44fe4bc28f26e5fd383ab438c959cca5a2d6b8093d8de2f0bb27227cc9947",
+   "dtype": "u32",
+   "offset": 0,
+   "dims": [
+    14
+   ],
+   "strides": [
+    1
+   ],
+   "order": "sender by edge ID"
+  },
+  "dst": {
+   "file": "dst.bin",
+   "sha256": "bb4fba7104119accbb746fe342e45baa90711bce36237160241e053a322ac44e",
+   "dtype": "u32",
+   "offset": 0,
+   "dims": [
+    14
+   ],
+   "strides": [
+    1
+   ],
+   "order": "receiver by edge ID"
+  },
+  "image": {
+   "file": "image.bin",
+   "sha256": "91863d837536825615bd71d1546ee78eb512de32b29bc90c1df5ea248d73dfd8",
+   "dtype": "i32",
+   "offset": 0,
+   "dims": [
+    14,
+    3
+   ],
+   "strides": [
+    3,
+    1
+   ],
+   "order": "edge ID, cell vector a/b/c"
+  },
+  "vector": {
+   "file": "vector.bin",
+   "sha256": "61c5187adcf8cb1cea94d7b31b9aa33f13a924429e85d199ca61139a6c80f62c",
+   "dtype": "f64",
+   "offset": 0,
+   "dims": [
+    14,
+    3
+   ],
+   "strides": [
+    3,
+    1
+   ],
+   "order": "edge ID, x/y/z"
+  },
+  "cell": {
+   "file": "cell.bin",
+   "sha256": "105edce772b44998b719c0786ff0e7b747e8ba89a829d83cebeff2adfcd60b0e",
+   "dtype": "f64",
+   "offset": 0,
+   "dims": [
+    3,
+    3
+   ],
+   "strides": [
+    3,
+    1
+   ],
+   "order": "cell vector, x/y/z"
+  },
+  "positions": {
+   "file": "positions.bin",
+   "sha256": "362b23f035da9678f38de5124f6a0e84536514eec6c32e297487793a9f701ef1",
+   "dtype": "f64",
+   "offset": 0,
+   "dims": [
+    5,
+    3
+   ],
+   "strides": [
+    3,
+    1
+   ],
+   "order": "atom, x/y/z"
+  },
+  "row": {
+   "file": "row.bin",
+   "sha256": "764d479beedcd98f8081b93e29c675797781f73637b4432b3d2c281344e5a2d0",
+   "dtype": "u32",
+   "offset": 0,
+   "dims": [
+    14
+   ],
+   "strides": [
+    1
+   ],
+   "order": "radial row by edge ID"
+  },
+  "forward_order": {
+   "file": "forward_order.bin",
+   "sha256": "c89aff12dcc925e9635a0da0fbeb22391d6629564f711499fec09bfd5d28d6e9",
+   "dtype": "u32",
+   "offset": 0,
+   "dims": [
+    14
+   ],
+   "strides": [
+    1
+   ],
+   "order": "edge IDs grouped by receiver"
+  },
+  "reverse_order": {
+   "file": "reverse_order.bin",
+   "sha256": "edd0bc2e2ef38a823372352ab1455c096ee0ee0b6a2cc7b85bf411720488afb2",
+   "dtype": "u32",
+   "offset": 0,
+   "dims": [
+    14
+   ],
+   "strides": [
+    1
+   ],
+   "order": "edge IDs grouped by sender"
+  },
+  "production_order": {
+   "file": "production_order.bin",
+   "sha256": "40c74c42133a1069dae8f7d48dc6611ba668fe3e21e47c334f98c3648118999c",
+   "dtype": "u32",
+   "offset": 0,
+   "dims": [
+    14
+   ],
+   "strides": [
+    1
+   ],
+   "order": "edge IDs in production order"
+  },
+  "x": {
+   "file": "x.bin",
+   "sha256": "3a89b4eeb12633cddd931e23465364f275eb218e287c070a8c33aae2a1d4994e",
+   "dtype": "f64",
+   "offset": 0,
+   "dims": [
+    5,
+    16
+   ],
+   "strides": [
+    16,
+    1
+   ],
+   "order": "atom, then per segment [channel][component]"
+  },
+  "y": {
+   "file": "y.bin",
+   "sha256": "981593333601c5008a457bc46a9233e6ecc17dc0a07669474dbac1b0f38a006f",
+   "dtype": "f64",
+   "offset": 3,
+   "dims": [
+    14,
+    16
+   ],
+   "strides": [
+    18,
+    1
+   ],
+   "order": "edge ID, real spherical harmonics l = 0, 1, 2, ..."
+  },
+  "w": {
+   "file": "w.bin",
+   "sha256": "5eaa516c4b535a22e48834c8ae797c28f6b98038e4542d07c39aa163913d6a08",
+   "dtype": "f64",
+   "offset": 0,
+   "dims": [
+    7,
+    40
+   ],
+   "strides": [
+    1,
+    7
+   ],
+   "order": "radial row, [path][channel]"
+  },
+  "w_slope": {
+   "file": "w_slope.bin",
+   "sha256": "d323dd6514df6ae1936813f3c624c76ca4ea361f34d23424377f4ff966fde4be",
+   "dtype": "f64",
+   "offset": 0,
+   "dims": [
+    7,
+    40
+   ],
+   "strides": [
+    40,
+    1
+   ],
+   "order": "radial row, [path][channel]"
+  },
+  "bar_m": {
+   "file": "bar_m.bin",
+   "sha256": "10979025cedecfe0eb59ab6c2f06bfad81d1ee8e914eaaad5a5726eb323aa76d",
+   "dtype": "f64",
+   "offset": 0,
+   "dims": [
+    5,
+    160
+   ],
+   "strides": [
+    160,
+    1
+   ],
+   "order": "atom, then per segment [channel][component]"
+  },
+  "m": {
+   "file": "m.bin",
+   "sha256": "db2a38cd409d6d3427762656e3564f8a39a3dfd84170db8a98e0301936a497af",
+   "dtype": "f64",
+   "offset": 0,
+   "dims": [
+    5,
+    160
+   ],
+   "strides": [
+    160,
+    1
+   ],
+   "order": "atom, then per segment [channel][component]"
+  },
+  "bar_x": {
+   "file": "bar_x.bin",
+   "sha256": "84348e0b10f84379f844d77e85335ccc5131b0d3c9e4a9de2d56a575c9785c30",
+   "dtype": "f64",
+   "offset": 0,
+   "dims": [
+    5,
+    16
+   ],
+   "strides": [
+    16,
+    1
+   ],
+   "order": "atom, then per segment [channel][component]"
+  },
+  "bar_y": {
+   "file": "bar_y.bin",
+   "sha256": "d48a43d5e183bd0744cbe1e8ad365f2a3173b561b05feef51b96cc2b0a76772d",
+   "dtype": "f64",
+   "offset": 0,
+   "dims": [
+    14,
+    16
+   ],
+   "strides": [
+    16,
+    1
+   ],
+   "order": "edge ID, real spherical harmonics l = 0, 1, 2, ..."
+  },
+  "bar_r": {
+   "file": "bar_r.bin",
+   "sha256": "caf83b761df61fd470a15364c25fa0b4b300bd98a823cc38a33336944dc8dec1",
+   "dtype": "f64",
+   "offset": 0,
+   "dims": [
+    14
+   ],
+   "strides": [
+    1
+   ],
+   "order": "dE/dr through the layer-1 weights, by edge ID"
+  }
+ }
+}
