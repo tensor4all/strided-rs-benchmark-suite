@@ -6,7 +6,8 @@
 
 The ratio of a pair is candidate median / reference median of one process each;
 the result is the median ratio with a 95 % percentile interval from 10,000
-bootstrap resamples of the pairs (seed 234).
+bootstrap resamples of the pairs (seed 234), the median ratio of the p95 values,
+and the ratio of the total times where the single samples were kept.
 """
 import json
 import random
@@ -23,7 +24,7 @@ def paired(ratios, resamples=10_000, seed=234):
 
 
 def load(path, reference, candidate, stage, case=None):
-    """Ratios in pair order. Every process counts; a missing half is an error."""
+    """(reference, candidate) stages in pair order; a missing half is an error."""
     sides = {}
     with open(path) as f:
         for row in map(json.loads, f):
@@ -31,11 +32,19 @@ def load(path, reference, candidate, stage, case=None):
                 key = (row["pair"], row["side"])
                 if key in sides:
                     raise ValueError(f"two records for {key}")
-                sides[key] = row["stage"]["median_ms"]
+                sides[key] = row["stage"]
     pairs = sorted({p for p, _ in sides})
     if not pairs or len(sides) != 2 * len(pairs):
         raise ValueError(f"incomplete pairs for {stage}")
-    return [sides[p, candidate] / sides[p, reference] for p in pairs]
+    return [(sides[p, reference], sides[p, candidate]) for p in pairs]
+
+
+def compare(stages):
+    out = paired([c["median_ms"] / r["median_ms"] for r, c in stages])
+    out["p95_ratio"] = statistics.median(c["p95_ms"] / r["p95_ms"] for r, c in stages)
+    totals = [sum(sum(pair[side]["samples_ms"]) for pair in stages) for side in (0, 1)]
+    out["total_ratio"] = totals[1] / totals[0] if totals[0] else None
+    return out
 
 
 def self_test():
@@ -45,6 +54,10 @@ def self_test():
     assert spread["low"] < spread["median_ratio"] < spread["high"]
     assert abs(spread["median_ratio"] - 1.01) < 1e-12
     assert spread == paired([0.9 + 0.02 * i for i in range(12)]), "not reproducible"
+    stages = [({"median_ms": 2.0, "p95_ms": 4.0, "samples_ms": [1.0, 3.0]},
+               {"median_ms": 1.0, "p95_ms": 3.0, "samples_ms": [1.0, 1.0]})] * 12
+    c = compare(stages)
+    assert (c["median_ratio"], c["p95_ratio"], c["total_ratio"]) == (0.5, 0.75, 0.5)
     print("paired.py: ok")
 
 
@@ -53,4 +66,4 @@ if __name__ == "__main__":
         self_test()
     else:
         path, reference, candidate, stage = sys.argv[1:]
-        print(json.dumps(paired(load(path, reference, candidate, stage))))
+        print(json.dumps(compare(load(path, reference, candidate, stage))))

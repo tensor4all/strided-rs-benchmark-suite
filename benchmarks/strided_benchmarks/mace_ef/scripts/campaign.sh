@@ -15,6 +15,7 @@ FOUR=${FOUR:-0-3}
 PAIRS=${PAIRS:-12}
 SIZES=${SIZES:-"silicon128 silicon1024"}
 PAIR_SIZES=${PAIR_SIZES:-silicon128}
+first=${SIZES%% *}
 SAMPLES=${SAMPLES:-9}
 : "${EF:?}" "${LAYER:?}" "${MODEL:?}" "${FIXTURES:?}" "${DATA:?}"
 
@@ -48,6 +49,7 @@ hash() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a
   echo "ef cells: {$SIZES} x {1, 4} threads x f32 direct; f64 and hermite: first size only"
   echo "layer cells: {$SIZES} x {f32, f64} x {llmlip 1, llmlip 4, scalar 1}, $SAMPLES samples"
   echo "pairs: $PAIRS, AB/BA, f32 1T, llmlip then scalar, sizes {$PAIR_SIZES}"
+  echo "null: $PAIRS pairs, AB/BA, llmlip / llmlip, full EF, $first f32, 1T and 4T"
   echo "gates: preflight/postflight drift <= 10 %, check.rs and check_ef.py limits"
   (cd "$(dirname "$MODEL")/.." && hash models/mp0b.e3rs/manifest.toml models/mp0b.e3rs/mace_lite.json $(for s in $SIZES; do echo "inputs/$s.extxyz"; done))
   uname -srm
@@ -55,7 +57,6 @@ hash() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a
   state
 } > "$OUT/plan.txt"
 
-first=${SIZES%% *}
 anchor() { on 1 "$EF" time "$MODEL" "$DATA/inputs/$first.extxyz" f32 direct 1 5 | grep '"ef: unchanged coordinates"'; }
 anchor > "$OUT/preflight.jsonl"
 
@@ -84,6 +85,19 @@ for s in $PAIR_SIZES; do
       on 1 "$LAYER" time "$MODEL" "$FIXTURES/$s-f32-1T" 1 "$side" 5 \
         | python3 -c 'import json, sys
 for line in sys.stdin: print(json.dumps({"pair": int(sys.argv[1]), "order": sys.argv[2], **json.loads(line)}))' "$i" "$order" >> "$OUT/pairs.jsonl"
+    done
+  done
+done
+
+# No candidate has a full EF call yet: llmlip against itself gives the noise that
+# a later A/B has to exceed. One warm-up call and five samples per process.
+for threads in 1 4; do
+  for ((i = 0; i < PAIRS; i++)); do
+    if ((i % 2)); then order="B A"; else order="A B"; fi
+    for side in $order; do
+      on $threads "$EF" run "$MODEL" "$DATA/inputs/$first.extxyz" f32 direct $threads "$OUT/call.tmp" 6
+      python3 scripts/null_record.py "$i" "$side" "$OUT/call.tmp" >> "$OUT/null.jsonl"
+      rm "$OUT/call.tmp"
     done
   done
 done

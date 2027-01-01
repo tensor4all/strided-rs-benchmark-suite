@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-from paired import load, paired
+from paired import compare, load
 
 out = Path(sys.argv[1])
 
@@ -56,13 +56,24 @@ print("Second interaction\n")
 table(["case", "side", "threads", "stage"] + COST,
       [[r["case"], r["side"], r["threads"], r["stage"]["stage"]] + cost(r["stage"]) for r in rows("layer.jsonl")])
 
-pairs = rows("pairs.jsonl")
-for case in sorted({r["case"] for r in pairs}):
-    print(f"Paired processes, {case}: direct scalar replay / llmlip\n")
-    subset = out / "pairs.jsonl"
+HEAD = ["stage", "pairs", "median ratio", "95 % interval", "p95 ratio", "total ratio"]
+
+
+def ratios(name, reference, candidate, stages, case):
     body = []
-    for name in ("inner: forward", "inner: reverse with bar_w", "layer: forward", "layer: reverse, split + dot"):
-        p = paired(load(subset, "llmlip", "scalar", name, case))
-        body.append([name, p["pairs"], f"{p['median_ratio']:.3f}", f"[{p['low']:.3f}, {p['high']:.3f}]"])
-    table(["stage", "pairs", "median ratio", "95 % interval"], body)
+    for stage in stages:
+        c = compare(load(out / name, reference, candidate, stage, case))
+        total = "—" if c["total_ratio"] is None else f"{c['total_ratio']:.3f}"
+        body.append([stage, c["pairs"], f"{c['median_ratio']:.3f}", f"[{c['low']:.3f}, {c['high']:.3f}]",
+                     f"{c['p95_ratio']:.3f}", total])
+    table(HEAD, body)
+
+
+for case in sorted({r["case"] for r in rows("pairs.jsonl")}):
+    print(f"Paired processes, {case}: direct scalar replay / llmlip\n")
+    ratios("pairs.jsonl", "llmlip", "scalar", ["inner: forward", "inner: reverse with bar_w", "layer: forward",
+                                                "layer: reverse, split + dot"], case)
+for case in sorted({r["case"] for r in rows("null.jsonl")}):
+    print(f"Paired processes, {case}: llmlip / llmlip, the noise of a full EF comparison\n")
+    ratios("null.jsonl", "A", "B", ["ef: full call"], case)
 sys.exit(drift > 0.10)
