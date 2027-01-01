@@ -29,3 +29,7 @@ inherits = "release"
 lto = false
 codegen-units = 16
 debug-assertions = true
+
+[lints.clippy]
+# `chunks_exact(N)` reads the same as in the parent crate and compiles alike.
+chunks_exact_to_as_chunks = "allow"

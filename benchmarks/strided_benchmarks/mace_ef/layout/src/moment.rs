@@ -259,7 +259,7 @@ impl<T: Num> Moment<T> {
         let fits = (g.edges(), g.count) == (self.edges, self.count)
             && f.y.len() == M * self.edges
             && f.row.len() == self.edges
-            && f.h.len() % F == 0
+            && f.h.len().is_multiple_of(F)
             && phi == M * F * self.count;
         require(fits, || "the operands do not fit the groups".into())?;
         let rows = f.h.len() / F;

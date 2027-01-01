@@ -12,8 +12,10 @@ Two separate instruments for the second MACE-MP-0b3 interaction, built against
 
 The older [`mace_layer1_ab`](../mace_layer1_ab/README.md) page uses synthetic
 activations and llmlip `6bfb0418`. It keeps its own lockfile and is not touched
-by this page. **No `strided-rs` candidate is measured here yet**: the tables are
-llmlip alone, next to a plain scalar replay that serves as the reference.
+by this page. **No `strided-rs` candidate is measured on this page**: its tables
+are llmlip alone, next to a plain scalar replay that serves as the reference.
+[`layout/`](layout/README.md) composes `strided-multilinear` with the index
+updates, copies and projection around it, and decides which of them matter.
 
 ## Run it
 
@@ -115,8 +117,9 @@ to 5e-16 eV/Å, because its coefficients were then parsed differently.
 
 ## Adding a case
 
-[#91](https://github.com/tensor4all/strided-rs-benchmark-suite/issues/91)
-(topology, pack, linear maps) can reuse the pieces: a stage is one
+[`layout/`](layout/README.md) (topology, packing, small products,
+[#91](https://github.com/tensor4all/strided-rs-benchmark-suite/issues/91)) reuses
+the pieces as a crate of its own. Inside this one a stage is one
 `measure::stage(name, warm, samples, closure)`, a side is one function in
 `adapter/src/bin/layer.rs` that returns stages, and `summarize.py` prints any
 stage it finds. A `strided-rs` candidate is a third side there. Name its

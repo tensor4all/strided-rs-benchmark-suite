@@ -53,6 +53,13 @@ def added(before, after, wanted):
     return {c: b.get(c, 0.0) - a.get(c, 0.0) for c in wanted}
 
 
+def rounded(row):
+    """Samples to 10 ns: the timer is not better, and the records stay small."""
+    if "stage" in row:
+        row["stage"]["samples_ms"] = [round(v, 5) for v in row["stage"]["samples_ms"]]
+    return row
+
+
 def read_stat():
     try:
         with open("/proc/stat") as f:
@@ -100,7 +107,7 @@ class Campaign:
         rest = [c for c in self.cpus if c not in chosen]
         beside = sum(added(before, after, rest).values()) / (wall * max(1, len(rest)))
         note = dict(side=side, cpus=pinned, other_load=round(other, 4), neighbour_load=round(beside, 2))
-        return [dict(json.loads(line), **note) for line in text.splitlines()], other
+        return [dict(rounded(json.loads(line)), **note) for line in text.splitlines()], other
 
     def quiet(self, threads, deadline):
         """The idlest CPUs, as soon as enough of them are idle."""

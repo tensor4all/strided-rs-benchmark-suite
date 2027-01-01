@@ -126,7 +126,7 @@ impl Shape {
     pub fn pack<T: Num>(&self, form: Form, native: &[T], out: &mut [T], exec: Exec<'_>) {
         let (c, width) = (self.channels, self.width());
         assert!(
-            native.len() == out.len() && out.len() % width == 0,
+            native.len() == out.len() && out.len().is_multiple_of(width),
             "wrong buffer length"
         );
         let (nodes, out) = (out.len() / width, Parts::new(out));
@@ -146,7 +146,7 @@ impl Shape {
     pub fn unpack<T: Num>(&self, form: Form, packed: &[T], out: &mut [T], exec: Exec<'_>) {
         let (c, width) = (self.channels, self.width());
         assert!(
-            packed.len() == out.len() && out.len() % width == 0,
+            packed.len() == out.len() && out.len().is_multiple_of(width),
             "wrong buffer length"
         );
         let (nodes, out) = (out.len() / width, Parts::new(out));

@@ -580,7 +580,7 @@ impl<T: Num> Conv<T> {
     fn x_inputs<'a>(
         &self,
         x: &'a [T],
-        packed: &'a mut Vec<T>,
+        packed: &'a mut [T],
         inputs: &mut ArrayVec<&'a [T], MAX_INPUTS>,
         exec: Exec<'_>,
     ) {
