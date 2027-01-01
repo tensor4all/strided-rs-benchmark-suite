@@ -1,0 +1,13 @@
+row_ln_vjp_input/f64/longrow_1048576	row_ln_vjp_input	f64	1048576	0	1048576	0
+row_ln_vjp_input/f64/longrow_16384	row_ln_vjp_input	f64	16384	0	16384	0
+row_ln_vjp_input/f64/longrow_100001	row_ln_vjp_input	f64	100001	0	100001	0
+row_ln_vjp_input/f64/shortrow_1024	row_ln_vjp_input	f64	1024	0	1024	0
+row_ln_vjp_input/f32/longrow_1048576	row_ln_vjp_input	f32	1048576	0	1048576	0
+row_ln_vjp_input/f32/longrow_16384	row_ln_vjp_input	f32	16384	0	16384	0
+row_ln_vjp_input/f32/longrow_100001	row_ln_vjp_input	f32	100001	0	100001	0
+row_ln_vjp_input/f32/shortrow_1024	row_ln_vjp_input	f32	1024	0	1024	0
+row_ln_vjp_input/f64/1024x1024/axis0	row_ln_vjp_input	f64	1024x1024	0	1048576	1
+row_ln_vjp_input/f64/1024x1024/axis1	row_ln_vjp_input	f64	1024x1024	1	1048576	1
+norm_ln_vjp_input/f64/1024x1024/axis1	norm_ln_vjp_input	f64	1024x1024	1	1048576	1
+norm_silu_vjp_fused/f64/1024x1024/axis1	norm_silu_vjp_fused	f64	1024x1024	1	1048576	1
+norm_silu_vjp_two_pass/f64/1024x1024/axis1	norm_silu_vjp_two_pass	f64	1024x1024	1	1048576	1
