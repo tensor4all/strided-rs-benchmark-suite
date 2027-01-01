@@ -119,9 +119,11 @@ class Campaign:
         while True:
             done = []
             for cell in cells:
-                rows, other = self.once(self.quiet(cell["threads"], deadline), **cell)
+                timed = cell["mode"] not in ("sequence", "degrees")
+                chosen = self.quiet(cell["threads"], deadline) if timed else self.cpus[:cell["threads"]]
+                rows, other = self.once(chosen, **cell)
                 done.append(rows)
-                if other > self.limit:
+                if timed and other > self.limit:
                     self.write("rejected.jsonl", [dict(cell, other_load=round(other, 4))])
                     break
             else:
@@ -159,10 +161,12 @@ class Campaign:
                 self.cell("degrees.jsonl", mode="degrees", name=name, dtype="f32", threads=1)
             for name in ("silicon128", "silicon1024", "mixed"):
                 self.cell("topology.jsonl", mode="topology", name=name, dtype="f32", threads=1, samples=51)
-                for threads in (1, 4):
-                    self.cell("pack.jsonl", mode="pack", name=name, dtype="f32", threads=threads, samples=51)
-        # One worker first: a busy host starves the cells with four.
+        # One worker first: a busy host starves the cells with four. Modes without
+        # times do not wait for idle CPUs.
         for threads in (1, 4):
+            if self.wanted("tables"):
+                for name in ("silicon128", "silicon1024", "mixed"):
+                    self.cell("pack.jsonl", mode="pack", name=name, dtype="f32", threads=threads, samples=51)
             if self.wanted("sides"):
                 for name, dtype in (("silicon128", "f32"), ("mixed", "f32"), ("silicon128", "f64"))[:3 if threads == 1 else 2]:
                     for side in sides:
