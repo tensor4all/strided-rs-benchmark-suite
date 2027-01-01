@@ -1,0 +1,9 @@
+part	threads	cell	baseline_tag	baseline_median_ns	after_median_ns	ratio	delta_pct	flagged_over_1.03	hash_match
+ab	1	row_ln_vjp_input/f32/longrow_1048576	before	416953.622	585313.593	1.4038	+40.38	yes	yes
+ab	1	row_ln_vjp_input/f64/longrow_1048576	before	1141133.156	1331430.153	1.1668	+16.68	yes	yes
+ab	4	row_ln_vjp_input/f32/longrow_1048576	before	300012.639	167352.347	0.5578	-44.22	no	yes
+ab	4	row_ln_vjp_input/f64/longrow_1048576	before	437501.133	428172.691	0.9787	-2.13	no	yes
+ab	8	row_ln_vjp_input/f32/longrow_1048576	before	203631.006	120011.929	0.5894	-41.06	no	yes
+ab	8	row_ln_vjp_input/f32/longrow_16384	before	6548.929	9115.412	1.3919	+39.19	yes	yes
+ab	8	row_ln_vjp_input/f64/longrow_1048576	before	255891.448	253554.271	0.9909	-0.91	no	yes
+ab	8	row_ln_vjp_input/f64/longrow_16384	before	14656.984	19427.045	1.3254	+32.54	yes	yes
