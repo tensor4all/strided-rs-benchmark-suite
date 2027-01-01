@@ -1,0 +1,5 @@
+pair	path
+norm/f64/300x300/axis0/row	sweep
+norm/f64/16x4000/axis0/row	sweep
+squared_norm_into/f64/16x4000/axis0/row	sweep
+norm/f64/2048x2048/axis0/row/alltiny	sweep

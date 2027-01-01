@@ -1,0 +1,14 @@
++ sbatch --test-only --parsable --partition=perf --exclusive --nodes=1 --ntasks=1 --cpus-per-task=16 --mem=29000M --job-name=A-p414.1-657-0dd9d657-build --time=00:45:00 --nice=14500 job.sbatch build
+rc=0
+sbatch: Job 10666 to start at 2027-01-01T08:41:49 using 16 processors on nodes EVO-X2 in partition perf
+
+
++ sbatch --test-only --parsable --partition=perf --exclusive --nodes=1 --ntasks=1 --cpus-per-task=16 --mem=29000M --job-name=A-p414.1-657-0dd9d657-cellsA --time=00:30:00 --nice=13000 job.sbatch cells linkA 1
+rc=0
+sbatch: Job 10667 to start at 2027-01-01T08:41:49 using 16 processors on nodes EVO-X2 in partition perf
+
+
++ sbatch --test-only --parsable --partition=perf --exclusive --nodes=1 --ntasks=1 --cpus-per-task=16 --mem=29000M --job-name=A-p414.1-657-0dd9d657-cellsB --time=00:15:00 --nice=11500 job.sbatch cells linkB 1
+rc=0
+sbatch: Job 10668 to start at 2027-01-01T08:41:49 using 16 processors on nodes EVO-X2 in partition perf
+
