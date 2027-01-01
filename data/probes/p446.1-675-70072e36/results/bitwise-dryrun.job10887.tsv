@@ -1,0 +1,9 @@
+cell	before_hash	after_hash	hash_match	before_hashes_unique	after_hashes_unique
+arity-1/dense-128/f32	373fe98df4ec2325	373fe98df4ec2325	yes	1	1
+arity-3/packed-sparse/f64	1bcbe66c0b2e7a96	1bcbe66c0b2e7a96	yes	1	1
+arity-2/gate-4x4x128/f32	ece30e68d4ec2325	ece30e68d4ec2325	yes	1	1
+arity-1/gate-1x1x128/f64	c6d19397555df36d	c6d19397555df36d	yes	1	1
+arity-3/gate-1x64x8/f64	5d7df1de7a610a39	5d7df1de7a610a39	yes	1	1
+cubic/f32	edcc9109c5b62325	edcc9109c5b62325	yes	1	1
+distance/direct/f32	993ebd0064ce6f25	993ebd0064ce6f25	yes	1	1
+distance/composed/f32	a83b3a1224ce6f25	a83b3a1224ce6f25	yes	1	1

@@ -1,0 +1,13 @@
+# cmd: taskset -c 0 ~/work/p446.1-675-70072e36/slot/bin/four_inputs_probe-before --cells arity-3/gate-1x1x128/f64,arity-1/gate-4x4x128/f64,arity-2/gate-4x4x128/f64,arity-3/gate-4x4x128/f64,arity-3/gate-32x32x128/f64 --tag before --strided-rs-sha bfd4f4421c8212a2e14bd40154015401ac4afd71 --binary-sha256 f998e100950aeff85706bfb9718ed1b716a093ea5014f93352d75eb8ec737e1c --job-id 10890 --host EVO-X2 --nproc-all 16 --threads 1 --cpus 0 --cpus-allowed 0 --thread-env RAYON_NUM_THREADS=UNSET,OMP_NUM_THREADS=UNSET,OPENBLAS_NUM_THREADS=UNSET,MKL_NUM_THREADS=UNSET,BLIS_NUM_THREADS=UNSET,NUMEXPR_NUM_THREADS=UNSET,VECLIB_MAXIMUM_THREADS=UNSET,STRIDED_NUM_THREADS=UNSET,THREADTEAM_NUM_THREADS=UNSET --round 10 --position A --tsv-out ~/work/p446.1-675-70072e36/results/threads1-repeat-job10890.tsv
+# start: 2027-01-02T02:09:10.063938+09:00
+# end: 2027-01-02T02:09:10.828206+09:00
+# rc: 0
+--- stdout ---
+row                                 median us         q1         q3  bits
+arity-3/gate-1x1x128/f64                13.71      13.70      13.73  271c43dcbd8b720e
+arity-1/gate-4x4x128/f64                17.41      17.40      17.42  d9c81dfeceec256e
+arity-2/gate-4x4x128/f64                28.19      28.16      28.21  a1a351fea24cac21
+arity-3/gate-4x4x128/f64                40.26      40.24      40.27  d037cc19e2ad1ba7
+arity-3/gate-32x32x128/f64             293.10     292.39     293.63  87323418bd022876
+
+--- stderr ---

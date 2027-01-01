@@ -1,0 +1,6 @@
+cell	before_hash	after_hash	hash_match	before_hashes_unique	after_hashes_unique
+arity-3/gate-1x1x128/f64	271c43dcbd8b720e	271c43dcbd8b720e	yes	1	1
+arity-1/gate-4x4x128/f64	d9c81dfeceec256e	d9c81dfeceec256e	yes	1	1
+arity-2/gate-4x4x128/f64	a1a351fea24cac21	a1a351fea24cac21	yes	1	1
+arity-3/gate-4x4x128/f64	d037cc19e2ad1ba7	d037cc19e2ad1ba7	yes	1	1
+arity-3/gate-32x32x128/f64	87323418bd022876	87323418bd022876	yes	1	1
