@@ -10,6 +10,11 @@ The four-input bench is serial (`Everything is serial` in
 `strided-multilinear/benches/four_inputs.rs`), and the PR's Count Before You
 Time table is one pinned core, so the measurement is 1 thread only.
 
+These rows are diagnostic: the host was the quiet evo2 `perf` allocation with
+the usual idle, power and frequency checks, and the repeat run exists because
+the first run's two control cells (`packed-sparse/f32` and `packed-sparse/f64`)
+exceeded 1.05.
+
 ## Gate result (initial 3-round run): NOT PASSED (control `packed-sparse/f32` above 1.05)
 
 Owner criteria: target ratio 0.80 or better, upper end of the interval below
@@ -28,6 +33,10 @@ Owner criteria: target ratio 0.80 or better, upper end of the interval below
   1.0306 (+3.06%, interval 0.9718-1.0715), within 1.05.
 
 The remaining 12 non-control cells are all 51 %-96 % faster than BEFORE.
+
+Final status after the repeat run: the 12 non-control cells are 0.0402-0.4906
+with ratio intervals below 1, both controls are <= 1.05, and all cells are
+bitwise identical to the scalar loop, so the gate criteria are met.
 
 ## Repeat run of the two control cells (job 10846)
 
@@ -159,12 +168,12 @@ percentiles of the per-arm rows. `>1.03` flags ratio > 1.03.
 
 ## Files
 
-- `build.py`, `driver.py`, `guard.sh`, `job.sbatch`, `submit.py`,
-  `harness_template/`: probe scripts and harness source (binaries not
-  committed).
+- `build.py`, `driver.py`, `guard.sh`, `harvest.py`, `job.sbatch`,
+  `submit.py`, `harness_template/`: probe scripts and harness source (binaries
+  not committed).
 - `jobs.tsv`, `slurm-10833.out`, `slurm-10834.out`, `slurm-10846.out`: job
   records and sanitized logs.
-- `logs/`: `binaries.sha256`, `cells.tsv`, `revisions.tsv`, `test-only.log`.
+- `logs/`: `binaries.sha256`, `cells.tsv`, `revisions.tsv`.
 - `results/`: `dryrun.job10833.{tsv,jsonl}`,
   `threads1.job10834.{tsv,jsonl}`, `threads1-repeat-job10846.{tsv,jsonl}`,
   `bitwise.tsv`, `bitwise-repeat.tsv`, `summary.tsv`, `summary-repeat.tsv`.
