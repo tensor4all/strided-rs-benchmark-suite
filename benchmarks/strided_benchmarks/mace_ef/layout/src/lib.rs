@@ -59,6 +59,20 @@ pub fn pool(threads: usize) -> Result<Option<strided_basic::Pool>> {
     }
 }
 
+/// Inner product in 16 running sums, a fixed-size loop the compiler vectorizes.
+pub fn dot<T: Num>(a: &[T], b: &[T]) -> T {
+    let mut sums = [T::default(); 16];
+    let (x, y) = (a.chunks_exact(16), b.chunks_exact(16));
+    let rest = x.remainder().iter().zip(y.remainder());
+    let rest = rest.fold(T::default(), |s, (&a, &b)| s + a * b);
+    for (x, y) in x.zip(y) {
+        for ((s, &a), &b) in sums.iter_mut().zip(x).zip(y) {
+            *s += a * b;
+        }
+    }
+    sums.into_iter().fold(rest, |s, v| s + v)
+}
+
 /// A slice whose disjoint parts are written by different workers.
 pub(crate) struct Parts<'a, T> {
     pointer: *mut T,

@@ -654,7 +654,7 @@ fn dot_rows<T: Num>(
         let out = unsafe { parts.part(range.clone()) };
         for (out, e) in out.iter_mut().zip(range) {
             let r = row[e] as usize;
-            *out = mace_ef::replay::dot(
+            *out = crate::dot(
                 &bar_w[e * width..(e + 1) * width],
                 &slope[r * width..(r + 1) * width],
             );

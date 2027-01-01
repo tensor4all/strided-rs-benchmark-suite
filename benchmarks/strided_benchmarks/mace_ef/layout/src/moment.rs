@@ -452,7 +452,7 @@ impl<T: Num> Moment<T> {
                             bar_h.fill(T::default());
                             for ((jac, &y), bar_y) in jac.chunks_exact(F).zip(y).zip(bar_y) {
                                 bar_h.iter_mut().zip(jac).for_each(|(b, &p)| *b += p * y);
-                                *bar_y = mace_ef::replay::dot(jac, h);
+                                *bar_y = crate::dot(jac, h);
                             }
                         }
                         return Ok(());
