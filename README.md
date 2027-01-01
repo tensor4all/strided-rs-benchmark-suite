@@ -22,6 +22,9 @@ repository's git history.
 - [MACE layer-1 CG A/B](benchmarks/strided_benchmarks/mace_layer1_ab/README.md):
   `strided-multilinear` against llmlip.rs on the MACE-MP-0b3 `conv_tp` forward
   and VJP, f32/f64 at 1T/4T and 128/1024 atoms.
+- [MACE layer-1 replay and full EF](benchmarks/strided_benchmarks/mace_ef/README.md): captured
+  production tensors of the second interaction, and the full energy/force call
+  against PyTorch f64; llmlip.rs alone so far.
 
 ## Campaign recording
 
