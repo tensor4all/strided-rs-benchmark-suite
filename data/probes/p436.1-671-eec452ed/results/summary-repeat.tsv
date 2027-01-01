@@ -1,0 +1,3 @@
+part	threads	cell	baseline_tag	baseline_median_ns	after_median_ns	ratio	delta_pct	flagged_over_1.03	n_before	n_after	p5_before_ns	p95_before_ns	p5_after_ns	p95_after_ns	ratio_p5	ratio_p95	hash_within_before	hash_within_after	hash_match
+ab-repeat	1	arity-4/packed-sparse/f32	before	18510.884	19158.042	1.0350	+3.50	yes	30	30	18059.203	19219.544	18692.026	19802.451	0.9726	1.0965	yes	yes	yes
+ab-repeat	1	arity-4/packed-sparse/f64	before	22700.066	23490.498	1.0348	+3.48	yes	30	30	22067.949	23498.564	23035.582	24197.441	0.9803	1.0965	yes	yes	yes

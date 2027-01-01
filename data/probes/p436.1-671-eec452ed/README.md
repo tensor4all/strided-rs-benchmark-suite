@@ -10,7 +10,7 @@ The four-input bench is serial (`Everything is serial` in
 `strided-multilinear/benches/four_inputs.rs`), and the PR's Count Before You
 Time table is one pinned core, so the measurement is 1 thread only.
 
-## Gate result: NOT PASSED (control `packed-sparse/f32` above 1.05)
+## Gate result (initial 3-round run): NOT PASSED (control `packed-sparse/f32` above 1.05)
 
 Owner criteria: target ratio 0.80 or better, upper end of the interval below
 1, no control above 1.05, bitwise same as the scalar loop.
@@ -28,6 +28,23 @@ Owner criteria: target ratio 0.80 or better, upper end of the interval below
   1.0306 (+3.06%, interval 0.9718-1.0715), within 1.05.
 
 The remaining 12 non-control cells are all 51 %-96 % faster than BEFORE.
+
+## Repeat run of the two control cells (job 10846)
+
+Repeat job `A-p436.1-671-eec452ed-repeat` (10846), 15 ABBA rounds per cell
+(30 rows per arm per cell), same binaries and protocol as the initial run:
+
+| Cell | BEFORE median (ns) | AFTER median (ns) | Ratio | Delta | ratio_p5-ratio_p95 | hash match |
+|---|---:|---:|---:|---:|---:|---|
+| `arity-4/packed-sparse/f32` (control) | 18510.884 | 19158.042 | 1.0350 | +3.50% | 0.9726-1.0965 | yes |
+| `arity-4/packed-sparse/f64` (control) | 22700.066 | 23490.498 | 1.0348 | +3.48% | 0.9803-1.0965 | yes |
+
+Both control ratios are <= 1.05 in the repeat. Bitwise hashes match BEFORE
+and AFTER on both cells (`results/bitwise-repeat.tsv`), and `max_rel_err` is
+`0.000e0` on every row. Host EVO-X2, power check passed, median MHz 2979.147
+(f32) and 2978.449 (f64), `freq_check` min 2975.143 MHz (floor 2850.0,
+recorded, not a refusal). Job state COMPLETED, exit code 0:0, start
+2027-01-01T21:14:01+09:00, end 2027-01-01T21:15:13+09:00.
 
 ## Cells
 
@@ -91,15 +108,18 @@ cell because the harness formats the global `SEGMENTS` constant; the
 |---:|---|---|---|---|---|---:|---|
 | 10833 | `A-p436.1-671-eec452ed-build` | COMPLETED (BUILD_OK) | 2027-01-01T20:03:45+09:00 | 2027-01-01T20:07:27+09:00 | 00:45:00 | 14500 | none |
 | 10834 | `A-p436.1-671-eec452ed-cells1` | COMPLETED (THREADS_OK) | 2027-01-01T20:07:28+09:00 | 2027-01-01T20:09:13+09:00 | 00:30:00 | 13000 | afterok:10833 |
+| 10846 | `A-p436.1-671-eec452ed-repeat` | COMPLETED (THREADS_OK, exit 0:0) | 2027-01-01T21:14:01+09:00 | 2027-01-01T21:15:13+09:00 | 00:30:00 | 13000 | none |
 
 - Idle checks (`limit=5.00%`, worst watched CPU busy): job 10833 pre 0.00 %
   (CPU 0), post 0.33 % (CPU 3); job 10834 pre 0.00 % (CPU 0), post 0.00 %
-  (CPU 0).
+  (CPU 0); job 10846 pre 1.34 % (CPU 3), post 0.00 % (CPU 0).
 - Power checks passed before and after every job.
 - Job 10833 built the two binaries and ran the dry-run cells
   (`results/dryrun.job10833.tsv`, `results/dryrun.job10833.jsonl`, 56 rows).
   Job 10834 ran the 1-thread cells (`results/threads1.job10834.tsv`,
   `results/threads1.job10834.jsonl`, 168 rows).
+  Job 10846 ran the two control cells for 15 rounds (`results/threads1-repeat-job10846.tsv`,
+  `results/threads1-repeat-job10846.jsonl`, 120 rows).
 
 ## Protocol and row validity
 
@@ -142,8 +162,9 @@ percentiles of the per-arm rows. `>1.03` flags ratio > 1.03.
 - `build.py`, `driver.py`, `guard.sh`, `job.sbatch`, `submit.py`,
   `harness_template/`: probe scripts and harness source (binaries not
   committed).
-- `jobs.tsv`, `slurm-10833.out`, `slurm-10834.out`: job records and
-  sanitized logs.
+- `jobs.tsv`, `slurm-10833.out`, `slurm-10834.out`, `slurm-10846.out`: job
+  records and sanitized logs.
 - `logs/`: `binaries.sha256`, `cells.tsv`, `revisions.tsv`, `test-only.log`.
 - `results/`: `dryrun.job10833.{tsv,jsonl}`,
-  `threads1.job10834.{tsv,jsonl}`, `bitwise.tsv`, `summary.tsv`.
+  `threads1.job10834.{tsv,jsonl}`, `threads1-repeat-job10846.{tsv,jsonl}`,
+  `bitwise.tsv`, `bitwise-repeat.tsv`, `summary.tsv`, `summary-repeat.tsv`.
