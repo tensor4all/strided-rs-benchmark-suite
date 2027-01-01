@@ -68,13 +68,22 @@ if [[ "$MODE" == "cells" ]]; then
     ROUNDS="${P436_ROUNDS:-3}"
     REPS="${P436_REPS:-11}"
     MIN_BLOCK_MS="${P436_MIN_BLOCK_MS:-50}"
+    REPEAT="${P436_REPEAT:-0}"
+    CELLS_FILTER="${P436_CELLS:-}"
+    if [[ "$REPEAT" == "1" ]]; then
+        OUT_BASE="threads${THREADS}-repeat-job${JOB_ID}"
+        BITWISE_OUT="$WORK_ROOT/results/bitwise-repeat.tsv"
+    else
+        OUT_BASE="threads${THREADS}.job${JOB_ID}"
+        BITWISE_OUT="$WORK_ROOT/results/bitwise.tsv"
+    fi
     export PIN_CPUS WATCH_CPUS OBSERVER_PIN IDLE_SECS MAX_BUSY_PCT
     BEFORE_SHA="$(awk -F'\t' '$1=="before"{print $2}' "$WORK_ROOT/logs/revisions.tsv")"
     AFTER_SHA="$(awk -F'\t' '$1=="after"{print $2}' "$WORK_ROOT/logs/revisions.tsv")"
     echo "=== p436.1-671-eec452ed cells threads=$THREADS job=$JOB_ID host=$(hostname) rehearsal=$REHEARSAL ==="
     date -Is
     echo "before=$BEFORE_SHA after=$AFTER_SHA"
-    echo "pin_cpus=$PIN_CPUS watch_cpus=$WATCH_CPUS observer_pin=${OBSERVER_PIN:-none} rounds=$ROUNDS reps=$REPS min_block_ms=$MIN_BLOCK_MS"
+    echo "pin_cpus=$PIN_CPUS watch_cpus=$WATCH_CPUS observer_pin=${OBSERVER_PIN:-none} rounds=$ROUNDS reps=$REPS min_block_ms=$MIN_BLOCK_MS repeat=$REPEAT cells_filter=${CELLS_FILTER:-all}"
     check_host_and_power pre
     if [[ "$REHEARSAL" != "1" ]]; then
         check_idle_domain pre 3
@@ -82,17 +91,22 @@ if [[ "$MODE" == "cells" ]]; then
     if [[ -n "$OBSERVER_PIN" ]]; then
         taskset -pc "$OBSERVER_PIN" "$$"
     fi
+    EXTRA_ARGS=()
+    if [[ -n "$CELLS_FILTER" ]]; then
+        EXTRA_ARGS+=(--cells "$CELLS_FILTER")
+    fi
     python3 "$WORK_ROOT/driver.py" \
         --mode cells --threads "$THREADS" --cpus "$PIN_CPUS" \
         --job-id "$JOB_ID" --host "$(hostname)" --nproc-all "$(nproc --all)" \
         --rounds "$ROUNDS" --reps "$REPS" --min-block-ms "$MIN_BLOCK_MS" \
-        --out-tsv "$WORK_ROOT/results/threads${THREADS}.job${JOB_ID}.tsv" \
-        --out-jsonl "$WORK_ROOT/results/threads${THREADS}.job${JOB_ID}.jsonl"
+        "${EXTRA_ARGS[@]}" --bitwise-out "$BITWISE_OUT" \
+        --out-tsv "$WORK_ROOT/results/${OUT_BASE}.tsv" \
+        --out-jsonl "$WORK_ROOT/results/${OUT_BASE}.jsonl"
     if [[ "$REHEARSAL" != "1" ]]; then
         check_idle_domain post 1
     fi
     check_host_and_power post
-    MIN_MHZ="$(python3 - "$WORK_ROOT/results/threads${THREADS}.job${JOB_ID}.jsonl" <<'PY'
+    MIN_MHZ="$(python3 - "$WORK_ROOT/results/${OUT_BASE}.jsonl" <<'PY'
 import json, sys
 vals = []
 with open(sys.argv[1]) as fh:

@@ -108,6 +108,8 @@ def main():
     ap.add_argument("--nproc-all", required=True)
     ap.add_argument("--out-tsv", required=True)
     ap.add_argument("--out-jsonl", required=True)
+    ap.add_argument("--cells", default="", help="colon- or comma-separated cell filter")
+    ap.add_argument("--bitwise-out", default="")
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--reps", type=int, default=11)
     ap.add_argument("--min-block-ms", type=float, default=50.0)
@@ -139,7 +141,12 @@ def main():
     else:
         if args.threads not in CELLS_BY_THREADS:
             raise RuntimeError(f"unsupported threads {args.threads}")
-        wanted = CELLS_BY_THREADS[args.threads]
+        if args.cells:
+            wanted = tuple(
+                c.strip() for c in args.cells.replace(":", ",").split(",") if c.strip()
+            )
+        else:
+            wanted = CELLS_BY_THREADS[args.threads]
         rounds = args.rounds
     missing = [n for n in wanted if n not in by_name]
     if missing:
@@ -221,7 +228,10 @@ def main():
                 )
 
     if args.mode == "cells":
-        write_bitwise(out_tsv, out_tsv.parent / "bitwise.tsv")
+        bitwise_out = (
+            Path(args.bitwise_out) if args.bitwise_out else out_tsv.parent / "bitwise.tsv"
+        )
+        write_bitwise(out_tsv, bitwise_out)
     print(
         f"DRIVER_OK mode={args.mode} threads={args.threads} cells={len(cells)} rows={total}",
         flush=True,

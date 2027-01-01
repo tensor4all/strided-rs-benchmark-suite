@@ -37,6 +37,19 @@ JOBS = [
     },
 ]
 
+REPEAT_JOB = {
+    "kind": "repeat",
+    "name": "A-p436.1-671-eec452ed-repeat",
+    "time_limit": "00:30:00",
+    "nice": "13000",
+    "args": ["job.sbatch", "cells", "1"],
+    "depends_on": None,
+    "export": (
+        "ALL,P436_REPEAT=1,P436_ROUNDS=15,"
+        "P436_CELLS=arity-4/packed-sparse/f32:arity-4/packed-sparse/f64"
+    ),
+}
+
 
 def run(cmd, *, check=True):
     print("+", " ".join(cmd), flush=True)
@@ -57,6 +70,8 @@ def job_cmd(job, dependency=None):
         f"--time={job['time_limit']}",
         f"--nice={job['nice']}",
     ]
+    if job.get("export"):
+        cmd += [f"--export={job['export']}"]
     if dependency:
         cmd += [f"--dependency={dependency}"]
     cmd += job["args"]
@@ -66,7 +81,9 @@ def job_cmd(job, dependency=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--test-only", action="store_true")
+    ap.add_argument("--repeat", action="store_true")
     args = ap.parse_args()
+    jobs = [REPEAT_JOB] if args.repeat else JOBS
     work_root = Path.cwd()
     for required in (
         "job.sbatch", "guard.sh", "build.py", "driver.py", "strided-rs.bundle",
@@ -77,7 +94,7 @@ def main():
     (work_root / "results").mkdir(exist_ok=True)
 
     test_lines = []
-    for job in JOBS:
+    for job in jobs:
         cmd = job_cmd(job, dependency=None)
         cmd.insert(1, "--test-only")
         res = run(cmd, check=False)
@@ -94,7 +111,7 @@ def main():
 
     ids = {}
     jobs_rows = []
-    for job in JOBS:
+    for job in jobs:
         dependency = None
         if job["depends_on"] == "build":
             dependency = f"afterok:{ids['build']}"
@@ -124,8 +141,14 @@ def main():
     lines = ["\t".join(header)]
     for row in jobs_rows:
         lines.append("\t".join(str(row[k]) for k in header))
-    (work_root / "jobs.tsv").write_text("\n".join(lines) + "\n")
-    print("CHAIN_LAST=" + ids["cells1"], flush=True)
+    jobs_path = work_root / "jobs.tsv"
+    if args.repeat and jobs_path.exists():
+        old = jobs_path.read_text().splitlines()
+        if old and old[0].split("\t") == header:
+            lines = old + lines[1:]
+    jobs_path.write_text("\n".join(lines) + "\n")
+    last_kind = "repeat" if args.repeat else "cells1"
+    print("CHAIN_LAST=" + ids[last_kind], flush=True)
 
 
 if __name__ == "__main__":
