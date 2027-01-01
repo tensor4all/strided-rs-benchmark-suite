@@ -326,8 +326,8 @@ fn operation_row<T: SegPolyElem + Into<f64>>(
     let mut scratch = vec![T::zero(); plan.scratch_len(1, BATCH)];
     let out = RefCell::new(vec![T::zero(); BATCH * 4 * u]);
     let dims_label = format!(
-        "batch={BATCH},segments={},lanes={},step={},paths={paths}",
-        inputs[0].segments, inputs[0].lanes, inputs[0].step
+        "batch={BATCH},segments={},lanes={},step={},paths={}",
+        inputs[0].segments, inputs[0].lanes, inputs[0].step, paths.len()
     );
     report(
         ctx,

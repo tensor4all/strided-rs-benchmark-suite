@@ -85,11 +85,14 @@ copies 3 segments instead of 192. No other row changes route or copies.
 
 | Job | Name | TimeLimit | Nice | Dependency |
 |---:|---|---|---:|---|
-| 10883 | `A-p446.1-675-70072e36-build` | 00:45:00 | 14500 | none |
-| 10884 | `A-p446.1-675-70072e36-cells1t` | 00:30:00 | 13000 | afterok:10883 |
+| 10887 | `A-p446.1-675-70072e36-build` | 00:45:00 | 14500 | none |
+| 10888 | `A-p446.1-675-70072e36-cells1t` | 00:30:00 | 13000 | afterok:10887 |
 
 Submitted from the work folder `~/work/p446.1-675-70072e36` on evo2;
-`jobs.tsv` is copied with the results at harvest.
+`jobs.tsv` is copied with the results at harvest. The first build (10883)
+failed to compile the probe (`paths` formatted with `{}`); its dependent cells
+job (10884) was cancelled and the probe fixed (`paths.len()`), then both were
+resubmitted as 10887/10888.
 
 ## Files
 
