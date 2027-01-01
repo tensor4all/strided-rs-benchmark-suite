@@ -146,7 +146,7 @@ impl Run<'_> {
         }
         // Allocations and bytes of the record alone: first pass, then again.
         let mut record = Topology::new();
-        for pass in ["first pass", "second pass"] {
+        for pass in ["first pass", "second pass", "third pass"] {
             for (name, g) in frames() {
                 let s = count(|| record.update(&(&g).into()).map(|_| ()))?;
                 self.print::<T>(
@@ -348,7 +348,7 @@ impl Run<'_> {
             h: &h,
             row: &row,
         };
-        let setup = timed("moment: setup", 1, 3, || {
+        let setup = timed("moment: setup", 1, 21, || {
             Moment::<T>::new(engine, &groups, &row)
         });
         let plan = Moment::<T>::new(engine, &groups, &row)?;
@@ -406,7 +406,7 @@ fn timed<R>(name: &str, warm: usize, samples: usize, mut call: impl FnMut() -> R
 /// Allocator calls and bytes of one call.
 fn count(call: impl FnOnce() -> Result<()>) -> Result<(u64, u64)> {
     let (mut call, mut out) = (Some(call), Ok(()));
-    let s = stage("count", 0, 0, || {
+    let s = stage("count", 0, 1, || {
         if let Some(call) = call.take() {
             out = call();
         }
