@@ -54,6 +54,32 @@ copies 3 segments instead of 192. No other row changes route or copies.
   (new path not run, scalar route), `arity-3/gate-32x32x128/f64` (all
   segments named, copies unchanged)
 
+## First run (job 10888, 3 ABBA rounds, 6 launches per arm)
+
+All 9 cells are bitwise equal between BEFORE and AFTER; power check passed,
+median MHz 2966.4-2969.3, `freq_check` min 2958.388 MHz (floor 2850.0,
+recorded, not a refusal).
+
+| Cell | Route | BEFORE ns | AFTER ns | Ratio | Delta |
+|---|---|---:|---:|---:|---:|
+| `arity-1/gate-1x1x128/f64` | gate: packed kernel both | 8486.507 | 8567.145 | 1.0095 | +0.95% |
+| `arity-2/gate-1x1x128/f64` | gate: packed kernel both | 11010.877 | 11074.408 | 1.0058 | +0.58% |
+| `arity-3/gate-1x1x128/f64` | gate: packed kernel both | 13648.633 | 13800.147 | 1.0111 | +1.11% |
+| `arity-3/gate-1x64x8/f64` | control: new path not run (scalar route) | 39532.493 | 4217.122 | 0.1067 | -89.33% |
+| `arity-3/gate-1x256x8/f64` | control: new path not run (scalar route) | 142852.107 | 4228.745 | 0.0296 | -97.04% |
+| `arity-1/gate-4x4x128/f64` | gate: packed kernel both | 17047.571 | 17848.666 | 1.0470 | +4.70% |
+| `arity-2/gate-4x4x128/f64` | gate: packed kernel both | 28052.608 | 29318.767 | 1.0451 | +4.51% |
+| `arity-3/gate-4x4x128/f64` | gate: packed kernel both | 40000.485 | 42506.055 | 1.0626 | +6.26% |
+| `arity-3/gate-32x32x128/f64` | gate: packed kernel both | 298313.529 | 307581.214 | 1.0311 | +3.11% |
+
+The two control shapes are another part of the change (the cost gate keeps
+the scalar loop there, so AFTER no longer runs the packed path); their
+ratios are reported apart. Five cells are over 1 % slower (and four of them
+over 3 %): `arity-3/gate-1x1x128/f64` and all three `gate-4x4x128/f64` rows
+plus `arity-3/gate-32x32x128/f64`. They are repeated with 15 ABBA rounds in
+job 10890 (`A-p446.1-675-70072e36-repeat`). The full grid runs only if a
+row is still over 3 % after that repeat or core asks.
+
 ## Protocol
 
 - Host EVO-X2 (AMD Ryzen AI MAX+ 395), Slurm partition `perf`, `--exclusive`,
@@ -87,6 +113,7 @@ copies 3 segments instead of 192. No other row changes route or copies.
 |---:|---|---|---:|---|
 | 10887 | `A-p446.1-675-70072e36-build` | 00:45:00 | 14500 | none |
 | 10888 | `A-p446.1-675-70072e36-cells1t` | 00:30:00 | 13000 | afterok:10887 |
+| 10890 | `A-p446.1-675-70072e36-repeat` | 00:30:00 | 13000 | none |
 
 Submitted from the work folder `~/work/p446.1-675-70072e36` on evo2;
 `jobs.tsv` is copied with the results at harvest. The first build (10883)
