@@ -1,0 +1,5 @@
+kind	name	job_id	dependency	time_limit	nice
+build	A-p421.1-656-26264dd5-build	10738	-	00:45:00	14500
+cells1	A-p421.1-656-26264dd5-cells1	10739	afterok:10738	00:30:00	13000
+cells4	A-p421.1-656-26264dd5-cells4	10740	afterok:10738,afterany:10739	00:20:00	12000
+cells8	A-p421.1-656-26264dd5-cells8	10741	afterok:10738,afterany:10740	00:30:00	13000
