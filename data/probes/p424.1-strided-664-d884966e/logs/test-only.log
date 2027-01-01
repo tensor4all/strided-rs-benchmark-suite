@@ -1,0 +1,4 @@
++ sbatch --test-only --parsable --partition=perf --exclusive --nodes=1 --ntasks=1 --cpus-per-task=16 --mem=29000M --job-name=A-p424.1-664-d884966e-build --time=00:45:00 --nice=14500 job.sbatch build
+rc=0
+sbatch: Job 10757 to start at 2027-01-01T15:57:11 using 16 processors on nodes EVO-X2 in partition perf
+

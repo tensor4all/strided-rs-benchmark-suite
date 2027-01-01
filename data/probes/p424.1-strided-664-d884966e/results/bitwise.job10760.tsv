@@ -1,0 +1,13 @@
+cell	before_hash	after_hash	hash_match	before_hashes_unique	after_hashes_unique
+log_softmax/f64/1024x1024/axis0/vjp	56ddb6e66ed1c848	56ddb6e66ed1c848	yes	1	1
+log_softmax/f64/1024x1024/axis0/fwd_vjp	56ddb6e66ed1c848	56ddb6e66ed1c848	yes	1	1
+log_softmax/f64/1024x1024/axis1/vjp	7d03ab24b358fd8d	7d03ab24b358fd8d	yes	1	1
+log_softmax/f64/1024x1024/axis1/fwd_vjp	7d03ab24b358fd8d	7d03ab24b358fd8d	yes	1	1
+masked_log_softmax/f64/1024x1024/axis0/vjp	78567e3d884a0276	78567e3d884a0276	yes	1	1
+masked_log_softmax/f64/1024x1024/axis0/fwd_vjp	78567e3d884a0276	78567e3d884a0276	yes	1	1
+masked_log_softmax/f64/1024x1024/axis1/vjp	3ea5717602a15b26	3ea5717602a15b26	yes	1	1
+masked_log_softmax/f64/1024x1024/axis1/fwd_vjp	3ea5717602a15b26	3ea5717602a15b26	yes	1	1
+softmax/f64/1024x1024/axis0/vjp	830d042ec2e98e63	830d042ec2e98e63	yes	1	1
+softmax/f64/1024x1024/axis0/fwd_vjp	830d042ec2e98e63	830d042ec2e98e63	yes	1	1
+softmax/f64/1024x1024/axis1/vjp	cd3ba599a67a2ceb	cd3ba599a67a2ceb	yes	1	1
+softmax/f64/1024x1024/axis1/fwd_vjp	cd3ba599a67a2ceb	cd3ba599a67a2ceb	yes	1	1
