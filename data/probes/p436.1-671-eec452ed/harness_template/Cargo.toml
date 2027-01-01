@@ -1,0 +1,19 @@
+[package]
+name = "four_inputs_probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+strided-basic = { path = "../strided-rs/strided-basic", features = ["parallel"] }
+strided-multilinear = { path = "../strided-rs/strided-multilinear" }
+
+[[bin]]
+name = "four_inputs_probe"
+path = "src/main.rs"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
