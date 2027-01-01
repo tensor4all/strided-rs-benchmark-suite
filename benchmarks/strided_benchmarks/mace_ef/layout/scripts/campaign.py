@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """Timing campaign of the layout study: one process at a time, never two.
 
-    FIXTURES=DIR ONE=4 FOUR=4-7 python3 scripts/campaign.py BINARY OUT_DIR
+    FIXTURES=DIR CPUS=4-11 python3 scripts/campaign.py BINARY OUT_DIR
     python3 scripts/campaign.py --self-test
 
 Protocol A3 of the parent page: 12 process pairs in alternating AB/BA order, a
-preflight and a postflight of the same reference cell. On a shared host other
-jobs run on the pinned CPUs. A process is therefore repeated, in a pair together
-with its partner, when other processes used more than LIMIT of its CPUs. That
-number comes from /proc/stat and the child's own CPU time; the rule never looks
-at a measured time. Every repetition is written to `rejected.jsonl`.
+preflight and a postflight of the same reference cell. CPUS lists equal cores
+behind one L3; a process is pinned to the idlest of them, one per worker. On a
+shared host other jobs still get in. A process is therefore repeated, in a pair
+together with its partner, when other processes used more than LIMIT of its
+CPUs. That number comes from /proc/stat and the child's own CPU time; the rule
+never looks at a measured time. Every repetition is written to `rejected.jsonl`,
+and a cell without a quiet run within PATIENCE seconds to `skipped.jsonl`.
 
 Optional: PATCHED, a second build of the same sources with another strided-rs,
-named by PATCHED_NAME. PAIRS (12), LIMIT (0.03), ONLY (sections, default all).
+named by PATCHED_NAME. PAIRS (12), LIMIT (0.03), PATIENCE (600), ONLY (sections, default all).
 """
 import json
 import os
@@ -22,7 +24,9 @@ import subprocess
 import sys
 import time
 
-TRIES = 200
+
+class Noisy(Exception):
+    pass
 
 
 def cpus(text):
@@ -33,15 +37,20 @@ def cpus(text):
     return out
 
 
-def busy(stat, wanted):
-    """Busy seconds of the wanted CPUs from the text of /proc/stat."""
-    total = 0
+def busy(stat):
+    """Busy seconds of every CPU from the text of /proc/stat."""
+    out = {}
     for line in stat.splitlines():
         name, *fields = line.split()
-        if name.startswith("cpu") and name[3:].isdigit() and int(name[3:]) in wanted:
+        if name.startswith("cpu") and name[3:].isdigit():
             v = list(map(int, fields[:8]))
-            total += sum(v) - v[3] - v[4]
-    return total / os.sysconf("SC_CLK_TCK")
+            out[int(name[3:])] = (sum(v) - v[3] - v[4]) / os.sysconf("SC_CLK_TCK")
+    return out
+
+
+def added(before, after, wanted):
+    a, b = busy(before), busy(after)
+    return {c: b.get(c, 0.0) - a.get(c, 0.0) for c in wanted}
 
 
 def read_stat():
@@ -58,7 +67,8 @@ class Campaign:
         self.limit = float(os.environ.get("LIMIT", 0.03))
         self.pairs = int(os.environ.get("PAIRS", 12))
         self.only = os.environ.get("ONLY", "").split()
-        self.lists = {1: os.environ.get("ONE", "0"), 4: os.environ.get("FOUR", "0-3")}
+        self.patience = float(os.environ.get("PATIENCE", 600))
+        self.cpus = cpus(os.environ.get("CPUS", "0-3"))
         self.fixtures = os.environ["FIXTURES"]
         self.patched = os.environ.get("PATCHED")
         os.mkdir(out)
@@ -73,56 +83,65 @@ class Campaign:
             return name
         return os.path.join(self.fixtures, f"{name}-{dtype}-{threads}T")
 
-    def once(self, mode, name, dtype, threads, side="-", samples=9):
-        """(rows, share of the pinned CPUs that other processes used)"""
+    def once(self, chosen, mode, name, dtype, threads, side="-", samples=9):
+        """(rows, share of the chosen CPUs that other processes used)"""
         binary = self.patched if side.endswith("@patched") else self.binary
-        pinned = self.lists[threads]
+        pinned = ",".join(map(str, chosen))
         command = ["taskset", "-c", pinned, binary, mode, self.case(name, dtype, threads),
                    dtype, str(threads), side.removesuffix("@patched"), str(samples)]
         own = resource.getrusage(resource.RUSAGE_CHILDREN)
         before, start = read_stat(), time.monotonic()
         text = subprocess.run(command, check=True, stdout=subprocess.PIPE, text=True).stdout
         wall, after = time.monotonic() - start, read_stat()
-        now, n = resource.getrusage(resource.RUSAGE_CHILDREN), len(cpus(pinned))
+        now = resource.getrusage(resource.RUSAGE_CHILDREN)
         mine = now.ru_utime + now.ru_stime - own.ru_utime - own.ru_stime
-        wanted = cpus(pinned)
-        other = max(0.0, busy(after, wanted) - busy(before, wanted) - mine) / (wall * n)
-        rows = [dict(json.loads(line), side=side, other_load=round(other, 4))
-                for line in text.splitlines()]
-        return rows, other
+        used = sum(added(before, after, chosen).values())
+        other = max(0.0, used - mine) / (wall * len(chosen))
+        rest = [c for c in self.cpus if c not in chosen]
+        beside = sum(added(before, after, rest).values()) / (wall * max(1, len(rest)))
+        note = dict(side=side, cpus=pinned, other_load=round(other, 4), neighbour_load=round(beside, 2))
+        return [dict(json.loads(line), **note) for line in text.splitlines()], other
 
-    def quiet(self, threads):
-        """Wait for a second in which the pinned CPUs are idle."""
-        wanted = cpus(self.lists[threads])
-        while True:
+    def quiet(self, threads, deadline):
+        """The idlest CPUs, as soon as enough of them are idle."""
+        while time.monotonic() < deadline:
             a = read_stat()
-            time.sleep(0.5)
-            if (busy(read_stat(), wanted) - busy(a, wanted)) / (0.5 * len(wanted)) <= 0.05:
-                return
-            time.sleep(1)
+            time.sleep(0.4)
+            load = added(a, read_stat(), self.cpus)
+            chosen = sorted(sorted(self.cpus, key=load.get)[:threads])
+            if sum(load[c] for c in chosen) <= 0.05 * 0.4 * threads:
+                return chosen
+        raise Noisy
 
     def group(self, cells):
         """Run cells in a row; repeat all of them if one was disturbed."""
-        for attempt in range(TRIES):
+        deadline = time.monotonic() + self.patience
+        while True:
             done = []
             for cell in cells:
-                self.quiet(cell["threads"])
-                rows, other = self.once(**cell)
+                rows, other = self.once(self.quiet(cell["threads"], deadline), **cell)
                 done.append(rows)
                 if other > self.limit:
-                    self.write("rejected.jsonl", [dict(cell, other_load=other, attempt=attempt)])
+                    self.write("rejected.jsonl", [dict(cell, other_load=round(other, 4))])
                     break
             else:
                 return done
-        raise SystemExit(f"the host was never quiet enough for {cells}")
 
     def cell(self, file, **cell):
-        self.write(file, self.group([cell])[0])
+        try:
+            self.write(file, self.group([cell])[0])
+        except Noisy:
+            self.write("skipped.jsonl", [cell])
 
     def compare(self, a, b, **cell):
         for pair in range(self.pairs):
             order = [b, a] if pair % 2 else [a, b]
-            for rows in self.group([dict(cell, side=side) for side in order]):
+            try:
+                done = self.group([dict(cell, side=side) for side in order])
+            except Noisy:
+                self.write("skipped.jsonl", [dict(cell, against=f"{b} / {a}", first_missing_pair=pair)])
+                return
+            for rows in done:
                 self.write("pairs.jsonl", [dict(r, pair=pair, against=f"{b} / {a}") for r in rows])
 
     def wanted(self, section):
@@ -143,8 +162,8 @@ class Campaign:
                 for threads in (1, 4):
                     self.cell("pack.jsonl", mode="pack", name=name, dtype="f32", threads=threads, samples=51)
         if self.wanted("sides"):
-            for name, dtype in (("silicon128", "f32"), ("silicon128", "f64"), ("mixed", "f32")):
-                for threads in (1, 4):
+            for threads in (1, 4):
+                for name, dtype in (("silicon128", "f32"), ("silicon128", "f64"), ("mixed", "f32")):
                     for side in sides:
                         self.cell("layer.jsonl", mode="layer", name=name, dtype=dtype, threads=threads, side=side)
         if self.wanted("moment"):
@@ -159,22 +178,22 @@ class Campaign:
             tuning = dict(mode="layer", name="silicon128", dtype="f32", threads=1, samples=5)
             held = dict(tuning, name="silicon1024", samples=3)
             best = os.environ.get("CANDIDATE", "tile+x")
-            self.compare("model", "tile", **tuning)
             self.compare("model", best, **tuning)
             self.compare("model", best, **held)
-            self.compare("model", best, **dict(tuning, threads=4))
-            self.compare("model", best, **dict(held, threads=4))
-            self.compare("model", best, **dict(tuning, dtype="f64"))
+            self.compare("model", "tile", **tuning)
             self.compare("model", best, **dict(tuning, name="mixed"))
+            self.compare("model", best, **dict(tuning, dtype="f64"))
             if self.patched:
                 # The same side without and with the other strided-rs, then the gate.
                 self.compare("model", "model@patched", **tuning)
                 self.compare("model", "tile+x+slope@patched", **tuning)
                 self.compare("model", "tile+x+slope@patched", **held)
-            for name in ("silicon128", "mixed"):
-                for threads in (1, 4):
+            for threads in (1, 4):
+                for name in ("silicon128", "mixed"):
                     self.compare("perjob", "tile", mode="moment", name=name, dtype="f32",
                                  threads=threads, samples=101)
+            self.compare("model", best, **dict(tuning, threads=4))
+            self.compare("model", best, **dict(held, threads=4))
         self.cell("postflight.jsonl", **anchor)
 
 
@@ -197,7 +216,7 @@ def plan(c):
         "cpueinsum 3b10b9c6da532fa2deeb0368b6bd81772e09859f",
         shell("rustc", "-vV").strip(),
         f"profile release, lto thin, codegen-units 1, no RUSTFLAGS: '{os.environ.get('RUSTFLAGS', '')}'",
-        f"pinned: 1 worker on {c.lists[1]}, 4 workers on {c.lists[4]}",
+        f"pinned to the idlest of CPUs {c.cpus}, one per worker",
         f"pairs {c.pairs}, AB/BA; repeated when others used more than {c.limit:.0%} of the pinned CPUs",
         f"sections {' '.join(c.only) or 'all'}",
         platform.machine() + " " + platform.system() + " " + platform.release(), *model, *state,
@@ -208,7 +227,8 @@ def plan(c):
 def self_test():
     assert cpus("4-7,9") == [4, 5, 6, 7, 9]
     text = "cpu 9 9 9 9 9 9 9 9\ncpu4 100 0 50 700 50 0 0 0 0 0\ncpu40 1 1 1 1 1 1 1 1 0 0\n"
-    assert busy(text, [4]) == 150 / os.sysconf("SC_CLK_TCK")
+    assert busy(text)[4] == 150 / os.sysconf("SC_CLK_TCK")
+    assert added("", text, [4, 7]) == {4: busy(text)[4], 7: 0.0}
     print("campaign.py: ok")
 
 
