@@ -1,0 +1,3 @@
+kind	name	job_id	dependency	time_limit	nice
+build	A-p448.1-675-ea-build	10923	-	00:30:00	13000
+cells1	A-p448.1-675-ea-cells1t	10924	afterok:10923	00:30:00	13000
