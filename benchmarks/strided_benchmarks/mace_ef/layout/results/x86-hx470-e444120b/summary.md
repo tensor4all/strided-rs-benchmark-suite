@@ -241,4 +241,3 @@ most 0.80 with an upper bound below 1.
 | `tile+x` / `model` | silicon1024 | f32 | 4 | layer: reverse | 12 | 0.924 [0.921, 0.928] | no | 3.86 |
 | `tile` / `perjob` | silicon128 | f32 | 4 | moment: total | 12 | 0.742 [0.732, 0.753] | pass | 3.90 |
 | `tile` / `perjob` | mixed (115 atoms) | f32 | 4 | moment: total | 12 | 0.766 [0.763, 0.774] | pass | 3.65 |
-
