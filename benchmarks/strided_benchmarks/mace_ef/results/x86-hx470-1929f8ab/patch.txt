@@ -1,0 +1,5 @@
+patch applies to a clean archive of 1929f8ab256257331092467f6bf90ebf1e22ba75
+f32-1: energy, forces and 62 distinct dispatch lines identical
+f64-1: energy, forces and 52 distinct dispatch lines identical
+f32-4: energy, forces and 64 distinct dispatch lines identical
+f64-4: energy, forces and 52 distinct dispatch lines identical

@@ -1,0 +1,26 @@
+[package]
+name = "mace-ef"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# Standalone and free of external checkouts: the fixture format, the direct
+# scalar replay, the accuracy gates and the smoke case. The crate that links
+# llmlip.rs is `adapter/`, with its own manifest and lockfile.
+[workspace]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+# Not `float_roundtrip`: Cargo would turn it on for llmlip.rs as well, whose f64
+# coefficients then differ from a production build in the last bit.
+serde_json = { version = "1", features = ["raw_value"] }
+sha2 = "0.10"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# The profile of llmlip.rs (and of ../mace_layer1_ab), so that no side of a
+# comparison is measured under flags the other one does not get.
+[profile.release]
+lto = "thin"
+codegen-units = 1

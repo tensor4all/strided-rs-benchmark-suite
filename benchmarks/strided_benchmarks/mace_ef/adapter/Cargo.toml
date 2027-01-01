@@ -1,0 +1,34 @@
+[package]
+name = "mace-ef-llmlip"
+version = "0.0.0"
+edition = "2021"
+publish = false
+default-run = "ef"
+
+# Standalone like its parent. `../setup.sh` puts llmlip.rs at its pin, with the
+# capture patch applied, under `target/mace-ef/llmlip.rs`.
+[workspace]
+
+[dependencies]
+mace-ef = { path = ".." }
+llmlip = { path = "../../../../target/mace-ef/llmlip.rs/crates/llmlip", default-features = false, features = ["parallel"] }
+rayon = "1"
+serde_json = "1"
+
+[features]
+# Compiles the hooks and the kernel accessors into llmlip. The `ef` binary
+# refuses to time anything in such a build.
+capture = ["llmlip/mace-ef-capture"]
+
+[[bin]]
+name = "ef"
+path = "src/bin/ef.rs"
+
+[[bin]]
+name = "layer"
+path = "src/bin/layer.rs"
+required-features = ["capture"]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

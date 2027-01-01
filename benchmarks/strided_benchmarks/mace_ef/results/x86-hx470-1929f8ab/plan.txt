@@ -1,0 +1,47 @@
+suite e06cafb1fbb572b2660f6094534074e049296cfe
+llmlip 1929f8ab256257331092467f6bf90ebf1e22ba75 + adapter/llmlip-ef-capture.diff
+strided-rs none: no candidate in this matrix
+rustc 1.99.0 (b940084d7 2026-09-28)
+binary: rustc
+commit-hash: b940084d7eb6a299eb4bfeb8e34901bc051e7ac4
+commit-date: 2026-09-28
+host: x86_64-unknown-linux-gnu
+release: 1.99.0
+LLVM version: 23.1.1
+profile release, lto thin, codegen-units 1, no RUSTFLAGS: ''
+llmlip features: parallel; no external BLAS
+pinned true one 4 four 4-7
+ef cells: {silicon128 silicon1024} x {1, 4} threads x f32 direct; f64 and hermite: first size only
+layer cells: {silicon128 silicon1024} x {f32, f64} x {llmlip 1, llmlip 4, scalar 1}, 9 samples
+pairs: 12, AB/BA, f32 1T, llmlip then scalar, sizes {silicon128}
+null: 12 pairs, AB/BA, llmlip / llmlip, full EF, silicon128 f32, 1T and 4T
+gates: preflight/postflight drift <= 10 %, check.rs and check_ef.py limits
+66a8f8cbe307253008c970b4ed7535d6e7917c19b276c42305b4b6a792087e61  models/mp0b.e3rs/manifest.toml
+e16f3b0094af40fae28099d64744c2b3dfb560f36c935e57c0ce73a12e514973  models/mp0b.e3rs/mace_lite.json
+671ed413500e0b84e96428669cdf6798d35ced276fdef9200280d41768e3bc1a  inputs/silicon128.extxyz
+335ccd347b6598e325912d98e7ebdf18931cd6e375ef0f110ec38d2b5b915944  inputs/silicon1024.extxyz
+Linux 7.0.0-44-generic x86_64
+CPU(s):                                  12
+Model name:                              AMD Ryzen AI 9 HX 470 w/ Radeon 890M
+CPU(s) scaling MHz:                      66%
+L3 cache:                                24 MiB (2 instances)
+CPU CORE L1d:L1i:L2:L3    MAXMHZ
+  0    0 0:0:0:0       5297.2979
+  1    1 1:1:1:0       5297.2979
+  2    2 2:2:2:0       5297.2979
+  3    3 3:3:3:0       5297.2979
+  4    4 8:8:8:1       3351.3521
+  5    5 9:9:9:1       3351.3521
+  6    6 10:10:10:1    3351.3521
+  7    7 11:11:11:1    3351.3521
+  8    8 12:12:12:1    3351.3521
+  9    9 13:13:13:1    3351.3521
+ 10   10 14:14:14:1    3351.3521
+ 11   11 15:15:15:1    3351.3521
+2027-01-01T10:23:28Z
+ 19:23:28 up 22 days,  6:42,  2 users,  load average: 3.96, 8.11, 7.20
+boost 1 governor performance
+processes above 10 % CPU:
+ 100 rustc
+ 100 rustc
+ 100 rustc
