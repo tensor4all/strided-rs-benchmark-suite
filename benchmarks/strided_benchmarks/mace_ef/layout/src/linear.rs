@@ -26,8 +26,8 @@ use cpueinsum::t4a_desc::gemm::{GemmBatch, GemmJob, GemmOps, Trans};
 use cpueinsum::t4a_desc::ScalarKind;
 use cpueinsum::tcontract::api::{CSpec, DType, Labels, LayoutSpec, Op, OperandSpec, Problem};
 use cpueinsum::tcontract::PlanConfig;
-use cpueinsum::{ArenaProvider, BatchPolicy, BinaryPlan, GroupedOptions, GroupedPlan};
 use cpueinsum::SliceAccumulationSource as Source;
+use cpueinsum::{ArenaProvider, BatchPolicy, BinaryPlan, GroupedOptions, GroupedPlan};
 use mace_ef::fixture::require;
 use strided_basic::Exec;
 
@@ -101,11 +101,20 @@ pub fn binary<T: Num>(
     d: (&[usize], &[isize], &[i64]),
 ) -> Result<BinaryPlan<T>> {
     let spec = |v: (&[usize], &[isize], &[i64])| {
-        LayoutSpec::new(v.0, v.1, 0).map(OperandSpec::new).map_err(text)
+        LayoutSpec::new(v.0, v.1, 0)
+            .map(OperandSpec::new)
+            .map_err(text)
     };
     let labels = Labels::new(a.2, b.2, d.2);
     let (x, y, z) = (spec(a)?, spec(b)?, spec(d)?);
-    let problem = Problem::from_labels(dtype::<T>().0, x, y, CSpec::Output(Op::Identity), z, &labels);
+    let problem = Problem::from_labels(
+        dtype::<T>().0,
+        x,
+        y,
+        CSpec::Output(Op::Identity),
+        z,
+        &labels,
+    );
     BinaryPlan::new(&problem.map_err(text)?, &PlanConfig::default()).map_err(text)
 }
 
@@ -131,17 +140,35 @@ impl<T: Num> Linear<T> {
             let (k, s) = (g.mult * c, |v: usize| v as isize);
             plans.push(match method {
                 Method::View if nodes > 0 => {
-                    let width = if form == Form::Split { g.dim * k } else { shape.width() };
+                    let width = if form == Form::Split {
+                        g.dim * k
+                    } else {
+                        shape.width()
+                    };
                     let (b, row) = match form {
                         Form::Major => (g.dim * c, c),
                         Form::Order | Form::Split => (c, k),
                     };
                     let w = ([g.mult, c, c], [s(c * c), s(c), 1], [0, 1, 2]);
-                    let m = ([g.mult, c, nodes, g.dim], [s(b), 1, s(width), s(row)], [0, 1, 3, 4]);
+                    let m = (
+                        [g.mult, c, nodes, g.dim],
+                        [s(b), 1, s(width), s(row)],
+                        [0, 1, 3, 4],
+                    );
                     let h_width = shape.groups.iter().map(|g| g.dim * c).sum::<usize>();
                     let h = ([c, nodes, g.dim], [s(g.dim), s(h_width), 1], [2, 3, 4]);
-                    let (w, m, h) = ((&w.0[..], &w.1[..], &w.2[..]), (&m.0[..], &m.1[..], &m.2[..]), (&h.0[..], &h.1[..], &h.2[..]));
-                    [Some(Pair { forward: binary(w, m, h)?, reverse: binary(w, h, m)? }), None]
+                    let (w, m, h) = (
+                        (&w.0[..], &w.1[..], &w.2[..]),
+                        (&m.0[..], &m.1[..], &m.2[..]),
+                        (&h.0[..], &h.1[..], &h.2[..]),
+                    );
+                    [
+                        Some(Pair {
+                            forward: binary(w, m, h)?,
+                            reverse: binary(w, h, m)?,
+                        }),
+                        None,
+                    ]
                 }
                 Method::Model | Method::Tile => {
                     let plan = |nodes: usize| -> Result<Option<Pair<T>>> {
@@ -152,16 +179,29 @@ impl<T: Num> Linear<T> {
                         let w = (&[c, k][..], &[1, s(c)][..], &[1i64, 0][..]);
                         let m = (&[k, rows][..], &[1, s(k)][..], &[0i64, 2][..]);
                         let h = (&[c, rows][..], &[1, s(c)][..], &[1i64, 2][..]);
-                        Ok(Some(Pair { forward: binary(w, m, h)?, reverse: binary(w, h, m)? }))
+                        Ok(Some(Pair {
+                            forward: binary(w, m, h)?,
+                            reverse: binary(w, h, m)?,
+                        }))
                     };
-                    [plan(TILE.min(nodes))?, plan(if nodes > TILE { nodes % TILE } else { 0 })?]
+                    [
+                        plan(TILE.min(nodes))?,
+                        plan(if nodes > TILE { nodes % TILE } else { 0 })?,
+                    ]
                 }
                 _ => [None, None],
             });
         }
         let dense = matches!(method, Method::Materialize | Method::Grouped);
         let grouped = dense.then(|| Self::grouped(shape, nodes)).transpose()?;
-        Ok(Self { shape: shape.clone(), form, method, nodes, plans, grouped })
+        Ok(Self {
+            shape: shape.clone(),
+            form,
+            method,
+            nodes,
+            plans,
+            grouped,
+        })
     }
 
     /// One job per degree on dense operands.
@@ -191,7 +231,11 @@ impl<T: Num> Linear<T> {
 
     /// Elements of all `W_l`, row-major and one after the other.
     pub fn weights(shape: &Shape) -> usize {
-        shape.groups.iter().map(|g| g.mult * shape.channels * shape.channels).sum()
+        shape
+            .groups
+            .iter()
+            .map(|g| g.mult * shape.channels * shape.channels)
+            .sum()
     }
 
     /// Width of a node of `h`.
@@ -254,9 +298,19 @@ impl<T: Num> Linear<T> {
                 Ok(())
             }
             Method::Materialize | Method::Grouped => {
-                grow(&mut ws.dense_h, h.len(), &mut ws.growths, &mut ws.grown_bytes);
+                grow(
+                    &mut ws.dense_h,
+                    h.len(),
+                    &mut ws.growths,
+                    &mut ws.grown_bytes,
+                );
                 let m = if self.method == Method::Materialize {
-                    grow(&mut ws.dense_m, m.len(), &mut ws.growths, &mut ws.grown_bytes);
+                    grow(
+                        &mut ws.dense_m,
+                        m.len(),
+                        &mut ws.growths,
+                        &mut ws.grown_bytes,
+                    );
                     let dense = Parts::new(&mut ws.dense_m[..m.len()]);
                     self.each_row(0..self.nodes, self.nodes, exec.reborrow(), |from, to| {
                         // SAFETY: `each_row` visits every channel row once.
@@ -282,14 +336,37 @@ impl<T: Num> Linear<T> {
             }
             Method::Model => {
                 // The other library's consumer wants the model's order.
-                grow(&mut ws.dense_h, m.len(), &mut ws.growths, &mut ws.grown_bytes);
+                grow(
+                    &mut ws.dense_h,
+                    m.len(),
+                    &mut ws.growths,
+                    &mut ws.grown_bytes,
+                );
                 let native = &mut ws.dense_h[..m.len()];
                 self.shape.unpack(self.form, m, native, exec.reborrow());
-                self.tiles_forward(native, true, w, h, add, &mut ws.dense_m, &ws.arena, exec, (&mut ws.growths, &mut ws.grown_bytes))
+                self.tiles_forward(
+                    native,
+                    true,
+                    w,
+                    h,
+                    add,
+                    &mut ws.dense_m,
+                    &ws.arena,
+                    exec,
+                    (&mut ws.growths, &mut ws.grown_bytes),
+                )
             }
-            Method::Tile => {
-                self.tiles_forward(m, false, w, h, add, &mut ws.dense_m, &ws.arena, exec, (&mut ws.growths, &mut ws.grown_bytes))
-            }
+            Method::Tile => self.tiles_forward(
+                m,
+                false,
+                w,
+                h,
+                add,
+                &mut ws.dense_m,
+                &ws.arena,
+                exec,
+                (&mut ws.growths, &mut ws.grown_bytes),
+            ),
         }
     }
 
@@ -323,7 +400,12 @@ impl<T: Num> Linear<T> {
                 Ok(())
             }
             Method::Materialize | Method::Grouped => {
-                grow(&mut ws.dense_h, bar_h.len(), &mut ws.growths, &mut ws.grown_bytes);
+                grow(
+                    &mut ws.dense_h,
+                    bar_h.len(),
+                    &mut ws.growths,
+                    &mut ws.grown_bytes,
+                );
                 let width = Self::h_width(&self.shape);
                 let dense = Parts::new(&mut ws.dense_h[..bar_h.len()]);
                 crate::pack::each_node(self.nodes, exec.reborrow(), |node| {
@@ -336,10 +418,16 @@ impl<T: Num> Linear<T> {
                 let plan = &self.grouped.as_ref().expect("prepared")[1];
                 let b = &ws.dense_h[..bar_h.len()];
                 if self.method == Method::Grouped {
-                    plan.execute_into(&mut lend(exec, &ws.arena), one, w, b, bar_m).map_err(text)?;
+                    plan.execute_into(&mut lend(exec, &ws.arena), one, w, b, bar_m)
+                        .map_err(text)?;
                     return Ok(());
                 }
-                grow(&mut ws.dense_m, bar_m.len(), &mut ws.growths, &mut ws.grown_bytes);
+                grow(
+                    &mut ws.dense_m,
+                    bar_m.len(),
+                    &mut ws.growths,
+                    &mut ws.grown_bytes,
+                );
                 let dense = &mut ws.dense_m[..bar_m.len()];
                 plan.execute_into(&mut lend(exec.reborrow(), &ws.arena), one, w, b, dense)
                     .map_err(text)?;
@@ -351,19 +439,46 @@ impl<T: Num> Linear<T> {
                 Ok(())
             }
             Method::Model => {
-                grow(&mut ws.dense_h, bar_m.len(), &mut ws.growths, &mut ws.grown_bytes);
+                grow(
+                    &mut ws.dense_h,
+                    bar_m.len(),
+                    &mut ws.growths,
+                    &mut ws.grown_bytes,
+                );
                 let native = &mut ws.dense_h[..bar_m.len()];
-                self.tiles_reverse(bar_h, w, native, true, &mut ws.dense_m, &ws.arena, exec.reborrow(), (&mut ws.growths, &mut ws.grown_bytes))?;
+                self.tiles_reverse(
+                    bar_h,
+                    w,
+                    native,
+                    true,
+                    &mut ws.dense_m,
+                    &ws.arena,
+                    exec.reborrow(),
+                    (&mut ws.growths, &mut ws.grown_bytes),
+                )?;
                 self.shape.pack(self.form, native, bar_m, exec);
                 Ok(())
             }
-            Method::Tile => self.tiles_reverse(bar_h, w, bar_m, false, &mut ws.dense_m, &ws.arena, exec, (&mut ws.growths, &mut ws.grown_bytes)),
+            Method::Tile => self.tiles_reverse(
+                bar_h,
+                w,
+                bar_m,
+                false,
+                &mut ws.dense_m,
+                &ws.arena,
+                exec,
+                (&mut ws.growths, &mut ws.grown_bytes),
+            ),
         }
     }
 
     /// First element of a degree's view of `m`.
     fn view_offset(&self, g: &crate::pack::Group) -> isize {
-        let nodes = if self.form == Form::Split { self.nodes } else { 1 };
+        let nodes = if self.form == Form::Split {
+            self.nodes
+        } else {
+            1
+        };
         (g.first * self.shape.channels * nodes) as isize
     }
 
@@ -386,7 +501,9 @@ impl<T: Num> Linear<T> {
             for b in &self.shape.blocks {
                 let g = &self.shape.groups[b.group];
                 for k in 0..b.dim {
-                    let from = self.shape.address(self.form, self.nodes, first + local, b, k);
+                    let from = self
+                        .shape
+                        .address(self.form, self.nodes, first + local, b, k);
                     f(from, self.dense_at(nodes, g, local * g.dim + k, b.slot));
                 }
             }
@@ -455,13 +572,18 @@ impl<T: Num> Linear<T> {
                 }
             }
         });
-        failed.into_inner().expect("no panic while held").map_or(Ok(()), Err)
+        failed
+            .into_inner()
+            .expect("no panic while held")
+            .map_or(Ok(()), Err)
     }
 
     /// The plan of a tile with `nodes` nodes.
     fn tile_plan(&self, degree: usize, nodes: usize) -> &Pair<T> {
         let full = nodes == TILE.min(self.nodes);
-        self.plans[degree][usize::from(!full)].as_ref().expect("prepared")
+        self.plans[degree][usize::from(!full)]
+            .as_ref()
+            .expect("prepared")
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -500,7 +622,8 @@ impl<T: Num> Linear<T> {
                 let a = (&w[w_at..w_at + k * c], 0);
                 let d = (&mut dense_h[h_at..h_at + c * rows], 0);
                 let one = T::from_f64(1.0);
-                plan.execute_slices(&mut exec, one, a, (b, 0), d).map_err(text)?;
+                plan.execute_slices(&mut exec, one, a, (b, 0), d)
+                    .map_err(text)?;
                 w_at += k * c;
                 h_at += c * rows;
             }
@@ -534,10 +657,15 @@ impl<T: Num> Linear<T> {
                 let dense = Parts::new(&mut *dense_h);
                 for local in 0..nodes {
                     let node = first + local;
-                    self.h_to_dense(&bar_h[node * width..(node + 1) * width], nodes, local, |at| {
-                        // SAFETY: one channel row at a time.
-                        unsafe { dense.part(at..at + c) }
-                    });
+                    self.h_to_dense(
+                        &bar_h[node * width..(node + 1) * width],
+                        nodes,
+                        local,
+                        |at| {
+                            // SAFETY: one channel row at a time.
+                            unsafe { dense.part(at..at + c) }
+                        },
+                    );
                 }
             }
             let direct = self.form == Form::Split && !model_order;
@@ -555,7 +683,8 @@ impl<T: Num> Linear<T> {
                 let plan = &self.tile_plan(l, nodes).reverse;
                 let a = (&w[w_at..w_at + k * c], 0);
                 let b = (&dense_h[h_at..h_at + c * rows], 0);
-                plan.execute_slices(&mut exec, T::from_f64(1.0), a, b, (d, 0)).map_err(text)?;
+                plan.execute_slices(&mut exec, T::from_f64(1.0), a, b, (d, 0))
+                    .map_err(text)?;
                 w_at += k * c;
                 h_at += c * rows;
             }

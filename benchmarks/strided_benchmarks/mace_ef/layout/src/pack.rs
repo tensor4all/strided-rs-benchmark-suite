@@ -65,12 +65,20 @@ impl Shape {
         dims.dedup();
         let (mut blocks, mut groups, mut at) = (Vec::new(), Vec::<Group>::new(), 0);
         for (base, dim) in dims {
-            require(base == at * channels && dim > 0, || format!("block at {base} leaves a gap"))?;
+            require(base == at * channels && dim > 0, || {
+                format!("block at {base} leaves a gap")
+            })?;
             match groups.last_mut() {
                 Some(g) if g.dim == dim => g.mult += 1,
                 last => {
-                    require(last.is_none_or(|g| g.dim < dim), || "blocks are not sorted".into())?;
-                    groups.push(Group { dim, mult: 1, first: at });
+                    require(last.is_none_or(|g| g.dim < dim), || {
+                        "blocks are not sorted".into()
+                    })?;
+                    groups.push(Group {
+                        dim,
+                        mult: 1,
+                        first: at,
+                    });
                 }
             }
             blocks.push(Block {
@@ -81,7 +89,12 @@ impl Shape {
             });
             at += dim;
         }
-        Ok(Self { channels, blocks, groups, segments: at })
+        Ok(Self {
+            channels,
+            blocks,
+            groups,
+            segments: at,
+        })
     }
 
     pub fn width(&self) -> usize {
@@ -112,7 +125,10 @@ impl Shape {
     /// Block/feature/component order to `form`. Writes every element.
     pub fn pack<T: Num>(&self, form: Form, native: &[T], out: &mut [T], exec: Exec<'_>) {
         let (c, width) = (self.channels, self.width());
-        assert!(native.len() == out.len() && out.len() % width == 0, "wrong buffer length");
+        assert!(
+            native.len() == out.len() && out.len() % width == 0,
+            "wrong buffer length"
+        );
         let (nodes, out) = (out.len() / width, Parts::new(out));
         each_node(nodes, exec, |node| {
             for b in &self.blocks {
@@ -129,7 +145,10 @@ impl Shape {
     /// `form` back to block/feature/component order. Writes every element.
     pub fn unpack<T: Num>(&self, form: Form, packed: &[T], out: &mut [T], exec: Exec<'_>) {
         let (c, width) = (self.channels, self.width());
-        assert!(packed.len() == out.len() && out.len() % width == 0, "wrong buffer length");
+        assert!(
+            packed.len() == out.len() && out.len() % width == 0,
+            "wrong buffer length"
+        );
         let (nodes, out) = (out.len() / width, Parts::new(out));
         each_node(nodes, exec, |node| {
             // SAFETY: one node row per call, and every node once.
@@ -137,7 +156,11 @@ impl Shape {
             for b in &self.blocks {
                 for k in 0..b.dim {
                     let at = self.address(form, nodes, node, b, k);
-                    put(&packed[at..at + c], b.dim, &mut to[b.base + k..b.base + c * b.dim]);
+                    put(
+                        &packed[at..at + c],
+                        b.dim,
+                        &mut to[b.base + k..b.base + c * b.dim],
+                    );
                 }
             }
         });
@@ -146,7 +169,9 @@ impl Shape {
 
 /// Every node once, in ranges of at least 16.
 pub(crate) fn each_node(nodes: usize, exec: Exec<'_>, f: impl Fn(usize) + Sync) {
-    exec.for_ranges(nodes, NonZeroUsize::MIN.saturating_add(15), |range| range.for_each(&f));
+    exec.for_ranges(nodes, NonZeroUsize::MIN.saturating_add(15), |range| {
+        range.for_each(&f)
+    });
 }
 
 /// `row[c] = from[c * step]`; the fixed steps let the compiler vectorize.
@@ -165,16 +190,25 @@ pub fn take<T: Copy>(from: &[T], step: usize, row: &mut [T]) {
         3 => fixed::<T, 3>(from, row),
         5 => fixed::<T, 5>(from, row),
         7 => fixed::<T, 7>(from, row),
-        _ => row.iter_mut().zip(from.iter().step_by(step)).for_each(|(t, &s)| *t = s),
+        _ => row
+            .iter_mut()
+            .zip(from.iter().step_by(step))
+            .for_each(|(t, &s)| *t = s),
     }
 }
 
 /// `to[c * step] = row[c]`.
 pub fn put<T: Copy>(row: &[T], step: usize, to: &mut [T]) {
-    to.iter_mut().step_by(step).zip(row).for_each(|(t, &s)| *t = s);
+    to.iter_mut()
+        .step_by(step)
+        .zip(row)
+        .for_each(|(t, &s)| *t = s);
 }
 
 /// `to[c * step] += row[c]`.
 pub fn put_add<T: Num>(row: &[T], step: usize, to: &mut [T]) {
-    to.iter_mut().step_by(step).zip(row).for_each(|(t, &s)| *t += s);
+    to.iter_mut()
+        .step_by(step)
+        .zip(row)
+        .for_each(|(t, &s)| *t += s);
 }

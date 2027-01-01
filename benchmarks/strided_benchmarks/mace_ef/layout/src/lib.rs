@@ -9,21 +9,28 @@
 //! * [`linear`]: the projection after the convolution, one matrix per degree;
 //! * [`moment`]: the first interaction's products with a variable edge count;
 //! * [`layer`]: convolution and projection joined, both directions;
-//! * [`force`]: real harmonics, their Jacobian and the force sum.
+//! * [`force`]: real harmonics, their Jacobian and the force sum;
+//! * [`verify`]: a case with its reference, and the comparison of every side;
+//! * [`lifecycle`]: one record and one plan followed through changing graphs.
 
 pub mod case;
 pub mod conv;
 pub mod force;
 pub mod layer;
+pub mod lifecycle;
 pub mod linear;
 pub mod moment;
 pub mod pack;
 pub mod topology;
+pub mod verify;
 
 pub use mace_ef::Result;
 
 /// The element types every library here accepts.
-pub trait Num: mace_ef::fixture::Real + strided_multilinear::SegPolyElem + cpueinsum::Scalar {}
+pub trait Num:
+    mace_ef::fixture::Real + strided_multilinear::SegPolyElem + cpueinsum::Scalar
+{
+}
 impl Num for f32 {}
 impl Num for f64 {}
 

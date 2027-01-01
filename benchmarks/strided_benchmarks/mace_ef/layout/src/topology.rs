@@ -140,11 +140,15 @@ pub fn invert(runs: &RunIndex, key: &[i32], row: &mut Vec<u32>) -> Result<()> {
         for j in run[0]..run[1] {
             let e = runs.perm().map_or(j, |p| p[j]);
             let fits = key.get(e) == Some(&(node as i32)) && row[e] == EMPTY;
-            require(fits, || format!("run row {j} does not map back to node {node}"))?;
+            require(fits, || {
+                format!("run row {j} does not map back to node {node}")
+            })?;
             row[e] = j as u32;
         }
     }
-    require(row.iter().all(|&j| j != EMPTY), || "an edge is in no run".into())
+    require(row.iter().all(|&j| j != EMPTY), || {
+        "an edge is in no run".into()
+    })
 }
 
 impl Rows {
@@ -206,14 +210,16 @@ impl Topology {
         require(nodes < i32::MAX as usize && edges < EMPTY as usize, || {
             "the graph is too large for 32-bit IDs".into()
         })?;
-        let whole = f.dst.len() == edges
-            && f.image.len() == 3 * edges
-            && f.vector.len() == 3 * edges;
+        let whole =
+            f.dst.len() == edges && f.image.len() == 3 * edges && f.vector.len() == 3 * edges;
         require(whole, || "the edge arrays have different lengths".into())?;
         let keys = &mut self.next_rows.key;
         keys.clear();
         for (e, v) in f.vector.chunks_exact(3).enumerate() {
-            let pair = f.species.get(f.src[e] as usize).zip(f.species.get(f.dst[e] as usize));
+            let pair = f
+                .species
+                .get(f.src[e] as usize)
+                .zip(f.species.get(f.dst[e] as usize));
             let (&s, &d) = pair.ok_or_else(|| format!("edge {e}: node ID out of range"))?;
             let r = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
             require(r.is_finite() && r > 0.0, || format!("edge {e}: length {r}"))?;
@@ -244,7 +250,10 @@ impl Topology {
     /// Refuse edge data that belong to another edge list.
     pub fn require_generation(&self, generation: u64) -> Result<()> {
         require(generation == self.generation, || {
-            format!("stale edge data: generation {generation}, the graph has {}", self.generation)
+            format!(
+                "stale edge data: generation {generation}, the graph has {}",
+                self.generation
+            )
         })
     }
 

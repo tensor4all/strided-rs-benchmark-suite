@@ -95,8 +95,16 @@ impl Graph {
         Self {
             src: order.iter().map(|&e| self.src[e]).collect(),
             dst: order.iter().map(|&e| self.dst[e]).collect(),
-            image: order.iter().flat_map(triple).map(|i| self.image[i]).collect(),
-            vector: order.iter().flat_map(triple).map(|i| self.vector[i]).collect(),
+            image: order
+                .iter()
+                .flat_map(triple)
+                .map(|i| self.image[i])
+                .collect(),
+            vector: order
+                .iter()
+                .flat_map(triple)
+                .map(|i| self.vector[i])
+                .collect(),
             ..self.clone()
         }
     }
@@ -179,7 +187,8 @@ impl Graph {
         for k in 0..spokes {
             let (t, z) = (k as f64 * 2.4, 1.8 * (k as f64 + 0.5) / spokes as f64 - 0.9);
             let (r, flat) = (2.0 + 3.0 * noise(7, k as u64), (1.0 - z * z).sqrt());
-            g.positions.push([r * flat * t.cos(), r * flat * t.sin(), r * z]);
+            g.positions
+                .push([r * flat * t.cos(), r * flat * t.sin(), r * z]);
         }
         g.positions.push([50.0; 3]);
         for k in 1..=spokes as u32 {

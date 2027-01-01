@@ -41,7 +41,7 @@ pub enum Slope {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Mode {
+pub(crate) enum Mode {
     Sender,
     Receiver,
     Row,
@@ -51,27 +51,56 @@ enum Mode {
 
 /// A `[batch, segments, lanes]` buffer; the batch extent comes with the call.
 #[derive(Clone, Copy, Debug)]
-struct Buffer {
-    extents: [usize; 2],
-    strides: [isize; 3],
-    offset: isize,
-    mode: Mode,
+pub(crate) struct Buffer {
+    pub extents: [usize; 2],
+    pub strides: [isize; 3],
+    pub offset: isize,
+    pub mode: Mode,
+}
+
+/// The extents and maps of one call; a map no buffer uses may be empty.
+#[derive(Clone, Copy)]
+pub(crate) struct Index<'a> {
+    pub nodes: usize,
+    pub edges: usize,
+    pub rows: usize,
+    pub src: &'a [i32],
+    pub dst: &'a [i32],
+    pub row: &'a [i32],
+}
+
+impl<'a> From<&'a Topology> for Index<'a> {
+    fn from(t: &'a Topology) -> Self {
+        Self {
+            nodes: t.nodes(),
+            edges: t.len(),
+            rows: t.first().len(),
+            src: t.src(),
+            dst: t.dst(),
+            row: t.row(),
+        }
+    }
+}
+
+thread_local! {
+    /// Plans this thread compiled: changing a graph must not add to it.
+    pub static COMPILES: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
 }
 
 /// A compiled plan with the geometry its calls need.
-struct Program<T> {
+pub(crate) struct Program<T> {
     inputs: Vec<Buffer>,
     outputs: Vec<Buffer>,
-    plan: SegPolyPlan<T>,
+    pub plan: SegPolyPlan<T>,
 }
 
 /// Operand buffers, then one segment per operand, of one term.
-type Term = ([u32; 5], [u32; 5], f64);
+pub(crate) type Term = ([u32; 5], [u32; 5], f64);
 
 impl<T: Num> Program<T> {
     /// `terms` of one operation list `arity` operands, the output last.
     /// Consecutive terms on the same buffers become one operation.
-    fn compile(
+    pub fn compile(
         inputs: Vec<Buffer>,
         outputs: Vec<Buffer>,
         terms: &[(usize, Vec<Term>)],
@@ -90,7 +119,10 @@ impl<T: Num> Program<T> {
         let dims: Vec<[usize; 3]> = all().map(|b| [1, b.extents[0], b.extents[1]]).collect();
         let layouts: Vec<Layout> = all()
             .zip(&dims)
-            .map(|(b, dims)| Layout { dims, strides: &b.strides })
+            .map(|(b, dims)| Layout {
+                dims,
+                strides: &b.strides,
+            })
             .collect();
         let (mut operations, mut paths) = (Vec::<Operation>::new(), Vec::new());
         for (arity, terms) in terms {
@@ -99,11 +131,18 @@ impl<T: Num> Program<T> {
                 let buffers = &buffers[..*arity];
                 if last != Some(buffers) {
                     let path_start = u32::try_from(paths.len()).map_err(text)?;
-                    operations.push(Operation { buffers, path_start, num_paths: 0 });
+                    operations.push(Operation {
+                        buffers,
+                        path_start,
+                        num_paths: 0,
+                    });
                     last = Some(buffers);
                 }
                 operations.last_mut().expect("pushed above").num_paths += 1;
-                paths.push(Path { segments: &segments[..*arity], coefficient: *coefficient });
+                paths.push(Path {
+                    segments: &segments[..*arity],
+                    coefficient: *coefficient,
+                });
             }
         }
         let spec = Spec {
@@ -114,15 +153,19 @@ impl<T: Num> Program<T> {
         };
         let (a, b) = layouts.split_at(inputs.len());
         let plan = SegPolyPlan::compile(&spec, a, b).map_err(text)?;
-        Ok(Self { inputs, outputs, plan })
+        COMPILES.set(COMPILES.get() + 1);
+        Ok(Self {
+            inputs,
+            outputs,
+            plan,
+        })
     }
 
     /// Run on a graph without allocating; `add` keeps the old output.
     #[allow(clippy::too_many_arguments)]
-    fn run(
+    pub fn run(
         &self,
-        t: &Topology,
-        rows: usize,
+        t: Index<'_>,
         runs: Option<&RunIndex>,
         inputs: &[&[T]],
         outputs: ArrayVec<&mut [T], MAX_OUTPUTS>,
@@ -131,23 +174,24 @@ impl<T: Num> Program<T> {
         exec: Exec<'_>,
     ) -> Result<()> {
         let batch = |mode| match mode {
-            Mode::Sender | Mode::Receiver | Mode::Scatter => t.nodes(),
-            Mode::Row => rows,
-            Mode::Edge => t.len(),
+            Mode::Sender | Mode::Receiver | Mode::Scatter => t.nodes,
+            Mode::Row => t.rows,
+            Mode::Edge => t.edges,
         };
         let dims = |b: &Buffer| [batch(b.mode), b.extents[0], b.extents[1]];
         let index = |b: &Buffer| {
             [match b.mode {
-                Mode::Sender => IndexMode::Gather(t.src()),
-                Mode::Receiver => IndexMode::Gather(t.dst()),
-                Mode::Row => IndexMode::Gather(t.row()),
+                Mode::Sender => IndexMode::Gather(t.src),
+                Mode::Receiver => IndexMode::Gather(t.dst),
+                Mode::Row => IndexMode::Gather(t.row),
                 Mode::Edge => IndexMode::Batched,
                 Mode::Scatter => IndexMode::Scatter(TopologySlot(0)),
             }]
         };
-        require(inputs.len() == self.inputs.len() && outputs.len() == self.outputs.len(), || {
-            "wrong number of buffers".into()
-        })?;
+        require(
+            inputs.len() == self.inputs.len() && outputs.len() == self.outputs.len(),
+            || "wrong number of buffers".into(),
+        )?;
         let in_dims: ArrayVec<_, MAX_INPUTS> = self.inputs.iter().map(dims).collect();
         let out_dims: ArrayVec<_, MAX_OUTPUTS> = self.outputs.iter().map(dims).collect();
         const ALL: usize = MAX_INPUTS + MAX_OUTPUTS;
@@ -164,9 +208,11 @@ impl<T: Num> Program<T> {
         }
         let runs: ArrayVec<&RunIndex, 1> = runs.into_iter().collect();
         if add {
-            self.plan.execute_acc(&mut z, &a, &indexes, &runs, scratch, exec)
+            self.plan
+                .execute_acc(&mut z, &a, &indexes, &runs, scratch, exec)
         } else {
-            self.plan.execute_into(&mut z, &a, &indexes, &runs, scratch, exec)
+            self.plan
+                .execute_into(&mut z, &a, &indexes, &runs, scratch, exec)
         }
         .map_err(text)
     }
@@ -241,8 +287,12 @@ impl<T: Num> Conv<T> {
         slope: Slope,
     ) -> Result<Self> {
         let (shape, c) = (Shape::new(paths, channels)?, channels);
-        let model = paths.iter().all(|p| (p.x_base, p.x_dim) == (0, 1) || (p.x_base, p.x_dim) == (c, 3));
-        require(model, || "the sender features are not C scalars and C vectors".into())?;
+        let model = paths
+            .iter()
+            .all(|p| (p.x_base, p.x_dim) == (0, 1) || (p.x_base, p.x_dim) == (c, 3));
+        require(model, || {
+            "the sender features are not C scalars and C vectors".into()
+        })?;
         let lane = c as isize;
         let node = 4 * lane;
         let buffer = |segments, lanes, strides, offset, mode| Buffer {
@@ -260,15 +310,33 @@ impl<T: Num> Conv<T> {
         };
         let m_all = |mode| match form {
             Form::Major | Form::Order => {
-                vec![buffer(shape.segments, c, [shape.width() as isize, lane, 1], 0, mode)]
+                vec![buffer(
+                    shape.segments,
+                    c,
+                    [shape.width() as isize, lane, 1],
+                    0,
+                    mode,
+                )]
             }
             Form::Split => shape
                 .groups
                 .iter()
-                .map(|g| buffer(g.dim * g.mult, c, [(g.dim * g.mult * c) as isize, lane, 1], 0, mode))
+                .map(|g| {
+                    buffer(
+                        g.dim * g.mult,
+                        c,
+                        [(g.dim * g.mult * c) as isize, lane, 1],
+                        0,
+                        mode,
+                    )
+                })
                 .collect(),
         };
-        let weights = paths.iter().map(|p| p.w_base / c).max().map_or(0, |k| k + 1);
+        let weights = paths
+            .iter()
+            .map(|p| p.w_base / c)
+            .max()
+            .map_or(0, |k| k + 1);
         let w = buffer(weights, c, [(weights * c) as isize, lane, 1], 0, Mode::Row);
         let y = buffer(16, 1, [16, 1, 1], 0, Mode::Edge);
 
@@ -276,13 +344,21 @@ impl<T: Num> Conv<T> {
         // sorted so that an operation is one range.
         let mut all = Vec::new();
         for p in paths {
-            let b = shape.blocks.iter().find(|b| b.base == p.out_base).expect("from the paths");
+            let b = shape
+                .blocks
+                .iter()
+                .find(|b| b.base == p.out_base)
+                .expect("from the paths");
             for &(i, j, k, v) in &p.cg {
                 let x_at = match x {
                     XForm::View => (u32::from(p.x_dim == 3), i as u32),
                     XForm::Packed => (0, (p.x_base / c + i) as u32),
                 };
-                let group = if form == Form::Split { b.group as u32 } else { 0 };
+                let group = if form == Form::Split {
+                    b.group as u32
+                } else {
+                    0
+                };
                 let m_at = (group, shape.segment(form, b, k) as u32);
                 let (j, k) = ((p.y_base + j) as u32, (p.w_base / c) as u32);
                 all.push((x_at, m_at, j, k, v * p.path_weight));
@@ -320,20 +396,31 @@ impl<T: Num> Conv<T> {
         };
         outputs.push(y);
         outputs.push(match slope {
-            Slope::Weights => Buffer { mode: Mode::Edge, ..w },
+            Slope::Weights => Buffer {
+                mode: Mode::Edge,
+                ..w
+            },
             Slope::Distance => buffer(1, 1, [1, 1, 1], 0, Mode::Edge),
         });
         let bar_x = terms(&|&(x, m, j, k, v): &Entry| {
             ([0, first + m.0, 1, out + x.0, 0], [j, m.1, k, x.1, 0], v)
         });
         let bar_y = terms(&|&(x, m, j, k, v): &Entry| {
-            ([first + m.0, 2 + x.0, 1, out + nx, 0], [m.1, x.1, k, j, 0], v)
+            (
+                [first + m.0, 2 + x.0, 1, out + nx, 0],
+                [m.1, x.1, k, j, 0],
+                v,
+            )
         });
         let last = match slope {
             Slope::Weights => (
                 4,
                 terms(&|&(x, m, j, k, v): &Entry| {
-                    ([0, first + m.0, 2 + x.0, out + nx + 1, 0], [j, m.1, x.1, k, 0], v)
+                    (
+                        [0, first + m.0, 2 + x.0, out + nx + 1, 0],
+                        [j, m.1, x.1, k, 0],
+                        v,
+                    )
                 }),
             ),
             Slope::Distance => (
@@ -345,13 +432,25 @@ impl<T: Num> Conv<T> {
             ),
         };
         let reverse = Program::compile(inputs, outputs, &[(4, bar_x), (4, bar_y), last])?;
-        Ok(Self { shape, form, x, slope, w_width: weights * c, forward, reverse })
+        Ok(Self {
+            shape,
+            form,
+            x,
+            slope,
+            w_width: weights * c,
+            forward,
+            reverse,
+        })
     }
 
     /// Elements of temporaries a graph needs at this worker budget.
     fn reserve(&self, t: &Topology, reverse: bool, budget: usize, ws: &mut Workspace<T>) {
         let (nodes, c) = (t.nodes(), self.shape.channels);
-        let program = if reverse { &self.reverse } else { &self.forward };
+        let program = if reverse {
+            &self.reverse
+        } else {
+            &self.forward
+        };
         let mut want = [program.plan.scratch_len(budget, t.len()), 0, 0, 0];
         if self.x == XForm::Packed {
             want[1] = 4 * c * nodes;
@@ -363,8 +462,9 @@ impl<T: Num> Conv<T> {
             }
         }
         let (n, b) = (&mut ws.growths, &mut ws.grown_bytes);
-        for (v, len) in
-            [&mut ws.scratch, &mut ws.x, &mut ws.bar_x, &mut ws.bar_w].into_iter().zip(want)
+        for (v, len) in [&mut ws.scratch, &mut ws.x, &mut ws.bar_x, &mut ws.bar_w]
+            .into_iter()
+            .zip(want)
         {
             grow(v, len, n, b);
         }
@@ -391,14 +491,17 @@ impl<T: Num> Conv<T> {
         mut exec: Exec<'_>,
     ) -> Result<()> {
         self.check(t, f)?;
-        require(m.len() == t.nodes() * self.shape.width(), || "wrong length of m".into())?;
+        require(m.len() == t.nodes() * self.shape.width(), || {
+            "wrong length of m".into()
+        })?;
         self.reserve(t, false, exec.budget().get(), ws);
         let mut inputs = ArrayVec::<&[T], MAX_INPUTS>::new();
         inputs.extend([f.y, f.w]);
         self.x_inputs(f.x, &mut ws.x, &mut inputs, exec.reborrow());
         let outputs = self.m_parts(m, t.nodes());
-        let (rows, runs) = (t.first().len(), Some(t.receivers()));
-        self.forward.run(t, rows, runs, &inputs, outputs, add, &mut ws.scratch, exec)
+        let runs = Some(t.receivers());
+        self.forward
+            .run(t.into(), runs, &inputs, outputs, add, &mut ws.scratch, exec)
     }
 
     /// Overwrites every cotangent.
@@ -423,7 +526,12 @@ impl<T: Num> Conv<T> {
         inputs.extend([f.y, f.w]);
         self.x_inputs(f.x, &mut ws.x, &mut inputs, exec.reborrow());
         let mut at = 0;
-        for b in self.reverse.inputs.iter().filter(|b| b.mode == Mode::Receiver) {
+        for b in self
+            .reverse
+            .inputs
+            .iter()
+            .filter(|b| b.mode == Mode::Receiver)
+        {
             let len = nodes * b.strides[0] as usize;
             inputs.push(&bar_m[at..at + len]);
             at += len;
@@ -437,7 +545,7 @@ impl<T: Num> Conv<T> {
             outputs.push(bar_x);
         }
         outputs.push(out.bar_y);
-        let (rows, runs) = (t.first().len(), Some(t.senders()));
+        let runs = Some(t.senders());
         match self.slope {
             Slope::Distance => {
                 inputs.push(f.w_slope);
@@ -446,9 +554,24 @@ impl<T: Num> Conv<T> {
             Slope::Weights => outputs.push(&mut ws.bar_w[..edges * self.w_width]),
         }
         let scratch = &mut ws.scratch;
-        self.reverse.run(t, rows, runs, &inputs, outputs, false, scratch, exec.reborrow())?;
+        self.reverse.run(
+            t.into(),
+            runs,
+            &inputs,
+            outputs,
+            false,
+            scratch,
+            exec.reborrow(),
+        )?;
         if self.slope == Slope::Weights {
-            dot_rows(&ws.bar_w, f.w_slope, self.w_width, t.row(), out.bar_r, exec.reborrow());
+            dot_rows(
+                &ws.bar_w,
+                f.w_slope,
+                self.w_width,
+                t.row(),
+                out.bar_r,
+                exec.reborrow(),
+            );
         }
         self.unpack_x(&ws.bar_x[..4 * c * nodes], out.bar_x, exec);
         Ok(())
