@@ -1,0 +1,16 @@
+{"mode": "topology", "name": "mixed", "dtype": "f32", "threads": 1, "samples": 51, "other_load": 0.0421}
+{"mode": "layer", "name": "silicon128", "dtype": "f32", "threads": 1, "side": "tile+x", "other_load": 0.4992}
+{"mode": "moment", "name": "d=0", "dtype": "f32", "threads": 1, "side": "perjob", "samples": 101, "other_load": 1.6838}
+{"mode": "moment", "name": "d=16", "dtype": "f32", "threads": 1, "side": "runs", "samples": 101, "other_load": 0.0867}
+{"mode": "moment", "name": "d=31", "dtype": "f32", "threads": 1, "side": "padded", "samples": 101, "other_load": 0.06}
+{"mode": "moment", "name": "d=46", "dtype": "f32", "threads": 1, "side": "fused", "samples": 101, "other_load": 0.0968}
+{"mode": "moment", "name": "d=65", "dtype": "f32", "threads": 1, "side": "tile", "samples": 101, "other_load": 0.1314}
+{"mode": "moment", "name": "silicon128", "dtype": "f32", "threads": 1, "samples": 101, "side": "tile", "other_load": 0.0567}
+{"mode": "pack", "name": "silicon128", "dtype": "f32", "threads": 4, "samples": 51, "other_load": 0.0434}
+{"mode": "moment", "name": "d=1", "dtype": "f32", "threads": 4, "side": "tile", "samples": 101, "other_load": 0.0596}
+{"mode": "moment", "name": "silicon128", "dtype": "f32", "threads": 4, "samples": 101, "side": "tile", "other_load": 0.0483}
+{"mode": "moment", "name": "silicon128", "dtype": "f32", "threads": 4, "samples": 101, "side": "tile", "other_load": 0.0646}
+{"mode": "moment", "name": "silicon128", "dtype": "f32", "threads": 4, "samples": 101, "side": "tile", "other_load": 0.0708}
+{"mode": "moment", "name": "mixed", "dtype": "f32", "threads": 4, "samples": 101, "side": "tile", "other_load": 0.0483}
+{"mode": "moment", "name": "mixed", "dtype": "f32", "threads": 4, "samples": 101, "side": "tile", "other_load": 0.096}
+{"mode": "moment", "name": "mixed", "dtype": "f32", "threads": 4, "samples": 101, "side": "tile", "other_load": 0.0972}
