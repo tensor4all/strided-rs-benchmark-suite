@@ -1,0 +1,14 @@
++ sbatch --test-only --parsable --partition=perf --exclusive --nodes=1 --ntasks=1 --cpus-per-task=16 --mem=29000M --job-name=B-p450.1-build --time=00:15:00 --nice=21500 job.sbatch build
+rc=0
+sbatch: Job 10925 to start at 2027-01-02T09:35:46 using 16 processors on nodes EVO-X2 in partition perf
+
+
++ sbatch --test-only --parsable --partition=perf --exclusive --nodes=1 --ntasks=1 --cpus-per-task=16 --mem=29000M --job-name=B-p450.1-cells1t --time=00:15:00 --nice=21500 job.sbatch cells 1
+rc=0
+sbatch: Job 10926 to start at 2027-01-02T09:35:46 using 16 processors on nodes EVO-X2 in partition perf
+
+
++ sbatch --test-only --parsable --partition=perf --exclusive --nodes=1 --ntasks=1 --cpus-per-task=16 --mem=29000M --job-name=B-p450.1-cells8t --time=00:15:00 --nice=21500 job.sbatch cells 8
+rc=0
+sbatch: Job 10927 to start at 2027-01-02T09:35:46 using 16 processors on nodes EVO-X2 in partition perf
+
