@@ -125,4 +125,82 @@ packing inside its `layer:` stages.
 
 ## Results
 
-<!-- RESULTS -->
+Records and the full tables: [`results/x86-hx470-1929f8ab`](results/x86-hx470-1929f8ab/summary.md),
+with the plan, hashes and machine state stored before the first cell
+(`plan.txt`). Host: AMD Ryzen AI 9 HX 470, Linux, pinned to CPU 4 (1T) and CPUs
+4–7 (4T) inside one shared L3, rustc 1.99.0, llmlip `1929f8ab`. No `strided-rs`
+code was linked, so there is no `strided-rs` hash.
+
+**These numbers are diagnostic.** Boost was on and other jobs used the host. The
+anchor drifted 0.8 %. Three stages in which the only worker got less than 0.95
+CPU are marked † in the tables and must not be used.
+
+### Accuracy
+
+| check | result |
+| --- | --- |
+| EF f64 against PyTorch f64, 1T and 4T | 58 of 58 frames pass; worst energy error 1.3e-11 eV, worst force error 4.0e-14 eV/Å |
+| EF f32 against f64, 1T and 4T | 58 of 58 frames pass; worst energy error 1.0e-4 eV (1024 atoms, limit 1.0e-3), worst force error 5.9e-6 eV/Å |
+| directed edges | 5,888 and 47,104, as required |
+| production layer kernels against the capture | 48 of 48 bit-identical |
+| scalar replay and split `bar_w` + dot against the capture | 160 of 160 pass; at most 9e-5 (f64) and 4.4e-2 (f32) of the limit |
+| capture patch against a clean archive | same energy and force bits and the same dispatch trace at f32/f64, 1T/4T |
+
+The frames are water, benzene and Si with 32, 128 and 1024 atoms, and the 12
+moved frames of benzene and Si32.
+
+### Full EF call, llmlip alone, f32, direct radial
+
+Median ms per call:
+
+| case | 128 atoms 1T | 128 atoms 4T | 1024 atoms 1T | 1024 atoms 4T |
+| --- | --- | --- | --- | --- |
+| unchanged coordinates | 520.8 | 341.1 | 4213.0 | 2694.3 |
+| unchanged, input prepared outside the timing | 424.1 | 272.4 | 4186.7 | 2732.7 |
+| 12 moved frames | 521.0 | 360.0 | 4224.7 | 2844.1 |
+| neighbor list alone | 2.6 | 2.5 | 33.8 | 34.0 |
+| effective workers, unchanged coordinates | 1.00 | 1.52 | 1.00 | 1.55 |
+| peak live MiB, unchanged coordinates | 108.6 | 68.3 | 868.7 | 546.2 |
+
+Four workers keep only about 1.5 CPUs busy on this route. In 12 alternating
+process pairs of llmlip against itself at 128 atoms the median ratio was 1.004
+[0.999, 1.005] at 1T and 1.000 [0.997, 1.002] at 4T. A candidate has to differ
+by more than that.
+
+### Second interaction, f32, 1T
+
+| stage, ms | llmlip, 128 | scalar, 128 | llmlip, 1024 | scalar, 1024 |
+| --- | --- | --- | --- | --- |
+| layer: forward | 34.8 | 12.0 | 336.6 | 106.9 |
+| layer: reverse, split + dot | 47.7 | 61.4 | 447.6 | 587.9 |
+| layer: reverse, fused | not available at 1T | 61.4 | not available at 1T | 513.0 |
+
+Scalar replay / llmlip over 12 alternating process pairs at 128 atoms, with the
+95 % bootstrap interval:
+
+| stage | ratio |
+| --- | --- |
+| layer: forward | 0.337 [0.336, 0.338] |
+| layer: reverse, split + dot | 1.290 [1.284, 1.294] |
+| inner: forward | 0.329 [0.328, 0.331] |
+| inner: reverse with `bar_w` | 1.298 [1.295, 1.302] |
+
+How to read this:
+
+- The plain scalar loop is three times faster than llmlip's portable forward on
+  x86, and slower in the f32 reverse. This baseline is not llmlip's optimized
+  Apple code, so neither ratio carries over to Apple Silicon.
+- The two `layer:` stages of llmlip add up to 16 % (128 atoms) and 19 % (1024
+  atoms) of its full call at 1T. No full-call gain follows from a layer ratio,
+  and none is claimed.
+- Do not compare the 4T `production branch` of the reverse with `split`: it also
+  pulls the adjoint back through the last radial matrix, work that `split`
+  leaves to the radial reverse outside these stages.
+
+### Not covered
+
+- any `strided-rs` candidate; the scalar replay has one worker, so there is no
+  paired 4T layer row;
+- Apple Silicon, the packed kernels and the sender-owned reverse;
+- the interpolated radial path (unavailable in this build);
+- a moved-frame comparison with the rebuild schedule of #90 (unmatched).

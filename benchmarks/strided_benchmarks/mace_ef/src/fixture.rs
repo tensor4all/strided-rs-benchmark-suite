@@ -89,7 +89,7 @@ mod exact {
         raw.get().parse().map_err(E::custom)
     }
     pub fn number<'de, D: Deserializer<'de>>(d: D) -> Result<f64, D::Error> {
-        parse(&*Box::<RawValue>::deserialize(d)?)
+        parse(&Box::<RawValue>::deserialize(d)?)
     }
     pub fn optional<'de, D: Deserializer<'de>>(d: D) -> Result<Option<f64>, D::Error> {
         let raw = Option::<Box<RawValue>>::deserialize(d)?;

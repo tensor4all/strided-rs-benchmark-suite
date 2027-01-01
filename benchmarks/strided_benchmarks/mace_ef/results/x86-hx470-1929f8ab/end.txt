@@ -1,0 +1,4 @@
+2027-01-01T10:40:03Z
+ 19:40:03 up 22 days,  6:58,  3 users,  load average: 1.88, 3.85, 5.16
+boost 1 governor performance
+processes above 10 % CPU:

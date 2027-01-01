@@ -34,7 +34,8 @@ state() {
   if [ -r /sys/devices/system/cpu/cpufreq/boost ]; then
     echo "boost $(cat /sys/devices/system/cpu/cpufreq/boost) governor $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor)"
   fi
-  ps -eo pcpu,comm --sort=-pcpu 2>/dev/null | head -6 || true
+  echo "processes above 10 % CPU:"
+  ps -eo pcpu,comm 2>/dev/null | awk 'NR > 1 && $1 > 10' | sort -rn || true
 }
 hash() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
 

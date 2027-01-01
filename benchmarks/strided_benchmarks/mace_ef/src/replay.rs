@@ -16,9 +16,12 @@
 
 use crate::fixture::{CouplingPath, Fixture, Real};
 
+/// `(i, j, k, coefficient)`, with the path factor multiplied in.
+type Entry<T> = (usize, usize, usize, T);
+
 /// The coefficients and the distinct segments to convert.
 pub struct Plan<T> {
-    paths: Vec<(CouplingPath, Vec<(usize, usize, usize, T)>)>,
+    paths: Vec<(CouplingPath, Vec<Entry<T>>)>,
     x_segments: Vec<(usize, usize)>,
     out_segments: Vec<(usize, usize)>,
     channels: usize,
