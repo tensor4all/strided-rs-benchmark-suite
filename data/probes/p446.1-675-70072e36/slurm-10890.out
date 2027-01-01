@@ -1,0 +1,163 @@
+=== p446.1-675-70072e36 cells threads=1 job=10890 host=EVO-X2 rehearsal=0 ===
+2027-01-02T02:06:40+09:00
+before=bfd4f4421c8212a2e14bd40154015401ac4afd71 after=70072e3654cf5ea117228ce078217a1c2d112c7b
+pin_cpus=0 watch_cpus=0-7 observer_pin=8-15 rounds=15 repeat=1 cells_filter=arity-3/gate-1x1x128/f64,arity-1/gate-4x4x128/f64,arity-2/gate-4x4x128/f64,arity-3/gate-4x4x128/f64,arity-3/gate-32x32x128/f64
+date=2027-01-02T02:06:40+09:00
+host=EVO-X2
+nproc_all=16
+job_id=10890
+mode=cells
+Cpus_allowed_list=0-15
+BENCHMARK_IDLE_WINDOW_SECONDS=3
+BENCHMARK_IDLE_MAX_BUSY=0.05
+CARGO_BUILD_JOBS=8
+RAYON_NUM_THREADS=UNSET
+OMP_NUM_THREADS=UNSET
+OPENBLAS_NUM_THREADS=UNSET
+MKL_NUM_THREADS=UNSET
+BLIS_NUM_THREADS=UNSET
+NUMEXPR_NUM_THREADS=UNSET
+VECLIB_MAXIMUM_THREADS=UNSET
+STRIDED_NUM_THREADS=UNSET
+THREADTEAM_NUM_THREADS=UNSET
+power_check(pre): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+pid 3262682's current affinity list: 0-15
+pid 3262682's new affinity list: 8-15
+driver mode=cells cells=5 rounds=15 threads=1 cpus=0 watch=0-7 observer=8-15 idle_window=3.0s idle_max_busy=0.05 thread_env=RAYON_NUM_THREADS=UNSET,OMP_NUM_THREADS=UNSET,OPENBLAS_NUM_THREADS=UNSET,MKL_NUM_THREADS=UNSET,BLIS_NUM_THREADS=UNSET,NUMEXPR_NUM_THREADS=UNSET,VECLIB_MAXIMUM_THREADS=UNSET,STRIDED_NUM_THREADS=UNSET,THREADTEAM_NUM_THREADS=UNSET
+2027-01-02T02:06:43.159811+09:00 idle_gate(round=1 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=1 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:06:46.928144+09:00 idle_gate(round=1 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=1 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:06:50.695596+09:00 idle_gate(round=1 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=1 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:06:54.462054+09:00 idle_gate(round=1 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=1 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:06:58.229582+09:00 idle_gate(round=2 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=2 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:07:01.996855+09:00 idle_gate(round=2 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=2 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:07:05.763934+09:00 idle_gate(round=2 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=2 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:07:09.530961+09:00 idle_gate(round=2 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=2 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:07:13.298821+09:00 idle_gate(round=3 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=3 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:07:17.067999+09:00 idle_gate(round=3 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=3 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:07:20.834102+09:00 idle_gate(round=3 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=3 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:07:24.599786+09:00 idle_gate(round=3 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.34% limit=5.00% window=3.0s
+launch round=3 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:07:28.367402+09:00 idle_gate(round=4 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=4 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:07:32.134452+09:00 idle_gate(round=4 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=4 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:07:35.901692+09:00 idle_gate(round=4 pos=B tag=after attempt=1) worst_cpu=5 worst_busy_pct=1.00% limit=5.00% window=3.0s
+launch round=4 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:07:39.667843+09:00 idle_gate(round=4 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=4 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:07:43.433045+09:00 idle_gate(round=5 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=5 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:07:47.200831+09:00 idle_gate(round=5 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=5 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:07:50.968556+09:00 idle_gate(round=5 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=5 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:07:54.733879+09:00 idle_gate(round=5 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=5 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:07:58.502072+09:00 idle_gate(round=6 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=6 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:08:02.267958+09:00 idle_gate(round=6 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=6 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:08:06.035035+09:00 idle_gate(round=6 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=6 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:08:09.801510+09:00 idle_gate(round=6 pos=A tag=before attempt=1) worst_cpu=5 worst_busy_pct=1.00% limit=5.00% window=3.0s
+launch round=6 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:08:13.566379+09:00 idle_gate(round=7 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=7 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:08:17.332181+09:00 idle_gate(round=7 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=7 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:08:21.098724+09:00 idle_gate(round=7 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=7 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:08:24.864667+09:00 idle_gate(round=7 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=7 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:08:28.629259+09:00 idle_gate(round=8 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=8 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:08:32.397314+09:00 idle_gate(round=8 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=8 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:08:36.164578+09:00 idle_gate(round=8 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=8 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:08:39.929492+09:00 idle_gate(round=8 pos=A tag=before attempt=1) worst_cpu=5 worst_busy_pct=1.00% limit=5.00% window=3.0s
+launch round=8 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:08:43.697901+09:00 idle_gate(round=9 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=9 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:08:47.461481+09:00 idle_gate(round=9 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=9 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:08:51.228840+09:00 idle_gate(round=9 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=9 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:08:54.994107+09:00 idle_gate(round=9 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=9 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:08:58.760076+09:00 idle_gate(round=10 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=10 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:09:02.529638+09:00 idle_gate(round=10 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=10 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:09:06.297203+09:00 idle_gate(round=10 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=10 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:09:10.063789+09:00 idle_gate(round=10 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=10 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:09:13.829847+09:00 idle_gate(round=11 pos=A tag=before attempt=1) worst_cpu=5 worst_busy_pct=1.00% limit=5.00% window=3.0s
+launch round=11 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:09:17.596867+09:00 idle_gate(round=11 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=11 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:09:21.364428+09:00 idle_gate(round=11 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=11 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:09:25.129398+09:00 idle_gate(round=11 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=11 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:09:28.895878+09:00 idle_gate(round=12 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=12 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:09:32.662548+09:00 idle_gate(round=12 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.33% limit=5.00% window=3.0s
+launch round=12 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:09:36.427144+09:00 idle_gate(round=12 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=12 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:09:40.194003+09:00 idle_gate(round=12 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=12 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:09:43.962146+09:00 idle_gate(round=13 pos=A tag=before attempt=1) worst_cpu=5 worst_busy_pct=1.33% limit=5.00% window=3.0s
+launch round=13 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:09:47.727124+09:00 idle_gate(round=13 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=13 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:09:51.494149+09:00 idle_gate(round=13 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=13 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:09:55.260169+09:00 idle_gate(round=13 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=13 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:09:59.024255+09:00 idle_gate(round=14 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=14 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:10:02.791302+09:00 idle_gate(round=14 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=14 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:10:06.558629+09:00 idle_gate(round=14 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=14 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:10:10.324577+09:00 idle_gate(round=14 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=14 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:10:14.089807+09:00 idle_gate(round=15 pos=A tag=before attempt=1) worst_cpu=3 worst_busy_pct=0.33% limit=5.00% window=3.0s
+launch round=15 pos=A tag=before link=base cells=5 rc=0
+2027-01-02T02:10:17.854586+09:00 idle_gate(round=15 pos=B tag=after attempt=1) worst_cpu=5 worst_busy_pct=1.00% limit=5.00% window=3.0s
+launch round=15 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:10:21.622119+09:00 idle_gate(round=15 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=15 pos=B tag=after link=head cells=5 rc=0
+2027-01-02T02:10:25.389834+09:00 idle_gate(round=15 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=15 pos=A tag=before link=base cells=5 rc=0
+bitwise: 5 cells, hash mismatches=[]
+DRIVER_OK mode=cells threads=1 cells=5 launches=60
+power_check(post): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+part	threads	cell	route	baseline_tag	baseline_median_ns	after_median_ns	ratio	delta_pct	over_1.01	over_1.03	n_before	n_after	p5_before_ns	p95_before_ns	p5_after_ns	p95_after_ns	ratio_p5	ratio_p95	hash_within_before	hash_within_after	hash_match	mhz_median_before	mhz_p5_before	mhz_p95_before	mhz_median_after	mhz_p5_after	mhz_p95_after
+ab	1	arity-3/gate-1x1x128/f64	gate: packed kernel both	before	13776.817	13851.868	1.0054	+0.54	no	no	30	30	13551.930	14064.828	13583.530	14131.674	0.9658	1.0428	yes	yes	yes	2980.849	2976.610	2983.524	2981.838	2977.242	2983.833
+ab	1	arity-1/gate-4x4x128/f64	gate: packed kernel both	before	17401.443	17737.334	1.0193	+1.93	yes	no	30	30	16658.236	18122.758	17253.318	18693.077	0.9520	1.1222	yes	yes	yes	2981.206	2978.647	2982.789	2980.993	2979.258	2982.493
+ab	1	arity-2/gate-4x4x128/f64	gate: packed kernel both	before	27892.228	29152.737	1.0452	+4.52	yes	yes	30	30	27423.301	28329.457	28651.534	29953.080	1.0114	1.0922	yes	yes	yes	2981.562	2980.278	2982.702	2980.891	2979.632	2982.049
+ab	1	arity-3/gate-4x4x128/f64	gate: packed kernel both	before	40071.330	41939.642	1.0466	+4.66	yes	yes	30	30	39693.157	40948.061	41508.931	42799.286	1.0137	1.0783	yes	yes	yes	2980.958	2979.413	2982.025	2980.280	2979.097	2981.788
+ab	1	arity-3/gate-32x32x128/f64	gate: packed kernel both	before	294740.882	299165.279	1.0150	+1.50	yes	no	30	30	291560.444	301516.100	295988.206	311951.807	0.9817	1.0699	yes	yes	yes	2980.167	2978.403	2981.440	2979.471	2978.081	2980.809
+cell	before_hash	after_hash	hash_match	before_hashes_unique	after_hashes_unique
+arity-3/gate-1x1x128/f64	271c43dcbd8b720e	271c43dcbd8b720e	yes	1	1
+arity-1/gate-4x4x128/f64	d9c81dfeceec256e	d9c81dfeceec256e	yes	1	1
+arity-2/gate-4x4x128/f64	a1a351fea24cac21	a1a351fea24cac21	yes	1	1
+arity-3/gate-4x4x128/f64	d037cc19e2ad1ba7	d037cc19e2ad1ba7	yes	1	1
+arity-3/gate-32x32x128/f64	87323418bd022876	87323418bd022876	yes	1	1
+freq_check: min_mhz=2964.600 floor=2850.0 (recorded, not a refusal)
+THREADS_OK threads=1 job=10890

@@ -1,0 +1,75 @@
+=== p446.1-675-70072e36 cells threads=1 job=10888 host=EVO-X2 rehearsal=0 ===
+2027-01-02T02:00:40+09:00
+before=bfd4f4421c8212a2e14bd40154015401ac4afd71 after=70072e3654cf5ea117228ce078217a1c2d112c7b
+pin_cpus=0 watch_cpus=0-7 observer_pin=8-15 rounds=3 repeat=0 cells_filter=arity-1/gate-1x1x128/f64,arity-2/gate-1x1x128/f64,arity-3/gate-1x1x128/f64,arity-1/gate-4x4x128/f64,arity-2/gate-4x4x128/f64,arity-3/gate-4x4x128/f64,arity-3/gate-1x64x8/f64,arity-3/gate-1x256x8/f64,arity-3/gate-32x32x128/f64
+date=2027-01-02T02:00:40+09:00
+host=EVO-X2
+nproc_all=16
+job_id=10888
+mode=cells
+Cpus_allowed_list=0-15
+BENCHMARK_IDLE_WINDOW_SECONDS=3
+BENCHMARK_IDLE_MAX_BUSY=0.05
+CARGO_BUILD_JOBS=8
+RAYON_NUM_THREADS=UNSET
+OMP_NUM_THREADS=UNSET
+OPENBLAS_NUM_THREADS=UNSET
+MKL_NUM_THREADS=UNSET
+BLIS_NUM_THREADS=UNSET
+NUMEXPR_NUM_THREADS=UNSET
+VECLIB_MAXIMUM_THREADS=UNSET
+STRIDED_NUM_THREADS=UNSET
+THREADTEAM_NUM_THREADS=UNSET
+power_check(pre): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+pid 3261459's current affinity list: 0-15
+pid 3261459's new affinity list: 8-15
+driver mode=cells cells=9 rounds=3 threads=1 cpus=0 watch=0-7 observer=8-15 idle_window=3.0s idle_max_busy=0.05 thread_env=RAYON_NUM_THREADS=UNSET,OMP_NUM_THREADS=UNSET,OPENBLAS_NUM_THREADS=UNSET,MKL_NUM_THREADS=UNSET,BLIS_NUM_THREADS=UNSET,NUMEXPR_NUM_THREADS=UNSET,VECLIB_MAXIMUM_THREADS=UNSET,STRIDED_NUM_THREADS=UNSET,THREADTEAM_NUM_THREADS=UNSET
+2027-01-02T02:00:43.164536+09:00 idle_gate(round=1 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=1 pos=A tag=before link=base cells=9 rc=0
+2027-01-02T02:00:47.534986+09:00 idle_gate(round=1 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=1 pos=B tag=after link=head cells=9 rc=0
+2027-01-02T02:00:51.904057+09:00 idle_gate(round=1 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=1 pos=B tag=after link=head cells=9 rc=0
+2027-01-02T02:00:56.274477+09:00 idle_gate(round=1 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=1 pos=A tag=before link=base cells=9 rc=0
+2027-01-02T02:01:00.645778+09:00 idle_gate(round=2 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.33% limit=5.00% window=3.0s
+launch round=2 pos=A tag=before link=base cells=9 rc=0
+2027-01-02T02:01:05.017731+09:00 idle_gate(round=2 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=2 pos=B tag=after link=head cells=9 rc=0
+2027-01-02T02:01:09.388442+09:00 idle_gate(round=2 pos=B tag=after attempt=1) worst_cpu=5 worst_busy_pct=2.99% limit=5.00% window=3.0s
+launch round=2 pos=B tag=after link=head cells=9 rc=0
+2027-01-02T02:01:13.758775+09:00 idle_gate(round=2 pos=A tag=before attempt=1) worst_cpu=3 worst_busy_pct=0.33% limit=5.00% window=3.0s
+launch round=2 pos=A tag=before link=base cells=9 rc=0
+2027-01-02T02:01:18.128264+09:00 idle_gate(round=3 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=3 pos=A tag=before link=base cells=9 rc=0
+2027-01-02T02:01:22.498848+09:00 idle_gate(round=3 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=3 pos=B tag=after link=head cells=9 rc=0
+2027-01-02T02:01:26.869600+09:00 idle_gate(round=3 pos=B tag=after attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=3 pos=B tag=after link=head cells=9 rc=0
+2027-01-02T02:01:31.240043+09:00 idle_gate(round=3 pos=A tag=before attempt=1) worst_cpu=0 worst_busy_pct=0.00% limit=5.00% window=3.0s
+launch round=3 pos=A tag=before link=base cells=9 rc=0
+bitwise: 9 cells, hash mismatches=[]
+DRIVER_OK mode=cells threads=1 cells=9 launches=12
+power_check(post): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+part	threads	cell	route	baseline_tag	baseline_median_ns	after_median_ns	ratio	delta_pct	over_1.01	over_1.03	n_before	n_after	p5_before_ns	p95_before_ns	p5_after_ns	p95_after_ns	ratio_p5	ratio_p95	hash_within_before	hash_within_after	hash_match	mhz_median_before	mhz_p5_before	mhz_p95_before	mhz_median_after	mhz_p5_after	mhz_p95_after
+ab	1	arity-1/gate-1x1x128/f64	gate: packed kernel both	before	8486.507	8567.145	1.0095	+0.95	no	no	6	6	8437.914	8587.104	8457.144	8721.524	0.9849	1.0336	yes	yes	yes	2968.681	2967.309	2971.059	2968.610	2967.481	2971.329
+ab	1	arity-2/gate-1x1x128/f64	gate: packed kernel both	before	11010.877	11074.408	1.0058	+0.58	no	no	6	6	10862.202	11050.611	10867.940	11116.015	0.9835	1.0234	yes	yes	yes	2967.726	2966.474	2969.102	2968.104	2966.418	2969.595
+ab	1	arity-3/gate-1x1x128/f64	gate: packed kernel both	before	13648.633	13800.147	1.0111	+1.11	yes	no	6	6	13583.985	13742.672	13629.997	14444.915	0.9918	1.0634	yes	yes	yes	2967.706	2966.006	2969.211	2968.105	2966.529	2969.425
+ab	1	arity-3/gate-1x64x8/f64	control: new path not run (scalar route)	before	39532.493	4217.122	0.1067	-89.33	no	no	6	6	39445.953	39779.820	4204.378	4237.661	0.1057	0.1074	yes	yes	yes	2966.573	2964.670	2970.529	2968.711	2967.296	2970.785
+ab	1	arity-3/gate-1x256x8/f64	control: new path not run (scalar route)	before	142852.107	4228.745	0.0296	-97.04	no	no	6	6	142412.345	143608.404	4212.959	4278.336	0.0293	0.0300	yes	yes	yes	2967.177	2962.679	2971.613	2969.250	2967.502	2971.237
+ab	1	arity-1/gate-4x4x128/f64	gate: packed kernel both	before	17047.571	17848.666	1.0470	+4.70	yes	yes	6	6	16659.858	17274.475	17344.123	18235.039	1.0040	1.0945	yes	yes	yes	2967.203	2965.297	2971.754	2966.628	2964.983	2968.876
+ab	1	arity-2/gate-4x4x128/f64	gate: packed kernel both	before	28052.608	29318.767	1.0451	+4.51	yes	yes	6	6	27530.887	28532.068	29184.286	30385.148	1.0229	1.1037	yes	yes	yes	2966.581	2964.637	2971.322	2966.756	2963.918	2970.120
+ab	1	arity-3/gate-4x4x128/f64	gate: packed kernel both	before	40000.485	42506.055	1.0626	+6.26	yes	yes	6	6	39912.647	40696.499	41986.230	43150.219	1.0317	1.0811	yes	yes	yes	2966.488	2963.937	2971.190	2967.683	2964.008	2971.564
+ab	1	arity-3/gate-32x32x128/f64	gate: packed kernel both	before	298313.529	307581.214	1.0311	+3.11	yes	yes	6	6	294754.118	303188.629	299093.588	318819.820	0.9865	1.0816	yes	yes	yes	2966.418	2962.631	2970.508	2967.367	2961.555	2971.494
+cell	before_hash	after_hash	hash_match	before_hashes_unique	after_hashes_unique
+arity-1/gate-1x1x128/f64	c6d19397555df36d	c6d19397555df36d	yes	1	1
+arity-2/gate-1x1x128/f64	9861a2298829cce4	9861a2298829cce4	yes	1	1
+arity-3/gate-1x1x128/f64	271c43dcbd8b720e	271c43dcbd8b720e	yes	1	1
+arity-3/gate-1x64x8/f64	5d7df1de7a610a39	5d7df1de7a610a39	yes	1	1
+arity-3/gate-1x256x8/f64	a702fe52794c79bf	a702fe52794c79bf	yes	1	1
+arity-1/gate-4x4x128/f64	d9c81dfeceec256e	d9c81dfeceec256e	yes	1	1
+arity-2/gate-4x4x128/f64	a1a351fea24cac21	a1a351fea24cac21	yes	1	1
+arity-3/gate-4x4x128/f64	d037cc19e2ad1ba7	d037cc19e2ad1ba7	yes	1	1
+arity-3/gate-32x32x128/f64	87323418bd022876	87323418bd022876	yes	1	1
+freq_check: min_mhz=2958.388 floor=2850.0 (recorded, not a refusal)
+THREADS_OK threads=1 job=10888

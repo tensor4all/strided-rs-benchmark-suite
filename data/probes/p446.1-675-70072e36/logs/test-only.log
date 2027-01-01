@@ -1,0 +1,4 @@
++ sbatch --test-only --parsable --partition=perf --exclusive --nodes=1 --ntasks=1 --cpus-per-task=16 --mem=29000M --job-name=A-p446.1-675-70072e36-repeat --time=00:30:00 --nice=13000 --export=ALL,P446_REPEAT=1,P446_ROUNDS=15,P446_CELLS=arity-3/gate-1x1x128/f64:arity-1/gate-4x4x128/f64:arity-2/gate-4x4x128/f64:arity-3/gate-4x4x128/f64:arity-3/gate-32x32x128/f64 job.sbatch cells 1
+rc=0
+sbatch: Job 10889 to start at 2027-01-02T02:06:38 using 16 processors on nodes EVO-X2 in partition perf
+

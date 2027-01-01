@@ -1,0 +1,4 @@
+kind	name	job_id	dependency	time_limit	nice
+build	A-p446.1-675-70072e36-build	10887	-	00:45:00	14500
+cells1	A-p446.1-675-70072e36-cells1t	10888	afterok:10887	00:30:00	13000
+repeat	A-p446.1-675-70072e36-repeat	10890	-	00:30:00	13000
