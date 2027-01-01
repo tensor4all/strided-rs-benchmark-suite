@@ -1,0 +1,3 @@
+kind	name	job_id	dependency	time_limit	nice
+build	A-p436.1-671-eec452ed-build	10833	-	00:45:00	14500
+cells1	A-p436.1-671-eec452ed-cells1	10834	afterok:10833	00:30:00	13000
