@@ -1,1 +1,4 @@
 kind	name	job_id	dependency	time_limit	nice
+build	B-p450.1-build	10928	-	00:15:00	21500
+cells1	B-p450.1-cells1t	10929	afterok:10928	00:15:00	21500
+cells8	B-p450.1-cells8t	10930	afterok:10928,afterany:10929	00:15:00	21500

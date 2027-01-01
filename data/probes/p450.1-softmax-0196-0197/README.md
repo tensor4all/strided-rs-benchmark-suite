@@ -180,15 +180,25 @@ norm_row/rms_norm/f64/1048576x1/axis0/vjp_params
 
 ## Jobs
 
-Pending submission; see `jobs.tsv`.
+| Job | Name | State at submission check | TimeLimit | Nice | Dependency |
+|---:|---|---|---|---:|---|
+| 10928 | `B-p450.1-build` | PENDING (behind A jobs) | 00:15:00 | 21500 | none |
+| 10929 | `B-p450.1-cells1t` | PENDING | 00:15:00 | 21500 | afterok:10928 |
+| 10930 | `B-p450.1-cells8t` | PENDING | 00:15:00 | 21500 | afterok:10928,afterany:10929 |
+
+Submitted from `~/work/p450.1-softmax-0196-0197` on evo2. First queue check
+right after submission showed job 10928 still PENDING behind the class A jobs
+(10917 RUNNING; 10919, 10920, 10923, 10924 PENDING); its log did not exist yet.
+`logs/test-only.log` records the `sbatch --test-only` checks (rc=0 for all
+three job shapes).
 
 ## Harvest command
 
 From the staged work folder on evo2 (`~/work/p450.1-softmax-0196-0197`):
 
 ```sh
-python3 harvest.py --tsv results/threads1.job<ID1>.tsv --out results/summary.job<ID1>.tsv --bitwise-out results/bitwise.job<ID1>.tsv --part ab --threads 1
-python3 harvest.py --tsv results/threads8.job<ID2>.tsv --out results/summary.job<ID2>.tsv --bitwise-out results/bitwise.job<ID2>.tsv --part ab --threads 8
+python3 harvest.py --tsv results/threads1.job10929.tsv --out results/summary.job10929.tsv --bitwise-out results/bitwise.job10929.tsv --part ab --threads 1
+python3 harvest.py --tsv results/threads8.job10930.tsv --out results/summary.job10930.tsv --bitwise-out results/bitwise.job10930.tsv --part ab --threads 8
 ```
 
 ## Files
