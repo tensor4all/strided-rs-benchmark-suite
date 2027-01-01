@@ -79,6 +79,30 @@ impl Real for f64 {
     }
 }
 
+/// Correctly rounded f64 fields of the manifest. The default parser of
+/// serde_json may be off by one unit in the last place.
+mod exact {
+    use serde::de::{Deserialize, Deserializer, Error};
+    use serde_json::value::RawValue;
+
+    fn parse<E: Error>(raw: &RawValue) -> Result<f64, E> {
+        raw.get().parse().map_err(E::custom)
+    }
+    pub fn number<'de, D: Deserializer<'de>>(d: D) -> Result<f64, D::Error> {
+        parse(&*Box::<RawValue>::deserialize(d)?)
+    }
+    pub fn optional<'de, D: Deserializer<'de>>(d: D) -> Result<Option<f64>, D::Error> {
+        let raw = Option::<Box<RawValue>>::deserialize(d)?;
+        raw.map(|r| parse(&r)).transpose()
+    }
+    type Entry<V> = (usize, usize, usize, V);
+    pub fn entries<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<Entry<f64>>, D::Error> {
+        let raw = Vec::<Entry<Box<RawValue>>>::deserialize(d)?;
+        let entry = |(i, j, k, v): Entry<Box<RawValue>>| Ok((i, j, k, parse(&v)?));
+        raw.into_iter().map(entry).collect()
+    }
+}
+
 /// One coupling path. `value * path_weight` is the coefficient of a CG entry.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CouplingPath {
@@ -89,8 +113,10 @@ pub struct CouplingPath {
     pub out_base: usize,
     pub out_dim: usize,
     pub w_base: usize,
+    #[serde(deserialize_with = "exact::number")]
     pub path_weight: f64,
     /// `[i, j, k, value]`.
+    #[serde(deserialize_with = "exact::entries")]
     pub cg: Vec<(usize, usize, usize, f64)>,
 }
 
@@ -149,6 +175,7 @@ pub struct Manifest {
     pub dtype: String,
     pub units: BTreeMap<String, String>,
     pub pbc: [bool; 3],
+    #[serde(deserialize_with = "exact::number")]
     pub cutoff: f64,
     pub image_convention: String,
     pub message_boundary: String,
@@ -160,6 +187,7 @@ pub struct Manifest {
     pub orders_graph_sha256: String,
     pub paths: Vec<CouplingPath>,
     /// Total energy of the production call the capture belongs to.
+    #[serde(default, deserialize_with = "exact::optional")]
     pub energy: Option<f64>,
     pub arrays: BTreeMap<String, ArrayEntry>,
 }
@@ -674,5 +702,29 @@ impl Writer<'_> {
             },
         );
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The manifest keeps every f64 bit although `float_roundtrip` is off.
+    #[test]
+    fn manifest_numbers_are_exact() {
+        let mut default_parser_is_off = 0;
+        for i in 1..20_000u32 {
+            let v = (f64::from(i) * 0.618).sin() * 700.0;
+            let text = format!(
+                r#"{{"x_base":0,"x_dim":1,"y_base":0,"y_dim":1,"out_base":0,"out_dim":1,
+                    "w_base":0,"path_weight":{v:?},"cg":[[0,0,0,{v:?}]]}}"#
+            );
+            let p: CouplingPath = serde_json::from_str(&text).unwrap();
+            assert_eq!((p.path_weight, p.cg[0].3), (v, v));
+            let plain: f64 = serde_json::from_str(&format!("{v:?}")).unwrap();
+            default_parser_is_off += u32::from(plain != v);
+        }
+        // Were this zero, the feature would be on, for llmlip.rs as well.
+        assert!(default_parser_is_off > 0);
     }
 }

@@ -28,4 +28,5 @@ if ! git -C "$DIR" diff | cmp -s - "$PATCH"; then
   echo "$DIR differs from $REV plus $(basename "$PATCH")" >&2
   exit 1
 fi
+python3 scripts/check_lock.py adapter/Cargo.lock "$DIR/Cargo.lock"
 echo "llmlip.rs $REV + $(basename "$PATCH") in target/mace-ef/llmlip.rs"

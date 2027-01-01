@@ -685,7 +685,7 @@ checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
 name = "strided-basic"
-version = "0.18.1"
+version = "0.19.6"
 dependencies = [
  "num-complex",
  "num-traits",
@@ -697,7 +697,7 @@ dependencies = [
 
 [[package]]
 name = "strided-multilinear"
-version = "0.1.0"
+version = "0.1.3"
 dependencies = [
  "num-traits",
  "pulp",
@@ -707,7 +707,7 @@ dependencies = [
 
 [[package]]
 name = "strided-perm"
-version = "0.18.1"
+version = "0.19.6"
 dependencies = [
  "strided-view",
  "thiserror",
@@ -717,7 +717,7 @@ dependencies = [
 
 [[package]]
 name = "strided-traits"
-version = "0.18.1"
+version = "0.19.6"
 dependencies = [
  "num-complex",
  "num-traits",
@@ -725,7 +725,7 @@ dependencies = [
 
 [[package]]
 name = "strided-view"
-version = "0.18.1"
+version = "0.19.6"
 dependencies = [
  "num-complex",
  "num-traits",
@@ -801,9 +801,9 @@ dependencies = [
 
 [[package]]
 name = "threadteam"
-version = "0.6.1"
+version = "0.7.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1569aa460678c61333c4dd8635cfd587e157f3ed461dd491b4223c8da5821a2d"
+checksum = "2e0072f704f6a05502a274fd9000d8508586c76c5d8ca5ea234256cdab30cb10"
 dependencies = [
  "libc",
  "loom",

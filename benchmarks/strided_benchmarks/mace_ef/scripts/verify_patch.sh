@@ -2,7 +2,8 @@
 # Prove that the capture patch applies to a clean archive of the pin and that
 # the instrumented build gives the bits and the dispatch of the clean one.
 #   MODEL=DIR INPUT=FILE.extxyz scripts/verify_patch.sh WORK_DIR
-# WORK_DIR must not exist. CAPTURED is a `layer` binary (default: the run.sh one).
+# WORK_DIR must not exist. CAPTURED and PLAIN are the `layer` and the `ef` binary
+# (default: those of run.sh); the timing binary has to give the clean bits too.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 REPO=$(cd "$ROOT/../../.." && pwd)
@@ -11,6 +12,7 @@ REV=1929f8ab256257331092467f6bf90ebf1e22ba75
 : "${MODEL:?}" "${INPUT:?}"
 JOBS=${JOBS:-4}
 CAPTURED=${CAPTURED:-$REPO/target/mace-ef/build-layer/release/layer}
+PLAIN=${PLAIN:-$REPO/target/mace-ef/build-ef/release/ef}
 mkdir "$WORK"
 WORK=$(cd "$WORK" && pwd)
 mkdir "$WORK/patched" "$WORK/clean"
@@ -35,12 +37,15 @@ for threads in 1 4; do
       "$WORK/target/release/examples/gap_ef" "$MODEL" "$INPUT" "fp${dtype#f}" direct "$key-clean.jsonl" 2> "$key-clean.log"
     LLMLIP_DYNAMIC_GRAPH_SIGNATURE=1 LLMLIP_MACE_TRACE_TIMINGS=1 \
       "$CAPTURED" capture "$MODEL" "$INPUT" 0 "$dtype" direct "$threads" "$key-fixture" > "$key-capture.json" 2> "$key-capture.log"
+    "$PLAIN" run "$MODEL" "$INPUT" "$dtype" direct "$threads" "$key-plain.jsonl"
     python3 - "$key" <<'PY'
 import array, json, re, sys
 key = sys.argv[1]
 clean = json.loads(open(f"{key}-clean.jsonl").readline())
 manifest = json.load(open(f"{key}-fixture/manifest.json"))
 forces = array.array("d", open(f"{key}-fixture/forces.bin", "rb").read())
+plain = json.loads(open(f"{key}-plain.jsonl").readline())
+assert all(plain[k] == clean[k] for k in ("energy", "forces", "path")), "the timing binary differs"
 assert manifest["energy"] == clean["energy"], "energy bits differ"
 assert list(forces) == [v for f in clean["forces"] for v in f], "force bits differ"
 assert manifest["route"]["radial_path"] == clean["path"], "radial route differs"
