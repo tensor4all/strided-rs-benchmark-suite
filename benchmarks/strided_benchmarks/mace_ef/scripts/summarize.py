@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Tables of one campaign directory, and its validity: python3 scripts/summarize.py DIR"""
+import json
+import sys
+from pathlib import Path
+
+from paired import load, paired
+
+out = Path(sys.argv[1])
+
+
+def rows(name):
+    path = out / name
+    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+
+def mib(n):
+    return f"{n / 2**20:.1f}"
+
+
+def table(head, body):
+    print("| " + " | ".join(head) + " |\n|" + " --- |" * len(head))
+    for row in body:
+        print("| " + " | ".join(str(v) for v in row) + " |")
+    print()
+
+
+def cost(s):
+    return [f"{s['median_ms']:.3f}", f"{s['p95_ms']:.3f}", s["alloc_calls"], mib(s["peak_live_bytes"]),
+            f"{s['effective_workers']:.2f}"]
+
+
+COST = ["median ms", "p95 ms", "allocations", "peak live MiB", "effective workers"]
+
+a, b = (rows(f"{n}.jsonl")[0]["stage"]["median_ms"] for n in ("preflight", "postflight"))
+drift = abs(a - b) / min(a, b)
+print(f"Anchor: {a:.1f} ms before, {b:.1f} ms after, drift {100 * drift:.1f} %, "
+      f"{'valid' if drift <= 0.10 else 'INVALID (limit 10 %)'}.\n")
+
+print("Full energy and force call, llmlip alone\n")
+body, notes = [], []
+for r in rows("ef.jsonl"):
+    cell = [r["natoms"], r["dtype"], r["radial"], r["threads"], r["case"]]
+    if "stage" in r:
+        body.append(cell + cost(r["stage"]))
+        if r["extra"]:
+            notes.append(f"- {r['natoms']} {r['dtype']} {r['threads']}T {r['case']}: {json.dumps(r['extra'])}")
+    elif "ms" in r:
+        body.append(cell + [f"{r['ms']:.3f}", "—", "—", "—", "—"])
+    else:
+        notes.append(f"- {r['natoms']} {r['dtype']} {r['radial']} {r['threads']}T: unavailable, {r['reason']}")
+table(["atoms", "dtype", "radial", "threads", "case"] + COST, body)
+print("\n".join(notes) + "\n")
+
+print("Second interaction\n")
+table(["case", "side", "threads", "stage"] + COST,
+      [[r["case"], r["side"], r["threads"], r["stage"]["stage"]] + cost(r["stage"]) for r in rows("layer.jsonl")])
+
+pairs = rows("pairs.jsonl")
+for case in sorted({r["case"] for r in pairs}):
+    print(f"Paired processes, {case}: direct scalar replay / llmlip\n")
+    subset = out / "pairs.jsonl"
+    body = []
+    for name in ("inner: forward", "inner: reverse with bar_w", "layer: forward", "layer: reverse, split + dot"):
+        p = paired(load(subset, "llmlip", "scalar", name, case))
+        body.append([name, p["pairs"], f"{p['median_ratio']:.3f}", f"[{p['low']:.3f}, {p['high']:.3f}]"])
+    table(["stage", "pairs", "median ratio", "95 % interval"], body)
+sys.exit(drift > 0.10)
