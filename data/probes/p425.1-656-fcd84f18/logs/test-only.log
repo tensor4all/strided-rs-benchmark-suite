@@ -1,0 +1,19 @@
++ sbatch --test-only --parsable --partition=perf --exclusive --nodes=1 --ntasks=1 --cpus-per-task=16 --mem=29000M --job-name=A-p425.1-656-fcd84f18-build --time=00:45:00 --nice=14500 job.sbatch build
+rc=0
+sbatch: Job 10749 to start at 2027-01-01T13:52:11 using 16 processors on nodes EVO-X2 in partition perf
+
+
++ sbatch --test-only --parsable --partition=perf --exclusive --nodes=1 --ntasks=1 --cpus-per-task=16 --mem=29000M --job-name=A-p425.1-656-fcd84f18-cells1 --time=00:30:00 --nice=13000 job.sbatch cells 1
+rc=0
+sbatch: Job 10750 to start at 2027-01-01T13:52:11 using 16 processors on nodes EVO-X2 in partition perf
+
+
++ sbatch --test-only --parsable --partition=perf --exclusive --nodes=1 --ntasks=1 --cpus-per-task=16 --mem=29000M --job-name=A-p425.1-656-fcd84f18-cells4 --time=00:20:00 --nice=12000 job.sbatch cells 4
+rc=0
+sbatch: Job 10751 to start at 2027-01-01T13:52:11 using 16 processors on nodes EVO-X2 in partition perf
+
+
++ sbatch --test-only --parsable --partition=perf --exclusive --nodes=1 --ntasks=1 --cpus-per-task=16 --mem=29000M --job-name=A-p425.1-656-fcd84f18-cells8 --time=00:30:00 --nice=13000 job.sbatch cells 8
+rc=0
+sbatch: Job 10752 to start at 2027-01-01T13:52:11 using 16 processors on nodes EVO-X2 in partition perf
+

@@ -1,0 +1,226 @@
+=== p425.1-656-fcd84f18 build job=10753 host=EVO-X2 rehearsal=0 ===
+2027-01-01T13:52:12+09:00
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+nproc --all: 16
+power_check(pre): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+kache · doctor
+  v2.6.1 · rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+Setup
+  Binary               ✓   ~/.cargo/bin/kache
+  RUSTC_WRAPPER        ✓   kache via ~/.cargo/config.toml
+  cargo doc            ✓   shim
+  rustdoc shim chain   ✓   ~/.cargo/bin/rustdoc --version succeeded
+  Config file          ✓   ~/.config/kache/config.toml (not created; defaults apply)
+  Host config          ✓   none at /etc/kache/config.toml
+  Index mode           ✓   configured auto -> conservative (SQLite synchronous=NORMAL) for this process
+  Unit pruning         ✓   build units unused for 30 days are removed from <work>
+  Install path         ✓   ~/.cargo/bin/kache (standalone, user-managed): the first kache on PATH, which keeps working until that file is replaced or removed
+  C/C++ shims          •   installed at ~/.local/lib/kache/shims, not first on PATH
+                       →   export PATH="$HOME/.local/lib/kache/shims:$PATH"
+  Other checkouts      ✓   no miss in the latest build traces to another checkout
+  Key time             ✓   median 2 ms over 180 units in the latest build; keys read 2454 files (32 MiB)
+  Compiler probe       ✓   cc -### resolves (cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0)
+  Native linker        ✓   ~/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld/ld.lld (LLD 23.1.5 (/checkout/src/llvm-project/llvm 0a5579eb649d3634a9c30ac873300cc2944fa070) (compatible with GNU linkers))
+
+Storage
+  Cache dir           ✓   ~/.cache/kache
+  Cache FS            ✓   ext2/3/4 (local)
+  Store DB            ✓   ~/.cache/kache/index.db
+  Store access        ✓   directory create/write/remove works; read/write access to existing index/WAL/SHM files checked (3 present)
+  Store file limits   ✓   soft 1024, hard 131072 in this process; cargo and the daemon may inherit different limits
+  Cache free space    ✓   320.9 GiB free of 936.8 GiB at ~/.cache/kache; warning floor 10.0 GiB; 51791194 inodes available of 62447616; volume unix:fffffffff4ae74ff
+  Store temp space    ✓   320.9 GiB free of 936.8 GiB at /tmp; warning floor 1.0 GiB; 51791194 inodes available of 62447616; volume unix:fffffffff4ae74ff
+  Store build space   ✓   320.9 GiB free of 936.8 GiB at <work>; warning floor 1.0 GiB; 51791194 inodes available of 62447616; volume unix:fffffffff4ae74ff
+  Store quarantine    ✓   no retained corrupt index files
+  Store totals        ✓   5,796 unique entries, 16.0 GiB stored across 1 configured store
+  Link layout         ✓   hardlink build-tree → <store>/staging works (reflinks unsupported on this filesystem) (build: <work>, staging: ~/.cache/kache/store/staging)
+
+Services
+  Daemon config        ✓   reported settings match this process (~/.config/kache/config.toml)
+  Daemon process       ✓   pid 2924083; effective uid 1000; open-file limits at startup: soft 1048576, hard 1048576; this process: uid 1000, soft 1024, hard 131072
+  Daemon version       ✓   v2.6.1
+  Compiler execution   ✓   client process and restore broker
+  Daemon service       ✓   ~/.config/systemd/user/kache.service
+
+
+  All checks passed.
+
+
+Verifying 5796 cache entries...
+
+Cache verification complete
+  Entries: 5796 total, 5796 valid, 0 corrupted
+  Blobs: 9899 total, 0 orphaned, 0 missing, 0 scrubbed, 0 checksum failures
+  Blob index drift: 0
+  Store size: 16.0 GiB
++ git clone --no-hardlinks <work>/strided-rs.bundle <work>/slot/strided-rs-before
++ git -C <work>/slot/strided-rs-before fetch <work>/strided-rs.bundle +refs/heads/*:refs/remotes/bundle/*
++ git -C <work>/slot/strided-rs-before checkout --detach 26264dd5d65f06505ab6a83eb0457888b5fde028
++ git -C <work>/slot/strided-rs-before rev-parse HEAD
++ git -C <work>/slot/strided-rs-before status --porcelain --untracked-files=no
+strided_rs_sha[before]: 26264dd5d65f06505ab6a83eb0457888b5fde028 (clean)
+strided-basic = { path = "../strided-rs-before/strided-basic", features = ["parallel"] }
+strided-nn = { path = "../strided-rs-before/strided-nn" }
++ git clone --no-hardlinks <work>/strided-rs.bundle <work>/slot/strided-rs-after
++ git -C <work>/slot/strided-rs-after fetch <work>/strided-rs.bundle +refs/heads/*:refs/remotes/bundle/*
++ git -C <work>/slot/strided-rs-after checkout --detach fcd84f18a7df65b81ec5ca73c8d5c3d22801fd8e
++ git -C <work>/slot/strided-rs-after rev-parse HEAD
++ git -C <work>/slot/strided-rs-after status --porcelain --untracked-files=no
+strided_rs_sha[after]: fcd84f18a7df65b81ec5ca73c8d5c3d22801fd8e (clean)
+strided-basic = { path = "../strided-rs-after/strided-basic", features = ["parallel"] }
+strided-nn = { path = "../strided-rs-after/strided-nn" }
++ cargo build --release --manifest-path <work>/slot/harness-before/Cargo.toml
+warning: `package.homepage` is redundant with `package.repository`
+  --> <work>/slot/strided-rs-before/strided-basic/Cargo.toml:10:12
+   |
+ 7 | repository.workspace = true
+   | ----------
+...
+10 | homepage = "https://github.com/tensor4all/strided-rs"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `strided-basic` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+  --> <work>/slot/strided-rs-before/strided-nn/Cargo.toml:10:12
+   |
+ 7 | repository.workspace = true
+   | ----------
+...
+10 | homepage = "https://github.com/tensor4all/strided-rs"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `strided-nn` (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.113
+   Compiling quote v1.0.47
+   Compiling crossbeam-utils v0.8.23
+   Compiling unicode-ident v1.0.27
+   Compiling autocfg v1.5.2
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling thiserror v1.0.69
+   Compiling rayon-core v1.13.0
+   Compiling bytemuck v1.25.2
+   Compiling libc v0.2.192
+   Compiling libm v0.2.16
+   Compiling either v1.19.0
+   Compiling paste v1.0.15
+   Compiling version_check v0.9.5
+   Compiling bitflags v2.13.4
+   Compiling pulp v0.22.3
+   Compiling tinyvec v1.13.3
+   Compiling num-traits v0.2.19
+   Compiling raw-cpuid v11.6.0
+   Compiling reborrow v0.5.5
+   Compiling pulp-wasm-simd-flag v0.1.1
+   Compiling cfg-if v1.0.5
+   Compiling fearless_simd v1.4.0
+   Compiling num-complex v0.4.6
+   Compiling strided-traits v0.19.6 (<work>/slot/strided-rs-before/strided-traits)
+   Compiling elem-simd-math v0.1.3
+   Compiling syn v2.0.119
+   Compiling rayon v1.12.0
+   Compiling thiserror-impl v1.0.69
+   Compiling strided-view v0.19.6 (<work>/slot/strided-rs-before/strided-view)
+   Compiling threadteam v0.7.6
+   Compiling strided-perm v0.19.6 (<work>/slot/strided-rs-before/strided-perm)
+   Compiling strided-basic v0.19.6 (<work>/slot/strided-rs-before/strided-basic)
+   Compiling strided-nn v0.19.6 (<work>/slot/strided-rs-before/strided-nn)
+   Compiling norm_vjp_probe v0.0.0 (<work>/slot/harness-before)
+    Finished `release` profile [optimized] target(s) in 1m 45s
+built norm_vjp_probe-before sha=26264dd5d65f06505ab6a83eb0457888b5fde028 -> <work>/slot/bin/norm_vjp_probe-before
++ cargo build --release --manifest-path <work>/slot/harness-after/Cargo.toml
+warning: `package.homepage` is redundant with `package.repository`
+  --> <work>/slot/strided-rs-after/strided-basic/Cargo.toml:10:12
+   |
+ 7 | repository.workspace = true
+   | ----------
+...
+10 | homepage = "https://github.com/tensor4all/strided-rs"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `strided-basic` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+  --> <work>/slot/strided-rs-after/strided-nn/Cargo.toml:10:12
+   |
+ 7 | repository.workspace = true
+   | ----------
+...
+10 | homepage = "https://github.com/tensor4all/strided-rs"
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `strided-nn` (manifest) generated 1 warning
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling crossbeam-utils v0.8.23
+   Compiling autocfg v1.5.2
+   Compiling quote v1.0.47
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling bytemuck v1.25.2
+   Compiling rayon-core v1.13.0
+   Compiling thiserror v1.0.69
+   Compiling libc v0.2.192
+   Compiling version_check v0.9.5
+   Compiling libm v0.2.16
+   Compiling either v1.19.0
+   Compiling paste v1.0.15
+   Compiling tinyvec v1.13.3
+   Compiling num-traits v0.2.19
+   Compiling bitflags v2.13.4
+   Compiling cfg-if v1.0.5
+   Compiling pulp-wasm-simd-flag v0.1.1
+   Compiling pulp v0.22.3
+   Compiling reborrow v0.5.5
+   Compiling fearless_simd v1.4.0
+   Compiling raw-cpuid v11.6.0
+   Compiling syn v2.0.119
+   Compiling num-complex v0.4.6
+   Compiling elem-simd-math v0.1.3
+   Compiling strided-traits v0.19.6 (<work>/slot/strided-rs-after/strided-traits)
+   Compiling thiserror-impl v1.0.69
+   Compiling rayon v1.12.0
+   Compiling strided-view v0.19.6 (<work>/slot/strided-rs-after/strided-view)
+   Compiling threadteam v0.7.6
+   Compiling strided-perm v0.19.6 (<work>/slot/strided-rs-after/strided-perm)
+   Compiling strided-basic v0.19.6 (<work>/slot/strided-rs-after/strided-basic)
+   Compiling strided-nn v0.19.6 (<work>/slot/strided-rs-after/strided-nn)
+   Compiling norm_vjp_probe v0.0.0 (<work>/slot/harness-after)
+    Finished `release` profile [optimized] target(s) in 1m 45s
+built norm_vjp_probe-after sha=fcd84f18a7df65b81ec5ca73c8d5c3d22801fd8e -> <work>/slot/bin/norm_vjp_probe-after
++ <work>/slot/bin/norm_vjp_probe-before --list-cells
++ <work>/slot/bin/norm_vjp_probe-after --list-cells
+BUILD_OK before=0a36cddc7e3d7e28b10f9b68cdd4f09b84045e45e03248ed16c5dbd620de6f11 after=9c96c911d2f2f283d7f1a437a988ad1b567452f5aa341ec73b0ee7d400528a94
+idle_check(pre): worst_cpu=0 worst_busy_pct=1.00% limit=5.00%
+pid 2921072's current affinity list: 0-15
+pid 2921072's new affinity list: 8-15
+driver cells=4 rounds=1 reps=5 min_block_ms=20.0 mode=dryrun
+part=ab cell=row_ln_vjp_input/f64/longrow_1048576 threads=1 round=1 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f64/longrow_1048576 threads=1 round=1 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f64/longrow_1048576 threads=1 round=1 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f64/longrow_1048576 threads=1 round=1 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f32/longrow_1048576 threads=1 round=1 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f32/longrow_1048576 threads=1 round=1 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f32/longrow_1048576 threads=1 round=1 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f32/longrow_1048576 threads=1 round=1 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f64/longrow_16384 threads=1 round=1 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f64/longrow_16384 threads=1 round=1 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f64/longrow_16384 threads=1 round=1 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f64/longrow_16384 threads=1 round=1 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f32/longrow_16384 threads=1 round=1 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f32/longrow_16384 threads=1 round=1 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f32/longrow_16384 threads=1 round=1 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f32/longrow_16384 threads=1 round=1 pos=A tag=before
+DRIVER_OK mode=dryrun threads=1 cells=4 rows=16
+idle_check(post): worst_cpu=0 worst_busy_pct=0.00% limit=5.00%
+power_check(post): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+BUILD_OK job=10753 before=26264dd5d65f06505ab6a83eb0457888b5fde028 after=fcd84f18a7df65b81ec5ca73c8d5c3d22801fd8e

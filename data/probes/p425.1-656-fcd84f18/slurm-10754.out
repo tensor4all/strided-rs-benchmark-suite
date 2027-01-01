@@ -1,0 +1,37 @@
+=== p425.1-656-fcd84f18 cells threads=1 job=10754 host=EVO-X2 rehearsal=0 ===
+2027-01-01T13:55:53+09:00
+pin_cpus=0 watch_cpus=0-7 observer_pin=8-15 rounds=3 reps=11 min_block_ms=50
+power_check(pre): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+idle_check(pre): worst_cpu=3 worst_busy_pct=0.33% limit=5.00%
+pid 2922749's current affinity list: 0-15
+pid 2922749's new affinity list: 8-15
+driver cells=2 rounds=3 reps=11 min_block_ms=50.0 mode=cells
+part=ab cell=row_ln_vjp_input/f32/longrow_1048576 threads=1 round=1 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f32/longrow_1048576 threads=1 round=1 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f32/longrow_1048576 threads=1 round=1 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f32/longrow_1048576 threads=1 round=1 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f32/longrow_1048576 threads=1 round=2 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f32/longrow_1048576 threads=1 round=2 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f32/longrow_1048576 threads=1 round=2 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f32/longrow_1048576 threads=1 round=2 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f32/longrow_1048576 threads=1 round=3 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f32/longrow_1048576 threads=1 round=3 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f32/longrow_1048576 threads=1 round=3 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f32/longrow_1048576 threads=1 round=3 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f64/longrow_1048576 threads=1 round=1 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f64/longrow_1048576 threads=1 round=1 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f64/longrow_1048576 threads=1 round=1 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f64/longrow_1048576 threads=1 round=1 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f64/longrow_1048576 threads=1 round=2 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f64/longrow_1048576 threads=1 round=2 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f64/longrow_1048576 threads=1 round=2 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f64/longrow_1048576 threads=1 round=2 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f64/longrow_1048576 threads=1 round=3 pos=A tag=before
+part=ab cell=row_ln_vjp_input/f64/longrow_1048576 threads=1 round=3 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f64/longrow_1048576 threads=1 round=3 pos=B tag=after
+part=ab cell=row_ln_vjp_input/f64/longrow_1048576 threads=1 round=3 pos=A tag=before
+DRIVER_OK mode=cells threads=1 cells=2 rows=24
+idle_check(post): worst_cpu=0 worst_busy_pct=0.00% limit=5.00%
+power_check(post): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+freq_check: min_mhz=2955.202 floor=2850.0 (recorded, not a refusal)
+THREADS_OK threads=1 job=10754
