@@ -1,0 +1,4 @@
+norm/f64/4194304/axis0/row
+norm/c64/4194304/axis0/row
+norm/f64/300x300/axis0/col
+norm/f64/4194304x1/axis0/row

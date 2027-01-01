@@ -1,0 +1,5 @@
+pair	path
+norm/f64/4194304/axis0/row	full_reduce
+norm/c64/4194304/axis0/row	full_reduce
+norm/f64/300x300/axis0/col	outputs
+norm/f64/4194304x1/axis0/row	outputs
