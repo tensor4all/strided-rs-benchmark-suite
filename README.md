@@ -48,6 +48,15 @@ best-of-`--reps` wall times after `--prime-ms` time-based priming. The build
 script keeps the resolved `Cargo.lock` beside the binary and records its
 SHA-256 in `BUILD_ENV`.
 
+## Bench hosts
+
+Bench host settings come from the toolkit's `campaign_toolkit/hosts.yaml` table
+(default `evo2`): the SSH route, expected hostname and `~/work/<campaign>` work
+root, selected with `--host <name>` (and `--ssh-route` to override the route) by
+the toolkit drivers. Weekly runs stay on `evo2`, and `compare_runs` refuses a
+before/after pair recorded on different hosts. To add a host, follow "Add a bench
+host" in the toolkit README; no host address or key belongs in this repository.
+
 ## Setup
 
 The suite builds against the published strided 0.7.0 crates from crates.io
