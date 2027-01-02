@@ -1,0 +1,4 @@
+kind	threads	job_id	dependency	time_limit
+build	-	10344	afterany:10343	00:30:00
+cells	1	10345	afterok:10344	00:30:00
+cells	8	10346	afterok:10344,afterany:10345	00:30:00
