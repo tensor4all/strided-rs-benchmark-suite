@@ -1,0 +1,3 @@
+kind	threads	job_id	dependency	time_limit	nice
+build	-	10541	-	00:45:00	14500
+cells	1	10542	afterok:10541	00:30:00	13000

@@ -1,0 +1,17 @@
+pair	path
+norm/f64/300x300/axis0	sweep
+norm/f64/16x4000/axis0	sweep
+norm/f64/4000x16/axis1	outputs
+squared_norm_into/f64/16x4000/axis0	sweep
+squared_norm_into/f64/300x300/axis1	outputs
+abs_sum/f64/300x300/axis1	outputs
+abs_sum/c32/4194304/axis0	full_reduce
+abs_sum/c32/300x300/axis0	sweep
+abs_sum/c32/300x300/axis1	outputs
+abs_sum/c32/16x4000/axis0	sweep
+abs_sum/c32/4000x16/axis1	outputs
+abs_sum/f32/100000/axis0	full_reduce
+abs_sum/f32/4194304/axis0	full_reduce
+squared_norm_into/f32/100000/axis0	full_reduce
+squared_norm_into/f32/4194304/axis0	full_reduce
+squared_norm_into/c32/4194304/axis0	full_reduce

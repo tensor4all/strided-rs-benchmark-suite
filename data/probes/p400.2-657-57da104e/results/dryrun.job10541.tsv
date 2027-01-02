@@ -1,0 +1,2 @@
+part	pair	strided_rs_sha	tag	link	host	nproc_all	job_id	threads	cell	family	dtype	dims	axes	elements	round	position	median_ns	min_ns	max_ns	calls	inner_reps	mhz_median	mhz_min	mhz_max	max_rel_err	output_hash
+a	norm/f64/300x300/axis0	57da104e8bbe549342012520f620c89cdf3948c4	new	linkA	EVO-X2	16	10541	1	norm/f64/300x300/axis0	norm	f64	300x300	0	90000	1	A	82961.327731	82912.340336	83492.827731	1190	238	2972.019	2970.081	2973.561	0.000e0	494b059ace19ebfe
