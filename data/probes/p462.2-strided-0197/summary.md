@@ -4,26 +4,29 @@ Gate: no cell slower than 3 % except the LayerNorm input VJP cells of (A).
 
 Full per-cell table: `summary.tsv` and `README.md`.
 
-- 1T: 104 cells; 41 cells > 1.03 (31 exempt LayerNorm input VJP, 10 gate failures).
-- 8T: 40 cells; 3 cells > 1.03 (0 exempt LayerNorm input VJP, 3 gate failures).
+- 1T: 104 cells; 42 cells > 1.03 (31 exempt LayerNorm input VJP, 11 gate failures).
+- 8T: 40 cells; 5 cells > 1.03 (0 exempt LayerNorm input VJP, 5 gate failures).
 
 ## Gate failures (not exempt, ratio > 1.03)
 
 | Threads | Scope | Cell | BEFORE median (ns) | AFTER median (ns) | Ratio | Delta |
 |---:|---|---|---:|---:|---:|---:|
-| 1T | B | `softmax_extra/axis/f32/i1-a8192-o1-l0` | 3000.000 | 4000.000 | 1.3333 | +33.33% |
-| 1T | B | `softmax_extra/row/f32/i1-a8192-o1-l0` | 3000.000 | 4000.000 | 1.3333 | +33.33% |
-| 1T | B | `softmax_extra/row/f32/i1-a8192-o1-l1` | 3000.000 | 4000.000 | 1.3333 | +33.33% |
-| 8T | B | `softmax_extra/axis/f32/i1-a8192-o1-l0` | 3000.000 | 4000.000 | 1.3333 | +33.33% |
-| 8T | B | `softmax_extra/row/f32/i1-a8192-o1-l0` | 3000.000 | 4000.000 | 1.3333 | +33.33% |
-| 1T | B | `softmax_extra/row/f32/i1-a16384-o1-l0` | 7000.000 | 8000.000 | 1.1429 | +14.29% |
-| 8T | B | `softmax_extra/row/f32/i1-a8192-o1-l1` | 3500.000 | 4000.000 | 1.1429 | +14.29% |
+| 1T | B | `softmax_extra/axis/f32/i1-a8192-o1-l0` | 3354.000 | 3914.000 | 1.1670 | +16.70% |
+| 8T | B | `softmax_extra/axis/f32/i1-a8192-o1-l0` | 3425.000 | 3997.000 | 1.1670 | +16.70% |
 | 1T | B | `softmax_extra/row/f32/i1-a100001-o1-l1` | 42000.000 | 45000.000 | 1.0714 | +7.14% |
 | 1T | C | `row_probe/f32_softmax_long_1048576` | 489798.328 | 520754.724 | 1.0632 | +6.32% |
+| 1T | B | `softmax_extra/row/f32/i1-a8192-o1-l0` | 3356.500 | 3568.500 | 1.0632 | +6.32% |
+| 8T | B | `softmax_extra/row/f32/i1-a8192-o1-l0` | 3428.000 | 3639.500 | 1.0617 | +6.17% |
 | 1T | C | `softmax_extra/row/f32/i1-a262144-o4-l0` | 500000.000 | 530000.000 | 1.0600 | +6.00% |
+| 8T | B | `softmax_extra/row/f32/i1-a16384-o1-l0` | 7912.000 | 8387.000 | 1.0600 | +6.00% |
+| 1T | B | `softmax_extra/row/f32/i1-a16384-o1-l0` | 7779.000 | 8236.000 | 1.0587 | +5.87% |
 | 1T | B | `softmax_extra/row/f32/i1-a100001-o1-l0` | 43000.000 | 45500.000 | 1.0581 | +5.81% |
 | 1T | C | `softmax_extra/row/f32/i1-a1048576-o1-l1` | 502500.000 | 531000.000 | 1.0567 | +5.67% |
 | 1T | C | `softmax_extra/row/f32/i1-a262144-o4-l1` | 504500.000 | 532500.000 | 1.0555 | +5.55% |
+| 8T | B | `softmax_extra/row/f32/i1-a8192-o1-l1` | 3551.500 | 3748.500 | 1.0555 | +5.55% |
+| 1T | B | `softmax_extra/row/f32/i1-a8192-o1-l1` | 3476.000 | 3664.500 | 1.0542 | +5.42% |
+| 8T | B | `softmax_extra/row/f32/i1-a16384-o1-l1` | 8093.500 | 8519.000 | 1.0526 | +5.26% |
+| 1T | B | `softmax_extra/row/f32/i1-a16384-o1-l1` | 7971.500 | 8380.500 | 1.0513 | +5.13% |
 
 ## Exempt LayerNorm input VJP cells over 1.03
 

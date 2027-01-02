@@ -13,16 +13,23 @@ Ratio = AFTER / BEFORE (>1 means 0.19.7 slower than 0.19.6). The branch name
 - AFTER (tag 0.19.7): `86d8b55671434c1f324b79ba8053e3b4c8dec4bf`
 - Build: `rustc 1.100.0 (0ef1bc386 2026-11-09)`, `cargo 1.100.0 (3acc79c0c 2026-11-05)`,
   `RUSTFLAGS="-C target-cpu=znver5"`, release build; `kache doctor --verify` ran in
-  job 11251 (`logs/build.11251.log`). Binaries are not committed; SHA-256 in
-  `logs/binaries.sha256` and `logs/revisions.tsv`.
+  jobs 11251 (`logs/build.11251.log`) and 11273 (`logs/build.11273.log`).
+  Binaries are not committed; SHA-256 in `logs/binaries.sha256`,
+  `logs/binaries.11273.sha256` and `logs/revisions.tsv`. The rerun binaries
+  differ from the first-round ones (the softmax_extra template gained
+  `INNER_REPS` support; the two builds also ran in different work folders).
 
 ## Host, jobs and rows
 
 - Host EVO-X2 (AMD Ryzen AI MAX+ 395), `nproc --all` = 16, Slurm partition `perf`,
-  `--exclusive`, 16 CPUs allocated, nice 23000, 30 min time limit; governor
-  `performance`, boost off, `scaling_max_freq` = 3000000 kHz; power and idle
-  checks OK before/after every job (idle worst CPU busy 0.00 % in all jobs).
-- Job ids and states (`scontrol show job <id>`, 2027-01-02; all COMPLETED, exit 0:0):
+  `--exclusive`, 16 CPUs allocated; nice 23000 and 30 min time limit for the
+  first-round jobs and the rerun cell jobs, nice 24500 and 45 min time limit for
+  the rerun build job; governor `performance`, boost off, `scaling_max_freq` =
+  3000000 kHz; power and idle checks OK before/after every job (idle worst CPU
+  busy 0.00 % in all first-round jobs; rerun 1T 0.00 %/0.00 %, rerun 8T
+  0.00 %/1.34 %, 5.00 % ceiling).
+- Job ids and states (`scontrol show job <id>`, 2027-01-02/03; all COMPLETED,
+  exit 0:0). First round (full cell set):
 
 | Job | Kind | State | Start | End | RunTime | TimeLimit | Dependency | Rows |
 |---:|---|---|---|---|---|---|---|---:|
@@ -30,31 +37,51 @@ Ratio = AFTER / BEFORE (>1 means 0.19.7 slower than 0.19.6). The branch name
 | 11252 | cells 1T | COMPLETED 0:0 | 2027-01-02T23:14:51+09:00 | 2027-01-02T23:18:12 | 00:03:21 | 00:30:00 | afterok:11251 | 1248 |
 | 11253 | cells 8T | COMPLETED 0:0 | 2027-01-02T23:18:13+09:00 | 2027-01-02T23:19:13 | 00:01:00 | 00:30:00 | afterok:11251,afterany:11252 | 480 |
 
-- Raw rows: `results/dryrun.job11251.{tsv,jsonl}` (276 rows, 69 cells,
+- Re-measurement round (only the 10 short a8192/a16384 cells; jobs 11273-11275):
+
+| Job | Kind | State | Start | End | RunTime | TimeLimit | Dependency | Rows |
+|---:|---|---|---|---|---|---|---|---:|
+| 11273 | build + dryrun (4T) | COMPLETED 0:0 | 2027-01-03T00:28:12+09:00 | 2027-01-03T00:33:32 | 00:05:20 | 00:45:00 | none | 276 |
+| 11274 | cells 1T | COMPLETED 0:0 | 2027-01-03T00:33:32+09:00 | 2027-01-03T00:33:41 | 00:00:09 | 00:30:00 | afterok:11273 | 60 |
+| 11275 | cells 8T | COMPLETED 0:0 | 2027-01-03T00:33:41+09:00 | 2027-01-03T00:33:50 | 00:00:09 | 00:30:00 | afterok:11273,afterany:11274 | 60 |
+
+- Raw rows: first round `results/dryrun.job11251.{tsv,jsonl}` (276 rows, 69 cells,
   1 round at 4T), `results/threads1.job11252.{tsv,jsonl}` (1248 rows,
   104 cells x 3 rounds x 4 positions), `results/threads8.job11253.{tsv,jsonl}`
   (480 rows, 40 cells x 3 rounds x 4 positions; `norm_silu` is 1T-only and
-  absent at 8T). Total 2004 rows. No error rows in any TSV/JSONL.
+  absent at 8T); re-measurement `results/dryrun.job11273.{tsv,jsonl}` (276 rows,
+  69 cells, 1 round at 4T), `results/threads1.job11274.{tsv,jsonl}` (60 rows,
+  5 cells x 3 rounds x 4 positions), `results/threads8.job11275.{tsv,jsonl}`
+  (60 rows, 5 cells x 3 rounds x 4 positions). Total 2004 + 396 rows. No error
+  rows in any TSV/JSONL.
 - Logs end `BUILD_OK` / `DRIVER_OK` / `THREADS_OK`; idle checks passed
-  (3 s window, 5.00 % ceiling): build pre 0.00 % / post 0.00 %, 1T pre 0.00 % /
-  post 0.00 %, 8T pre 0.00 % / post 0.00 %.
+  (3 s window, 5.00 % ceiling): first round build pre 0.00 % / post 0.00 %,
+  1T pre 0.00 % / post 0.00 %, 8T pre 0.00 % / post 0.00 %; rerun 1T pre 0.00 % /
+  post 0.00 %, 8T pre 0.00 % / post 1.34 %.
 - Pins: 1T CPU 0, watch 0, observer 15; 8T CPUs 0-7, watch 0-7, observer 15;
-  dryrun 4T CPUs 0-3, watch 0-3, observer 15.
+  dryrun 4T CPUs 0-3, watch 0-3, observer 15 (same in both rounds).
 - Job accounting note: `jobcomp.log` was not present in the work folder logs;
-  job states/exit codes were read with `scontrol show job 11251|11252|11253`.
+  job states/exit codes were read with `scontrol show job 11251|11252|11253`
+  and `11273|11274|11275`.
 
 ### Recorded CPU MHz (caveat)
 
-The driver samples `scaling_cur_freq` around each invocation. `freq_check`
-recorded `min_mhz=2000.000 floor=2850.0 (recorded, not a refusal)` for both cell
-jobs; 107 of 480 rows at 8T record `mhz_median = 2000.000` (the observed
-frequency floor), as do 258 of 276 dryrun rows.
+The driver samples `scaling_cur_freq` around each invocation. In the first
+round `freq_check` recorded `min_mhz=2000.000 floor=2850.0 (recorded, not a
+refusal)` for both cell jobs; 107 of 480 rows at 8T record
+`mhz_median = 2000.000` (the observed frequency floor), as do 258 of 276 dryrun
+rows. In the re-measurement round `freq_check` recorded `min_mhz=2967.985` (1T)
+and `min_mhz=2912.370` (8T); no rerun cell row has `mhz_median=2000`, while the
+4T dryrun (job 11273) still has 258 such rows.
 
 | Job | Rows | MHz median (all) | MHz median (non-2000 rows) | MHz p5-p95 (non-2000) | MHz min (non-2000) | rows with `mhz_median=2000` | rows with `mhz_min=2000` |
 |---:|---:|---:|---:|---|---:|---:|---:|
 | 11251 | 276 | 2000.000 | 2965.967 | 2485.112-2974.818 | 2485.112 | 258 | 268 |
 | 11252 | 1248 | 2979.761 | 2979.761 | 2976.697-2985.623 | 2973.653 | 0 | 3 |
 | 11253 | 480 | 2965.936 | 2969.812 | 2954.281-2995.422 | 2938.047 | 107 | 241 |
+| 11273 | 276 | 2000.000 | 2967.596 | 2962.730-2974.454 | 2962.730 | 258 | 267 |
+| 11274 | 60 | 2985.827 | 2985.827 | 2983.095-2988.115 | 2981.544 | 0 | 0 |
+| 11275 | 60 | 2966.151 | 2966.151 | 2957.497-2970.371 | 2948.761 | 0 | 0 |
 
 ## Protocol and harvest
 
@@ -63,13 +90,19 @@ frequency floor), as do 258 of 276 dryrun rows.
   (6 before, 6 after). `harvest.py` validates the `A,B,B,A` sequence per
   (cell, round) in file order and takes the median of the 6 rows per arm.
 - Ratio = AFTER / BEFORE (>1 slower); delta = (ratio - 1) x 100.
-- Dryrun (job 11251, 4T, 1 round) is excluded from the summary and gate.
-- Harvest command run in `~/work/p462.2-strided-0197-vs-0196` on evo2:
-  `python3 harvest.py --tsv results/threads1.job11252.tsv --tsv results/threads8.job11253.tsv --out summary.tsv --summary-md summary.md`
+- Dryrun (jobs 11251 and 11273, 4T, 1 round) is excluded from the summary and
+  gate.
+- First-round harvest command run in `~/work/p462.2-strided-0197-vs-0196` on
+  evo2: `python3 harvest.py --tsv results/threads1.job11252.tsv --tsv results/threads8.job11253.tsv --out summary.tsv --summary-md summary.md`
   (144 cells). The committed `harvest.py` fixes the inherited p399.1
   docstring/title to p462.2 and writes `-` instead of an empty trailing field
   for cells without an output hash (whitespace-clean TSV); the harvested
   numbers are identical to the evo2 run.
+- Merged summary: `harvest.py` was run on the first-round rows for the 134
+  cells not re-measured plus the re-measured rows from jobs 11274/11275 for the
+  10 short cells (144 cells total), producing the committed `summary.tsv` and
+  `summary.md`. Running `harvest.py` on the two rerun TSVs alone reproduces the
+  10-cell rerun table below.
 - Scope classification is the inherited p399.1 classification: (A) LayerNorm
   input VJP cells; (B) f32 softmax_row/axis sums; (C) long rows and row_probe.
 - Output hashes (`row_probe` only): f64 `1048576x1` matches before/after
@@ -78,17 +111,51 @@ frequency floor), as do 258 of 276 dryrun rows.
   not claimed for the f32 long softmax row cell. All other cells carry no
   output hash (`n/a`).
 
+## Re-measured short cells (jobs 11274/11275)
+
+The 10 cells
+`softmax_extra/{axis,row}/f32/i1-a8192-o1-l0`,
+`softmax_extra/row/f32/i1-a8192-o1-l1`,
+`softmax_extra/row/f32/i1-a16384-o1-l0`,
+`softmax_extra/row/f32/i1-a16384-o1-l1` at 1T and 8T had first-round medians
+quantised to 1 us (3000-4000 ns). Commit `73bf3a2` changed `driver.py` to loop
+each `softmax_extra` sample (`INNER_REPS`) until one sample is >= 1 ms and
+restricted the rerun to `--only-short`. Jobs 11274 (1T) and 11275 (8T)
+re-measured exactly those 5 cells per thread (10 cells total, 60 rows per job,
+3 ABBA rounds). The sample length `median_ns * reps_used` is 1.00-2.01 ms in
+both jobs; `reps_used` ranges 124-548 at 1T and 121-500 at 8T (every row has a
+sample >= 1 ms).
+
+`summary.tsv` and `summary.md` use these re-measured rows for the 10 cells and
+keep the first-round rows for the other 134 cells, including the 1T long f32
+cells (`i1-a100001`, `i1-a262144-o4`, `i1-a1048576`) as measured.
+
+| Threads | Cell | BEFORE median (ns) | AFTER median (ns) | Ratio | Delta | reps_used |
+|---:|---|---:|---:|---:|---:|---|
+| 1T | `softmax_extra/axis/f32/i1-a8192-o1-l0` | 3354.000 | 3914.000 | 1.1670 | +16.70% | 257-301 |
+| 1T | `softmax_extra/row/f32/i1-a8192-o1-l0` | 3356.500 | 3568.500 | 1.0632 | +6.32% | 283-305 |
+| 1T | `softmax_extra/row/f32/i1-a8192-o1-l1` | 3476.000 | 3664.500 | 1.0542 | +5.42% | 274-548 |
+| 1T | `softmax_extra/row/f32/i1-a16384-o1-l0` | 7779.000 | 8236.000 | 1.0587 | +5.87% | 126-135 |
+| 1T | `softmax_extra/row/f32/i1-a16384-o1-l1` | 7971.500 | 8380.500 | 1.0513 | +5.13% | 124-132 |
+| 8T | `softmax_extra/axis/f32/i1-a8192-o1-l0` | 3425.000 | 3997.000 | 1.1670 | +16.70% | 252-500 |
+| 8T | `softmax_extra/row/f32/i1-a8192-o1-l0` | 3428.000 | 3639.500 | 1.0617 | +6.17% | 277-297 |
+| 8T | `softmax_extra/row/f32/i1-a8192-o1-l1` | 3551.500 | 3748.500 | 1.0555 | +5.55% | 268-287 |
+| 8T | `softmax_extra/row/f32/i1-a16384-o1-l0` | 7912.000 | 8387.000 | 1.0600 | +6.00% | 123-133 |
+| 8T | `softmax_extra/row/f32/i1-a16384-o1-l1` | 8093.500 | 8519.000 | 1.0526 | +5.26% | 121-130 |
+
 ## Gate result
 
 Gate: no cell slower than 3 % except the LayerNorm input VJP cells of (A).
-**The gate FAILS**: 13 non-exempt cells have ratio > 1.03 (10 at 1T, 3 at 8T).
+**The gate FAILS**: 16 non-exempt cells have ratio > 1.03 (11 at 1T, 5 at 8T).
 All are scope (B)/(C) softmax f32 cells, none is a LayerNorm input VJP cell.
-In addition, 31 LayerNorm input VJP cells exceed 1.03 (all at 1T; largest
+Ten of these are the re-measured short cells (still > 1.03 after >= 1 ms
+samples); the other six are unchanged first-round rows. In addition, 31
+LayerNorm input VJP cells exceed 1.03 (all at 1T; largest
 `norm_silu/f32/w512-r1/vjp_fused` 1T = 1.2384); they are exempt.
 
-Counts by threads: 1T 104 cells (67 A, 13 B, 24 C), 41 cells > 1.03
-(31 exempt, 10 gate failures); 8T 40 cells (3 A, 13 B, 24 C), 3 cells > 1.03
-(0 exempt, 3 gate failures). Total 44 cells > 1.03.
+Counts by threads: 1T 104 cells (67 A, 13 B, 24 C), 42 cells > 1.03
+(31 exempt, 11 gate failures); 8T 40 cells (3 A, 13 B, 24 C), 5 cells > 1.03
+(0 exempt, 5 gate failures). Total 47 cells > 1.03.
 
 ### All ratios > 1.03
 
@@ -96,19 +163,22 @@ Non-exempt gate failures:
 
 | Threads | Scope | Cell | BEFORE median (ns) | AFTER median (ns) | Ratio | Delta |
 |---:|---|---|---:|---:|---:|---:|
-| 1T | B | `softmax_extra/axis/f32/i1-a8192-o1-l0` | 3000.000 | 4000.000 | 1.3333 | +33.33% |
-| 1T | B | `softmax_extra/row/f32/i1-a8192-o1-l0` | 3000.000 | 4000.000 | 1.3333 | +33.33% |
-| 1T | B | `softmax_extra/row/f32/i1-a8192-o1-l1` | 3000.000 | 4000.000 | 1.3333 | +33.33% |
-| 8T | B | `softmax_extra/axis/f32/i1-a8192-o1-l0` | 3000.000 | 4000.000 | 1.3333 | +33.33% |
-| 8T | B | `softmax_extra/row/f32/i1-a8192-o1-l0` | 3000.000 | 4000.000 | 1.3333 | +33.33% |
-| 1T | B | `softmax_extra/row/f32/i1-a16384-o1-l0` | 7000.000 | 8000.000 | 1.1429 | +14.29% |
-| 8T | B | `softmax_extra/row/f32/i1-a8192-o1-l1` | 3500.000 | 4000.000 | 1.1429 | +14.29% |
+| 1T | B | `softmax_extra/axis/f32/i1-a8192-o1-l0` | 3354.000 | 3914.000 | 1.1670 | +16.70% |
+| 8T | B | `softmax_extra/axis/f32/i1-a8192-o1-l0` | 3425.000 | 3997.000 | 1.1670 | +16.70% |
 | 1T | B | `softmax_extra/row/f32/i1-a100001-o1-l1` | 42000.000 | 45000.000 | 1.0714 | +7.14% |
 | 1T | C | `row_probe/f32_softmax_long_1048576` | 489798.328 | 520754.724 | 1.0632 | +6.32% |
+| 1T | B | `softmax_extra/row/f32/i1-a8192-o1-l0` | 3356.500 | 3568.500 | 1.0632 | +6.32% |
+| 8T | B | `softmax_extra/row/f32/i1-a8192-o1-l0` | 3428.000 | 3639.500 | 1.0617 | +6.17% |
 | 1T | C | `softmax_extra/row/f32/i1-a262144-o4-l0` | 500000.000 | 530000.000 | 1.0600 | +6.00% |
+| 8T | B | `softmax_extra/row/f32/i1-a16384-o1-l0` | 7912.000 | 8387.000 | 1.0600 | +6.00% |
+| 1T | B | `softmax_extra/row/f32/i1-a16384-o1-l0` | 7779.000 | 8236.000 | 1.0587 | +5.87% |
 | 1T | B | `softmax_extra/row/f32/i1-a100001-o1-l0` | 43000.000 | 45500.000 | 1.0581 | +5.81% |
 | 1T | C | `softmax_extra/row/f32/i1-a1048576-o1-l1` | 502500.000 | 531000.000 | 1.0567 | +5.67% |
 | 1T | C | `softmax_extra/row/f32/i1-a262144-o4-l1` | 504500.000 | 532500.000 | 1.0555 | +5.55% |
+| 8T | B | `softmax_extra/row/f32/i1-a8192-o1-l1` | 3551.500 | 3748.500 | 1.0555 | +5.55% |
+| 1T | B | `softmax_extra/row/f32/i1-a8192-o1-l1` | 3476.000 | 3664.500 | 1.0542 | +5.42% |
+| 8T | B | `softmax_extra/row/f32/i1-a16384-o1-l1` | 8093.500 | 8519.000 | 1.0526 | +5.26% |
+| 1T | B | `softmax_extra/row/f32/i1-a16384-o1-l1` | 7971.500 | 8380.500 | 1.0513 | +5.13% |
 
 Exempt LayerNorm input VJP cells over 1.03:
 
@@ -152,8 +222,9 @@ Exempt LayerNorm input VJP cells over 1.03:
   without the 64 norm_silu cells.
 - `row_families` is f64 only; no f32 `row_families` cells exist in this run.
 - The dryrun is 1 round at 4T and is excluded from the summary and gate.
-- The f32 `softmax_extra` 8192-element cells are quantised to 1000 ns
-  (reported median 3000 vs 4000 ns at 1T; 3000/3500 vs 4000 ns at 8T).
+- The first-round f32 `softmax_extra` a8192/a16384 rows were quantised to
+  1000 ns; the 10 affected cells were re-measured with >= 1 ms samples in jobs
+  11274/11275 (see above) and those rows replace the first-round ones.
 - No masked f32 softmax_row harness is present; masked rows are not measured.
 
 ## Full table
@@ -245,18 +316,18 @@ Ordered as in `summary.tsv`: cells over 1.03 first (worst ratio first), then
 | 1T | C | `row_families/C/strided/softmax/vjp` | 1640331.500 | 1564128.500 | 0.9535 | -4.65% | no | no | pass |
 | 1T | C | `row_probe/f32_softmax_long_1048576` | 489798.328 | 520754.724 | 1.0632 | +6.32% | yes | no | FAIL |
 | 1T | C | `row_probe/f64_softmax_long_1048576` | 1241627.475 | 1242383.786 | 1.0006 | +0.06% | no | no | pass |
-| 1T | B | `softmax_extra/axis/f32/i1-a8192-o1-l0` | 3000.000 | 4000.000 | 1.3333 | +33.33% | yes | no | FAIL |
+| 1T | B | `softmax_extra/axis/f32/i1-a8192-o1-l0` | 3354.000 | 3914.000 | 1.1670 | +16.70% | yes | no | FAIL |
 | 1T | B | `softmax_extra/axis/f32/i2-a100001-o1-l0` | 6609500.000 | 6208500.000 | 0.9393 | -6.07% | no | no | pass |
 | 1T | B | `softmax_extra/axis/f32/i2-a16384-o1-l0` | 1108000.000 | 1043000.000 | 0.9413 | -5.87% | no | no | pass |
 | 1T | B | `softmax_extra/row/f32/i1-a100001-o1-l0` | 43000.000 | 45500.000 | 1.0581 | +5.81% | yes | no | FAIL |
 | 1T | B | `softmax_extra/row/f32/i1-a100001-o1-l1` | 42000.000 | 45000.000 | 1.0714 | +7.14% | yes | no | FAIL |
 | 1T | C | `softmax_extra/row/f32/i1-a1048576-o1-l1` | 502500.000 | 531000.000 | 1.0567 | +5.67% | yes | no | FAIL |
-| 1T | B | `softmax_extra/row/f32/i1-a16384-o1-l0` | 7000.000 | 8000.000 | 1.1429 | +14.29% | yes | no | FAIL |
-| 1T | B | `softmax_extra/row/f32/i1-a16384-o1-l1` | 8000.000 | 8000.000 | 1.0000 | +0.00% | no | no | pass |
+| 1T | B | `softmax_extra/row/f32/i1-a16384-o1-l0` | 7779.000 | 8236.000 | 1.0587 | +5.87% | yes | no | FAIL |
+| 1T | B | `softmax_extra/row/f32/i1-a16384-o1-l1` | 7971.500 | 8380.500 | 1.0513 | +5.13% | yes | no | FAIL |
 | 1T | C | `softmax_extra/row/f32/i1-a262144-o4-l0` | 500000.000 | 530000.000 | 1.0600 | +6.00% | yes | no | FAIL |
 | 1T | C | `softmax_extra/row/f32/i1-a262144-o4-l1` | 504500.000 | 532500.000 | 1.0555 | +5.55% | yes | no | FAIL |
-| 1T | B | `softmax_extra/row/f32/i1-a8192-o1-l0` | 3000.000 | 4000.000 | 1.3333 | +33.33% | yes | no | FAIL |
-| 1T | B | `softmax_extra/row/f32/i1-a8192-o1-l1` | 3000.000 | 4000.000 | 1.3333 | +33.33% | yes | no | FAIL |
+| 1T | B | `softmax_extra/row/f32/i1-a8192-o1-l0` | 3356.500 | 3568.500 | 1.0632 | +6.32% | yes | no | FAIL |
+| 1T | B | `softmax_extra/row/f32/i1-a8192-o1-l1` | 3476.000 | 3664.500 | 1.0542 | +5.42% | yes | no | FAIL |
 | 1T | B | `softmax_extra/row/f32/i2-a100001-o1-l0` | 4427500.000 | 1321500.000 | 0.2985 | -70.15% | no | no | pass |
 | 1T | B | `softmax_extra/row/f32/i2-a100001-o1-l1` | 4396500.000 | 1301000.000 | 0.2959 | -70.41% | no | no | pass |
 | 1T | B | `softmax_extra/row/f32/i2-a16384-o1-l0` | 744500.000 | 218000.000 | 0.2928 | -70.72% | no | no | pass |
@@ -285,18 +356,18 @@ Ordered as in `summary.tsv`: cells over 1.03 first (worst ratio first), then
 | 8T | C | `row_families/C/strided/softmax/vjp` | 1742641.000 | 225358.000 | 0.1293 | -87.07% | no | no | pass |
 | 8T | C | `row_probe/f32_softmax_long_1048576` | 493264.555 | 95768.550 | 0.1942 | -80.58% | no | no | pass |
 | 8T | C | `row_probe/f64_softmax_long_1048576` | 1231025.695 | 188718.182 | 0.1533 | -84.67% | no | no | pass |
-| 8T | B | `softmax_extra/axis/f32/i1-a8192-o1-l0` | 3000.000 | 4000.000 | 1.3333 | +33.33% | yes | no | FAIL |
+| 8T | B | `softmax_extra/axis/f32/i1-a8192-o1-l0` | 3425.000 | 3997.000 | 1.1670 | +16.70% | yes | no | FAIL |
 | 8T | B | `softmax_extra/axis/f32/i2-a100001-o1-l0` | 6598000.000 | 6199500.000 | 0.9396 | -6.04% | no | no | pass |
 | 8T | B | `softmax_extra/axis/f32/i2-a16384-o1-l0` | 1108500.000 | 1044000.000 | 0.9418 | -5.82% | no | no | pass |
 | 8T | B | `softmax_extra/row/f32/i1-a100001-o1-l0` | 43000.000 | 29500.000 | 0.6860 | -31.40% | no | no | pass |
 | 8T | B | `softmax_extra/row/f32/i1-a100001-o1-l1` | 43000.000 | 30000.000 | 0.6977 | -30.23% | no | no | pass |
 | 8T | C | `softmax_extra/row/f32/i1-a1048576-o1-l1` | 501500.000 | 103000.000 | 0.2054 | -79.46% | no | no | pass |
-| 8T | B | `softmax_extra/row/f32/i1-a16384-o1-l0` | 8000.000 | 8000.000 | 1.0000 | +0.00% | no | no | pass |
-| 8T | B | `softmax_extra/row/f32/i1-a16384-o1-l1` | 8000.000 | 8000.000 | 1.0000 | +0.00% | no | no | pass |
+| 8T | B | `softmax_extra/row/f32/i1-a16384-o1-l0` | 7912.000 | 8387.000 | 1.0600 | +6.00% | yes | no | FAIL |
+| 8T | B | `softmax_extra/row/f32/i1-a16384-o1-l1` | 8093.500 | 8519.000 | 1.0526 | +5.26% | yes | no | FAIL |
 | 8T | C | `softmax_extra/row/f32/i1-a262144-o4-l0` | 142000.000 | 100000.000 | 0.7042 | -29.58% | no | no | pass |
 | 8T | C | `softmax_extra/row/f32/i1-a262144-o4-l1` | 144000.000 | 101000.000 | 0.7014 | -29.86% | no | no | pass |
-| 8T | B | `softmax_extra/row/f32/i1-a8192-o1-l0` | 3000.000 | 4000.000 | 1.3333 | +33.33% | yes | no | FAIL |
-| 8T | B | `softmax_extra/row/f32/i1-a8192-o1-l1` | 3500.000 | 4000.000 | 1.1429 | +14.29% | yes | no | FAIL |
+| 8T | B | `softmax_extra/row/f32/i1-a8192-o1-l0` | 3428.000 | 3639.500 | 1.0617 | +6.17% | yes | no | FAIL |
+| 8T | B | `softmax_extra/row/f32/i1-a8192-o1-l1` | 3551.500 | 3748.500 | 1.0555 | +5.55% | yes | no | FAIL |
 | 8T | B | `softmax_extra/row/f32/i2-a100001-o1-l0` | 4432500.000 | 1342500.000 | 0.3029 | -69.71% | no | no | pass |
 | 8T | B | `softmax_extra/row/f32/i2-a100001-o1-l1` | 4394000.000 | 1333500.000 | 0.3035 | -69.65% | no | no | pass |
 | 8T | B | `softmax_extra/row/f32/i2-a16384-o1-l0` | 742000.000 | 218000.000 | 0.2938 | -70.62% | no | no | pass |
@@ -316,6 +387,9 @@ Ordered as in `summary.tsv`: cells over 1.03 first (worst ratio first), then
 - `summary.tsv`, `summary.md`: per-cell medians, ratios, flags and the gate
   failures.
 - `results/`: raw rows copied from evo2 (`dryrun.job11251`,
-  `threads1.job11252`, `threads8.job11253`; TSV and JSONL).
-- `logs/`: `binaries.sha256`, `revisions.tsv`, `env.txt`, `build.11251.log`,
-  `cells1.11252.log`, `cells8.11253.log` (home paths sanitised to `~/`).
+  `threads1.job11252`, `threads8.job11253`, `dryrun.job11273`,
+  `threads1.job11274`, `threads8.job11275`; TSV and JSONL).
+- `logs/`: `binaries.sha256`, `binaries.11273.sha256`, `revisions.tsv`,
+  `env.txt`, `build.11251.log`, `cells1.11252.log`, `cells8.11253.log`,
+  `build.11273.log`, `cells1.11274.log`, `cells8.11275.log` (home paths
+  sanitised to `~/`).

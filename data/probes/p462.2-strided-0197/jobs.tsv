@@ -2,3 +2,6 @@ kind	threads	job_id	dependency	time_limit	nice
 build	-	11251	-	00:30:00	23000
 cells	1	11252	afterok:11251	00:30:00	23000
 cells	8	11253	afterok:11251,afterany:11252	00:30:00	23000
+build	-	11273	-	00:45:00	24500
+cells	1	11274	afterok:11273	00:30:00	23000
+cells	8	11275	afterok:11273,afterany:11274	00:30:00	23000
