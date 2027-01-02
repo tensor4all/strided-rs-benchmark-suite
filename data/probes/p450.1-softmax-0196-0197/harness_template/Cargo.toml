@@ -1,0 +1,19 @@
+[package]
+name = "row_probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+strided-basic = { path = "../strided-rs/strided-basic", features = ["parallel"] }
+strided-nn = { path = "../strided-rs/strided-nn" }
+
+[[bin]]
+name = "row_probe"
+path = "src/main.rs"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
