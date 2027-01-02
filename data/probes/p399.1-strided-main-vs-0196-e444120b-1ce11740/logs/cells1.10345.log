@@ -1,0 +1,40 @@
+=== p399.1 cells threads=1 job=10345 host=EVO-X2 rehearsal=0 ===
+2026-12-31T17:08:16+09:00
+pin_cpus=0 watch_cpus=0 observer_pin=15
+power_check(pre): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+idle_check(pre): worst_cpu=0 worst_busy_pct=0.34% limit=5.00%
+pid 933369's current affinity list: 0-15
+pid 933369's new affinity list: 15
+run row_families-A done: rows=36
+run norm_silu done: rows=804
+run softmax_extra-B-row-f32-short8192-l0 done: rows=816
+run softmax_extra-B-row-f32-short8192-l1 done: rows=828
+run softmax_extra-B-row-f32-long16384-l0 done: rows=840
+run softmax_extra-B-row-f32-long16384-l1 done: rows=852
+run softmax_extra-B-row-f32-long100001-l0 done: rows=864
+run softmax_extra-B-row-f32-long100001-l1 done: rows=876
+run softmax_extra-B-row-f32-tiled2_16384-l0 done: rows=888
+run softmax_extra-B-row-f32-tiled2_16384-l1 done: rows=900
+run softmax_extra-B-row-f32-tiled2_100001-l0 done: rows=912
+run softmax_extra-B-row-f32-tiled2_100001-l1 done: rows=924
+run softmax_extra-B-axis-f32-contig8192 done: rows=936
+run softmax_extra-B-axis-f32-strided2_16384 done: rows=948
+run softmax_extra-B-axis-f32-strided2_100001 done: rows=960
+run row_probe-C-f32-1048576 done: rows=972
+run row_probe-C-f64-1048576 done: rows=984
+run softmax_extra-C-f32-1048576-l1 done: rows=996
+run softmax_extra-C-f32-262144x4-axis0-l0 done: rows=1008
+run softmax_extra-C-f32-262144x4-axis0-l1 done: rows=1020
+run softmax_extra-C-f32-4x262144-axis1-l0 done: rows=1032
+run softmax_extra-C-f32-4x262144-axis1-l1 done: rows=1044
+run softmax_extra-C-f64-1048576-l1 done: rows=1056
+run softmax_extra-C-f64-262144x4-axis0-l0 done: rows=1068
+run softmax_extra-C-f64-262144x4-axis0-l1 done: rows=1080
+run softmax_extra-C-f64-4x262144-axis1-l0 done: rows=1092
+run softmax_extra-C-f64-4x262144-axis1-l1 done: rows=1104
+run row_families-C done: rows=1248
+DRIVER_OK mode=cells threads=1 rows=1248
+idle_check(post): worst_cpu=0 worst_busy_pct=0.33% limit=5.00%
+power_check(post): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+freq_check: min_mhz=2000.000 floor=2850.0 (recorded, not a refusal)
+THREADS_OK threads=1 job=10345
