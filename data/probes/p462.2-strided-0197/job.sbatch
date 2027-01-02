@@ -95,7 +95,7 @@ if [[ "$MODE" == "cells" ]]; then
         --mode cells --threads "$THREADS" --cpus "$PIN_CPUS" \
         --job-id "$JOB_ID" --host "$(hostname)" --nproc-all "$(nproc --all)" \
         --before-sha "$BEFORE_SHA" --after-sha "$AFTER_SHA" \
-        --rounds 3 \
+        --rounds 3 --only-short \
         --out-tsv "$WORK_ROOT/results/threads${THREADS}.job${JOB_ID}.tsv" \
         --out-jsonl "$WORK_ROOT/results/threads${THREADS}.job${JOB_ID}.jsonl"
     if [[ "$REHEARSAL" != "1" ]]; then

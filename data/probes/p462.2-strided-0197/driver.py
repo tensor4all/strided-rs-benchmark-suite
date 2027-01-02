@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import statistics
@@ -24,8 +25,8 @@ POSITIONS = ("A", "B", "B", "A")
 TSV_HEADER = [
     "before_sha", "after_sha", "tag", "strided_rs_sha", "host", "nproc_all",
     "job_id", "threads", "harness", "cell", "dtype", "inner", "axis_len",
-    "outer", "round", "position", "median_ns", "mhz_median", "mhz_min",
-    "mhz_max", "note",
+    "outer", "round", "position", "median_ns", "reps_used", "mhz_median",
+    "mhz_min", "mhz_max", "note",
 ]
 
 
@@ -85,9 +86,11 @@ def run_pinned(cmd: list[str], env: dict[str, str], cpus: str, timeout: float = 
 
 
 class Row:
-    __slots__ = ("harness", "cell", "dtype", "inner", "axis_len", "outer", "median_ns", "note")
+    __slots__ = ("harness", "cell", "dtype", "inner", "axis_len", "outer",
+                 "median_ns", "reps_used", "note")
 
-    def __init__(self, harness, cell, dtype, inner, axis_len, outer, median_ns, note=""):
+    def __init__(self, harness, cell, dtype, inner, axis_len, outer, median_ns,
+                 note="", reps_used=1):
         self.harness = harness
         self.cell = cell
         self.dtype = dtype
@@ -95,6 +98,7 @@ class Row:
         self.axis_len = axis_len
         self.outer = outer
         self.median_ns = float(median_ns)
+        self.reps_used = int(reps_used)
         self.note = note
 
 
@@ -183,21 +187,39 @@ def run_norm_silu(bin_path: Path, cpus: str):
 
 def run_softmax_extra(bin_path: Path, api: str, dtype: str, inner: int, axis_len: int,
                       outer: int, log: int, threads: int, cpus: str):
-    env = dict(os.environ)
-    env.update({"THREADS": str(threads), "RUNS": "11"})
+    base_env = dict(os.environ)
+    base_env.update({"THREADS": str(threads), "RUNS": "11"})
     cmd = [str(bin_path), api, dtype, str(inner), str(axis_len), str(outer), str(log)]
-    out, mhz_med, mhz_min, mhz_max = run_pinned(cmd, env, cpus)
-    lines = [ln for ln in out.splitlines() if ln.strip()]
-    data = lines[-1].split("\t")
     expected_api = "softmax_row" if api == "row" else "softmax_axis"
-    if len(data) < 9 or data[0] != expected_api:
-        raise RuntimeError(f"softmax_extra unexpected output:\n{out}")
-    median_ms = float(data[8])
+    reps = 1
+    median_ms = 0.0
+    for _ in range(12):
+        env = dict(base_env)
+        env["INNER_REPS"] = str(reps)
+        out, mhz_med, mhz_min, mhz_max = run_pinned(cmd, env, cpus)
+        lines = [ln for ln in out.splitlines() if ln.strip()]
+        data = lines[-1].split("\t")
+        if len(data) < 9 or data[0] != expected_api:
+            raise RuntimeError(f"softmax_extra unexpected output:\n{out}")
+        median_ms = float(data[8])
+        # One sample is `reps` back-to-back calls; loop until a sample is >= 1 ms.
+        if median_ms * reps >= 1.0:
+            break
+        if median_ms <= 0.0:
+            reps *= 2
+        else:
+            reps = max(reps * 2, int(math.ceil(1.0 / median_ms)))
+    else:
+        raise RuntimeError(
+            f"softmax_extra {cmd}: sample stayed below 1 ms after reps={reps} "
+            f"(median_ms={median_ms})"
+        )
     cell = f"softmax_extra/{api}/{dtype}/i{inner}-a{axis_len}-o{outer}-l{log}"
     note = "unmasked" if api in ("row", "axis") else ""
     if api == "row":
         note = "unmasked log_softmax" if log else "unmasked softmax"
-    rows = [Row("softmax_extra", cell, dtype, inner, axis_len, outer, median_ms * 1e6, note)]
+    rows = [Row("softmax_extra", cell, dtype, inner, axis_len, outer, median_ms * 1e6,
+                note, reps_used=reps)]
     return rows, (mhz_med, mhz_min, mhz_max)
 
 
@@ -344,6 +366,8 @@ def main():
     ap.add_argument("--out-tsv", required=True)
     ap.add_argument("--out-jsonl", required=True)
     ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument("--only-short", action="store_true",
+                    help="restrict cells to softmax_extra inner=1 a8192/a16384")
     args = ap.parse_args()
 
     work_root = Path(__file__).resolve().parent
@@ -360,6 +384,11 @@ def main():
 
     rounds = 1 if args.mode == "dryrun" else args.rounds
     runs = make_runs(args.mode, args.threads, bin_root)
+    if args.only_short:
+        runs = [r for r in runs if r["harness"] == "softmax_extra"
+                and r["inner"] == 1 and r["axis_len"] in (8192, 16384)]
+        if not runs:
+            raise RuntimeError("--only-short selected no cells")
     if args.mode == "dryrun":
         # one run per harness kind
         seen = set()
@@ -403,6 +432,7 @@ def main():
                             "round": round_i,
                             "position": position,
                             "median_ns": r.median_ns,
+                            "reps_used": r.reps_used,
                             "mhz_median": mhz_med,
                             "mhz_min": mhz_min,
                             "mhz_max": mhz_max,
