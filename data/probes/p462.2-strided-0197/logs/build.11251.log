@@ -1,0 +1,92 @@
+=== p462.2 build job=11251 host=EVO-X2 rehearsal=0 ===
+2027-01-02T23:09:26+09:00
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+nproc --all: 16
+power_check(pre): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+kache · doctor
+  v2.6.1 · rustc 1.100.0 (0ef1bc386 2026-11-09)
+
+Setup
+  Binary               ✓   ~/.cargo/bin/kache
+  RUSTC_WRAPPER        ✓   kache via ~/.cargo/config.toml
+  cargo doc            ✓   shim
+  rustdoc shim chain   ✓   ~/.cargo/bin/rustdoc --version succeeded
+  Config file          ✓   ~/.config/kache/config.toml (not created; defaults apply)
+  Host config          ✓   none at /etc/kache/config.toml
+  Index mode           ✓   configured auto -> conservative (SQLite synchronous=NORMAL) for this process
+  Unit pruning         ✓   build units unused for 30 days are removed from ~/work/p462.2-strided-0197-vs-0196
+  Install path         ✓   ~/.cargo/bin/kache (standalone, user-managed): the first kache on PATH, which keeps working until that file is replaced or removed
+  C/C++ shims          •   installed at ~/.local/lib/kache/shims, not first on PATH
+                       →   export PATH="$HOME/.local/lib/kache/shims:$PATH"
+  Other checkouts      ✓   no miss in the latest build traces to another checkout
+  Compiler probe       ✓   cc -### resolves (cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0)
+  Native linker        ✓   ~/.rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld/ld.lld (LLD 23.1.5 (/checkout/src/llvm-project/llvm 0a5579eb649d3634a9c30ac873300cc2944fa070) (compatible with GNU linkers))
+
+Storage
+  Cache dir           ✓   ~/.cache/kache
+  Cache FS            ✓   ext2/3/4 (local)
+  Store DB            ✓   ~/.cache/kache/index.db
+  Store access        ✓   directory create/write/remove works; read/write access to existing index/WAL/SHM files checked (3 present)
+  Store file limits   ✓   soft 1024, hard 131072 in this process; cargo and the daemon may inherit different limits
+  Cache free space    ✓   264.6 GiB free of 936.8 GiB at ~/.cache/kache; warning floor 10.0 GiB; 51150255 inodes available of 62447616; volume unix:fffffffff4ae74ff
+  Store temp space    ✓   264.6 GiB free of 936.8 GiB at /tmp; warning floor 1.0 GiB; 51150255 inodes available of 62447616; volume unix:fffffffff4ae74ff
+  Store build space   ✓   264.6 GiB free of 936.8 GiB at ~/work/p462.2-strided-0197-vs-0196; warning floor 1.0 GiB; 51150255 inodes available of 62447616; volume unix:fffffffff4ae74ff
+  Store quarantine    ✓   no retained corrupt index files
+  Store totals        ✓   4,136 unique entries, 17.7 GiB stored across 1 configured store
+  Link layout         ✓   hardlink build-tree → <store>/staging works (reflinks unsupported on this filesystem) (build: ~/work/p462.2-strided-0197-vs-0196, staging: ~/.cache/kache/store/staging)
+
+Services
+  Daemon config        ✓   reported settings match this process (~/.config/kache/config.toml)
+  Daemon process       ✓   pid 2924083; effective uid 1000; open-file limits at startup: soft 1048576, hard 1048576; this process: uid 1000, soft 1024, hard 131072
+  Daemon version       ✓   v2.6.1
+  Compiler execution   ✓   client process and restore broker
+  Daemon service       ✓   ~/.config/systemd/user/kache.service
+
+
+  All checks passed.
+
+
+Verifying 4136 cache entries...
+
+Cache verification complete
+  Entries: 4136 total, 4136 valid, 0 corrupted
+  Blobs: 8803 total, 0 orphaned, 0 missing, 0 scrubbed, 0 checksum failures
+  Blob index drift: 0
+  Store size: 17.7 GiB
++ git clone --no-hardlinks ~/work/p462.2-strided-0197-vs-0196/strided-rs.bundle ~/work/p462.2-strided-0197-vs-0196/slot/strided-rs-before
++ git -C ~/work/p462.2-strided-0197-vs-0196/slot/strided-rs-before checkout --detach e444120b872dba2a186de3bb5553e3d48f83e8ce
++ git -C ~/work/p462.2-strided-0197-vs-0196/slot/strided-rs-before rev-parse HEAD
++ git -C ~/work/p462.2-strided-0197-vs-0196/slot/strided-rs-before status --porcelain --untracked-files=no
+strided_rs_sha[before]: e444120b872dba2a186de3bb5553e3d48f83e8ce (clean)
++ cargo build --release --manifest-path ~/work/p462.2-strided-0197-vs-0196/slot/strided-rs-before/Cargo.toml -p strided-nn --bench row_families --bench norm_silu --bench softmax_axis --message-format=json-render-diagnostics
+built norm_silu-before -> ~/work/p462.2-strided-0197-vs-0196/slot/bin/norm_silu-before
+built softmax_axis-before -> ~/work/p462.2-strided-0197-vs-0196/slot/bin/softmax_axis-before
+built row_families-before -> ~/work/p462.2-strided-0197-vs-0196/slot/bin/row_families-before
++ cargo build --release --features parallel --manifest-path ~/work/p462.2-strided-0197-vs-0196/slot/softmax_extra-before/Cargo.toml
+built softmax_extra-before -> ~/work/p462.2-strided-0197-vs-0196/slot/bin/softmax_extra-before
++ cargo build --release --manifest-path ~/work/p462.2-strided-0197-vs-0196/slot/row_probe-before/Cargo.toml
+built row_probe-before -> ~/work/p462.2-strided-0197-vs-0196/slot/bin/row_probe-before
++ git clone --no-hardlinks ~/work/p462.2-strided-0197-vs-0196/strided-rs.bundle ~/work/p462.2-strided-0197-vs-0196/slot/strided-rs-after
++ git -C ~/work/p462.2-strided-0197-vs-0196/slot/strided-rs-after checkout --detach 86d8b55671434c1f324b79ba8053e3b4c8dec4bf
++ git -C ~/work/p462.2-strided-0197-vs-0196/slot/strided-rs-after rev-parse HEAD
++ git -C ~/work/p462.2-strided-0197-vs-0196/slot/strided-rs-after status --porcelain --untracked-files=no
+strided_rs_sha[after]: 86d8b55671434c1f324b79ba8053e3b4c8dec4bf (clean)
++ cargo build --release --manifest-path ~/work/p462.2-strided-0197-vs-0196/slot/strided-rs-after/Cargo.toml -p strided-nn --bench row_families --bench norm_silu --bench softmax_axis --message-format=json-render-diagnostics
+built norm_silu-after -> ~/work/p462.2-strided-0197-vs-0196/slot/bin/norm_silu-after
+built softmax_axis-after -> ~/work/p462.2-strided-0197-vs-0196/slot/bin/softmax_axis-after
+built row_families-after -> ~/work/p462.2-strided-0197-vs-0196/slot/bin/row_families-after
++ cargo build --release --features parallel --manifest-path ~/work/p462.2-strided-0197-vs-0196/slot/softmax_extra-after/Cargo.toml
+built softmax_extra-after -> ~/work/p462.2-strided-0197-vs-0196/slot/bin/softmax_extra-after
++ cargo build --release --manifest-path ~/work/p462.2-strided-0197-vs-0196/slot/row_probe-after/Cargo.toml
+built row_probe-after -> ~/work/p462.2-strided-0197-vs-0196/slot/bin/row_probe-after
+BUILD_OK before=e444120b872dba2a186de3bb5553e3d48f83e8ce after=86d8b55671434c1f324b79ba8053e3b4c8dec4bf
+idle_check(pre): worst_cpu=0 worst_busy_pct=0.00% limit=5.00%
+run row_families-A done: rows=12
+run norm_silu done: rows=268
+run softmax_extra-B-row-f32-short8192-l0 done: rows=272
+run row_probe-C-f32-1048576 done: rows=276
+DRIVER_OK mode=dryrun threads=4 rows=276
+idle_check(post): worst_cpu=0 worst_busy_pct=0.00% limit=5.00%
+power_check(post): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+BUILD_OK job=11251 before=e444120b872dba2a186de3bb5553e3d48f83e8ce after=86d8b55671434c1f324b79ba8053e3b4c8dec4bf

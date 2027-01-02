@@ -1,0 +1,17 @@
+=== p462.2 cells threads=1 job=11274 host=EVO-X2 rehearsal=0 ===
+2027-01-03T00:33:33+09:00
+pin_cpus=0 watch_cpus=0 observer_pin=15
+power_check(pre): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+idle_check(pre): worst_cpu=0 worst_busy_pct=0.00% limit=5.00%
+pid 529561's current affinity list: 0-15
+pid 529561's new affinity list: 15
+run softmax_extra-B-row-f32-short8192-l0 done: rows=12
+run softmax_extra-B-row-f32-short8192-l1 done: rows=24
+run softmax_extra-B-row-f32-long16384-l0 done: rows=36
+run softmax_extra-B-row-f32-long16384-l1 done: rows=48
+run softmax_extra-B-axis-f32-contig8192 done: rows=60
+DRIVER_OK mode=cells threads=1 rows=60
+idle_check(post): worst_cpu=0 worst_busy_pct=0.00% limit=5.00%
+power_check(post): OK host=EVO-X2 nproc=16 governor=performance boost=0 max_freq=3000000
+freq_check: min_mhz=2967.985 floor=2850.0 (recorded, not a refusal)
+THREADS_OK threads=1 job=11274
